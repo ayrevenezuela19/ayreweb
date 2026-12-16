@@ -159,12 +159,12 @@
         db.collection('comprobantes').doc(d.id).get().then(function(c){ if (c.exists) img.src = c.data().img; });
         var r = document.createElement('div');
         var t = document.createElement('b'); t.textContent = x.planName || x.planId; r.appendChild(t);
-        var d = x.datos || {}, E = {};
+        var dt = x.datos || {};
         var extra = [x.nombre || '', x.email, 'Referencia: ' + x.referencia];
-        if (d.telefono) extra.push('Tel: ' + d.telefono + ' · Cédula: ' + d.cedula);
-        if (d.fechaNacimiento) extra.push('Nacimiento: ' + d.fechaNacimiento + ' · ' + (d.estado || ''));
-        if (d.agencia) extra.push('Envío: ' + d.agencia + ' (código ' + d.codigoAgencia + ')');
-        if (d.direccion) extra.push('Dirección: ' + d.direccion);
+        if (dt.telefono) extra.push('Tel: ' + dt.telefono + ' · Cédula: ' + dt.cedula);
+        if (dt.fechaNacimiento) extra.push('Nacimiento: ' + dt.fechaNacimiento + ' · ' + (dt.estado || ''));
+        if (dt.agencia) extra.push('Envío: ' + dt.agencia + ' (código ' + dt.codigoAgencia + ')');
+        if (dt.direccion) extra.push('Dirección: ' + dt.direccion);
         extra.forEach(function(l){ var sm = document.createElement('small'); sm.textContent = l; r.appendChild(sm); });
         var acc = document.createElement('div'); acc.className = 'acc';
         var ap = document.createElement('button'); ap.textContent = 'Aprobar';

@@ -45,6 +45,12 @@
 
 <div id="panel" hidden>
   <div class="card" style="max-width:760px">
+    <h1>Aulas de Telegram</h1>
+    <p class="used">Pega el enlace de invitación de cada Club (empieza con https://t.me/). Solo lo ven quienes tienen ese Club activo.</p>
+    <div id="aulasLista"></div>
+    <p class="err" id="aulasErr"></p>
+  </div>
+  <div class="card" style="max-width:760px">
     <h1>Solicitudes de pago</h1>
     <p id="solVacio" class="used">No hay solicitudes pendientes.</p>
     <div id="solLista"></div>
@@ -126,7 +132,7 @@
       } else { $('loginErr').textContent = 'Esta cuenta no es la administradora. Para entrar aquí usa ' + ADMIN + ' (puedes cerrar la sesión actual abajo).'; }
       $('loginOut').hidden = false;
     } else { $('loginOut').hidden = true; }
-    if (ok) u.getIdToken(true).then(function(){ loadList(); loadSol(); });
+    if (ok) u.getIdToken(true).then(function(){ loadList(); loadSol(); loadAulas(); });
   });;
 
   function newCode(){
@@ -152,6 +158,26 @@
   };
   $('copyMsg').onclick = function(){ $('msgOut').select(); document.execCommand('copy'); this.textContent = 'Copiado'; var b = this; setTimeout(function(){ b.textContent = 'Copiar mensaje'; }, 1500); };
 
+  function loadAulas(){
+    var box = $('aulasLista'); box.innerHTML = ''; $('aulasErr').textContent = '';
+    (window.AYRE_CLUBES || []).forEach(function(c){
+      var row = document.createElement('div'); row.style.cssText = 'display:grid;grid-template-columns:1fr;gap:.3rem;margin:.9rem 0';
+      var t = document.createElement('b'); t.textContent = c.mes + ' ' + c.anio + ': ' + c.nombre; row.appendChild(t);
+      var line = document.createElement('div'); line.style.cssText = 'display:flex;gap:.5rem;flex-wrap:wrap';
+      var inp = document.createElement('input'); inp.placeholder = 'https://t.me/+...'; inp.style.cssText = 'flex:1;min-width:200px;padding:.55rem'; line.appendChild(inp);
+      var btn = document.createElement('button'); btn.textContent = 'Guardar'; btn.style.cssText = 'margin:0;padding:.55rem .9rem'; line.appendChild(btn);
+      var st = document.createElement('small'); st.className = 'used'; line.appendChild(st);
+      row.appendChild(line); box.appendChild(row);
+      db.collection('aulas').doc(c.id).get().then(function(d){ if (d.exists) inp.value = d.data().url || ''; }).catch(function(){});
+      btn.onclick = function(){
+        var u = inp.value.trim(); st.textContent = '';
+        if (u && !/^https:\/\/(t\.me|telegram\.me)\//.test(u)){ st.textContent = 'El enlace debe empezar con https://t.me/'; st.style.color = '#b3261e'; return; }
+        btn.disabled = true;
+        db.collection('aulas').doc(c.id).set({ clubId: c.id, url: u, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }).then(function(){ st.textContent = 'Guardado'; st.style.color = ''; })
+          .catch(function(e){ st.textContent = e.message; st.style.color = '#b3261e'; }).then(function(){ btn.disabled = false; });
+      };
+    });
+  }
   function loadSol(){
     var box = $('solLista'); box.innerHTML = ''; $('solErr').textContent = '';
     db.collection('solicitudes').where('status', '==', 'pendiente').get().then(function(snap){
@@ -191,6 +217,7 @@
       var b = db.batch();
       if (es.exists) b.update(eref, { code: 'pago-movil', expiresAt: exp });
       else b.set(eref, { email: email, courseId: x.planId, code: 'pago-movil', createdAt: ts, expiresAt: exp });
+      if (x.clubId){ var cc = window.AYRE_CLUB_POR_ID(x.clubId); b.set(db.collection('enrollments').doc(email + '__' + x.clubId), { email: email, courseId: x.clubId, code: 'pago-movil', createdAt: ts, expiresAt: cc ? cc.fin : exp }, { merge: true }); }
       b.update(db.collection('solicitudes').doc(id), { status: 'aprobada', revisadaAt: ts });
       return b.commit();
     });

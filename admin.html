@@ -37,7 +37,9 @@
   <label for="em">Correo</label><input type="email" id="em" autocomplete="email">
   <label for="pw">Contraseña</label><input type="password" id="pw" autocomplete="current-password">
   <button id="loginBtn">Entrar</button>
+  <p style="margin:.9rem 0 0"><a href="#" id="forgot" style="color:var(--moss);font-weight:600">¿Olvidaste tu contraseña?</a></p>
   <p class="err" id="loginErr"></p>
+  <p class="ok" id="loginOk"></p>
 </div>
 
 <div id="panel" hidden>
@@ -100,6 +102,14 @@
   $('loginBtn').onclick = function(){
     $('loginErr').textContent = '';
     auth.signInWithEmailAndPassword($('em').value.trim(), $('pw').value).catch(function(e){ $('loginErr').textContent = 'No se pudo entrar: ' + e.message; });
+  };
+  $('forgot').onclick = function(e){
+    e.preventDefault(); $('loginErr').textContent = ''; $('loginOk').textContent = '';
+    var em = $('em').value.trim();
+    if (!em){ $('loginErr').textContent = 'Escribe tu correo arriba y vuelve a pulsar este enlace.'; return; }
+    var cfg = /^https?:$/.test(location.protocol) ? { url: location.href.replace(/[^\/]*([?#].*)?$/, '') + 'mi-ayre-lab.html' } : undefined;
+    auth.sendPasswordResetEmail(em, cfg).then(function(){ $('loginOk').textContent = 'Te enviamos un correo para cambiar la contraseña. Revisa también el spam.'; })
+      .catch(function(err){ $('loginErr').textContent = 'No se pudo enviar el correo: ' + err.message; });
   };
   $('outBtn').onclick = function(){ auth.signOut(); };
 

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex">
+<title>Certificado — Productos Ayre</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--forest:#05270B;--moss:#2F5C1A;--leaf:#8AB640;--mint:#E7EEDB}
+*{box-sizing:border-box}body{margin:0;background:var(--mint);font-family:'IBM Plex Sans',system-ui,sans-serif;color:#0A0A09;padding:1.5rem 1rem}
+.bar{max-width:1000px;margin:0 auto 1rem;display:flex;gap:.8rem;align-items:center;flex-wrap:wrap}
+.bar a,.bar button{background:var(--moss);color:#fff;border:0;border-radius:10px;padding:.7rem 1.2rem;font:600 .95rem inherit;cursor:pointer;text-decoration:none}
+.bar a.g{background:#fff;color:var(--moss);border:1px solid var(--moss)}
+#msg{max-width:1000px;margin:0 auto;font-weight:600}
+.cert{position:relative;max-width:1000px;margin:0 auto;aspect-ratio:1.414/1;background:#FBFCF7;border:2px solid var(--forest);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6% 9%;gap:.5rem;overflow:hidden}
+.cert::before{content:"";position:absolute;inset:14px;border:1px solid var(--leaf);pointer-events:none}
+.cert::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 0,rgba(138,182,64,.14),transparent 55%),radial-gradient(circle at 50% 100%,rgba(70,198,229,.10),transparent 50%);pointer-events:none}
+.cert>*{position:relative;z-index:1}
+.cert .rama{position:absolute;width:clamp(60px,13%,130px);color:var(--leaf);opacity:.55;z-index:0}
+.cert .r1{top:26px;left:26px}.cert .r2{top:26px;right:26px;transform:scaleX(-1)}.cert .r3{bottom:26px;left:26px;transform:scaleY(-1)}.cert .r4{bottom:26px;right:26px;transform:scale(-1)}
+.cert img{height:clamp(34px,7vw,64px)}
+.cert .peq{letter-spacing:.22em;text-transform:uppercase;font-size:clamp(.55rem,1.3vw,.8rem);color:var(--moss);font-weight:600}
+.cert h1{font:600 clamp(1.7rem,5.2vw,3.2rem) Fraunces,Georgia,serif;margin:.1em 0;color:var(--forest)}
+.cert .nom{font:500 italic clamp(1.5rem,4.8vw,3rem) Fraunces,Georgia,serif;color:var(--moss);border-bottom:1px solid var(--leaf);padding:0 2rem .1em;max-width:90%}
+.cert p{margin:.15rem 0;font-size:clamp(.72rem,1.7vw,1rem);max-width:44em;color:#33362F}
+.cert .club{font:600 clamp(1rem,2.6vw,1.6rem) Fraunces,Georgia,serif;color:var(--forest)}
+.cert .pie{display:flex;align-items:flex-end;justify-content:center;gap:clamp(1.5rem,8vw,5rem);margin-top:.6rem}
+.cert .firma{font-size:clamp(.6rem,1.3vw,.8rem);color:var(--moss);letter-spacing:.08em;text-transform:uppercase}
+.cert .firma b{display:block;font:italic 500 clamp(1rem,2.4vw,1.5rem) Fraunces,Georgia,serif;color:var(--forest);text-transform:none;letter-spacing:0;border-bottom:1px solid var(--forest);padding:0 1.5rem .1rem;margin-bottom:.2rem}
+.cert .sello{width:clamp(48px,9vw,84px);color:var(--moss)}
+[hidden]{display:none!important}
+@media print{body{background:#fff;padding:0}.bar,#msg{display:none}.cert{max-width:none;width:100%;height:100vh;aspect-ratio:auto;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4 landscape;margin:0}}
+</style></head><body>
+<div class="bar" id="bar" hidden><button id="pr" type="button">Descargar o imprimir (PDF)</button><a class="g" href="mi-ayre-lab.html">Volver a Mi Ayre Lab</a></div>
+<p id="msg">Cargando tu certificado…</p>
+<div class="cert" id="cert" hidden>
+  <svg class="rama r1" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 96C24 60 46 34 90 6"/><path d="M22 70c-2-12 4-20 14-24-1 12-6 20-14 24zM38 52c0-12 7-18 17-20-2 11-8 17-17 20zM56 36c2-11 9-15 19-15-3 10-9 14-19 15zM16 84c-10-3-14-10-14-18 10 1 15 8 14 18zM30 66c-9-4-12-11-11-19 9 3 13 10 11 19z"/></svg><svg class="rama r2" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 96C24 60 46 34 90 6"/><path d="M22 70c-2-12 4-20 14-24-1 12-6 20-14 24zM38 52c0-12 7-18 17-20-2 11-8 17-17 20zM56 36c2-11 9-15 19-15-3 10-9 14-19 15zM16 84c-10-3-14-10-14-18 10 1 15 8 14 18zM30 66c-9-4-12-11-11-19 9 3 13 10 11 19z"/></svg><svg class="rama r3" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 96C24 60 46 34 90 6"/><path d="M22 70c-2-12 4-20 14-24-1 12-6 20-14 24zM38 52c0-12 7-18 17-20-2 11-8 17-17 20zM56 36c2-11 9-15 19-15-3 10-9 14-19 15zM16 84c-10-3-14-10-14-18 10 1 15 8 14 18zM30 66c-9-4-12-11-11-19 9 3 13 10 11 19z"/></svg><svg class="rama r4" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 96C24 60 46 34 90 6"/><path d="M22 70c-2-12 4-20 14-24-1 12-6 20-14 24zM38 52c0-12 7-18 17-20-2 11-8 17-17 20zM56 36c2-11 9-15 19-15-3 10-9 14-19 15zM16 84c-10-3-14-10-14-18 10 1 15 8 14 18zM30 66c-9-4-12-11-11-19 9 3 13 10 11 19z"/></svg>
+  <img src="logo.png" alt="Productos Ayre">
+  <span class="peq">Ayre Lab · Club de Química Natural</span>
+  <h1>Certificado de participación</h1>
+  <p>Se otorga a</p>
+  <div class="nom" id="cNom"></div>
+  <p>por completar el Club de Química Natural</p>
+  <div class="club" id="cClub"></div>
+  <p id="cFechas"></p>
+  <div class="pie">
+    <div class="firma"><b>Productos Ayre</b>Ayre Lab</div>
+    <svg class="sello" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="50" cy="50" r="44"/><circle cx="50" cy="50" r="37" stroke-dasharray="2 4"/><path d="M50 74V44M50 56c-12 0-18-8-18-18 12 0 18 7 18 18zM50 50c10 0 16-7 16-16-10 0-16 6-16 16z" stroke-linecap="round"/></svg>
+  </div>
+</div>
+<script src="clubes.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+(function(){
+  firebase.initializeApp({apiKey:"AIzaSyBTOz3z6VmuVw7GpK3D7E4Rc7h9qwOJ758",authDomain:"escalamiento-lote.firebaseapp.com",projectId:"escalamiento-lote",storageBucket:"escalamiento-lote.firebasestorage.app",messagingSenderId:"229008216300",appId:"1:229008216300:web:8aeaa5abdca64450bb15c9"});
+  var $=function(i){return document.getElementById(i)}, id=new URLSearchParams(location.search).get('id');
+  function fmt(d){return d.toLocaleDateString('es',{day:'numeric',month:'long',year:'numeric'})}
+  function msg(t){$('msg').textContent=t;$('msg').hidden=false}
+  $('pr').onclick=function(){window.print()};
+  firebase.auth().onAuthStateChanged(function(u){
+    if(!u||!u.emailVerified){location.href='mi-ayre-lab.html';return}
+    if(!id){msg('No encontramos ese certificado.');return}
+    firebase.firestore().collection('solicitudes').doc(id).get().then(function(s){
+      if(!s.exists){msg('No encontramos ese certificado.');return}
+      var x=s.data(), c=x.clubId&&window.AYRE_CLUB_POR_ID(x.clubId);
+      if(x.status!=='aprobada'||!c){msg('Este certificado no está disponible.');return}
+      if(new Date()<c.fin){msg('Tu certificado estará listo el '+fmt(c.fin)+', cuando termine el Club.');return}
+      $('cNom').textContent=x.nombre||u.email;
+      $('cClub').textContent='Club de '+c.mes+': '+c.nombre;
+      $('cFechas').textContent='Del '+fmt(c.inicio)+' al '+fmt(c.fin)+'.';
+      $('msg').hidden=true;$('cert').hidden=false;$('bar').hidden=false;
+    }).catch(function(){msg('No pudimos cargar el certificado.')});
+  });
+})();
+</script></body></html>

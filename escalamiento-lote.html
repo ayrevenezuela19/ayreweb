@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Escala tu fórmula — Ayre Lab</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Raleway:wght@300;400;500;600;700&display=swap">
+<style>
+  /* Productos Ayre · herramientas. Siempre claro: fondo casi blanco, títulos verdes, texto negro. */
+  :root{
+    color-scheme:light;
+    --fondo:#F7FAF2;
+    --tarjeta:#FFFFFF;
+    --campo:#F1F6E9;
+    --texto:#0A0A09;
+    --texto-suave:#33362F;
+    --titular:#2F5C1A;
+    --marca:#2F5C1A;
+    --hoja:#8AB640;
+    --linea:#CBD8B6;
+    --ambar:#C8893B;
+    --bloque:#05270B;
+    --bloque-texto:#FFFFFF;
+    --bien:#2F5C1A;
+    --bien-fondo:#E3EFD0;
+    --aviso:#7A4A0E;
+    --aviso-fondo:#F8E8CC;
+    --error:#A63D2F;
+    --error-fondo:#F6DFD9;
+    --display:"Cormorant Garamond", Georgia, serif;
+    --sans:Raleway, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  *{box-sizing:border-box;}
+  [hidden]{display:none !important;}
+  html{background:var(--fondo);}
+  body{
+    margin:0 auto; max-width:1160px; padding:24px 20px 64px;
+    background:var(--fondo); color:var(--texto);
+    font-family:var(--sans); font-size:15px; line-height:1.5;
+    font-variant-numeric:lining-nums tabular-nums;
+    font-feature-settings:"lnum" 1, "tnum" 1;
+  }
+  h1,h2{margin:0; text-wrap:balance; color:var(--titular);}
+  button,input,select{font:inherit; color:inherit; font-variant-numeric:inherit; font-feature-settings:inherit;}
+  button{cursor:pointer;}
+  input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--marca); outline-offset:2px;}
+  .suave{color:var(--texto-suave);}
+
+  .puerta{background:var(--tarjeta); border:1px solid var(--linea); border-radius:16px; padding:28px; max-width:560px; margin:60px auto;}
+  .puerta h1{font-family:var(--display); font-size:2.1rem; margin-bottom:10px;}
+  .barra{display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; font-size:.88rem; margin-bottom:18px;}
+  .barra a{color:var(--marca); font-weight:700; text-decoration:none;}
+  .barra a:hover{text-decoration:underline;}
+
+  /* cabecera */
+  .cabecera{
+    display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:14px 24px;
+    padding-bottom:20px; margin-bottom:26px; border-bottom:2px solid var(--hoja);
+  }
+  .etiqueta{font-size:.74rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--marca);}
+  h1{font-family:var(--display); font-weight:700; font-size:clamp(2.3rem,5.5vw,3.4rem); line-height:1; margin-top:6px;}
+  .cabecera p{margin:0; max-width:36ch; font-size:.92rem; color:var(--texto-suave);}
+
+  /* estructura */
+  .dos{display:grid; grid-template-columns:1.05fr 1fr; gap:22px; align-items:start;}
+  @media (max-width:880px){ .dos{grid-template-columns:1fr;} }
+  .pila{display:flex; flex-direction:column; gap:20px; min-width:0;}
+  .panel{background:var(--tarjeta); border:1px solid var(--linea); border-radius:16px; padding:22px 22px 24px; min-width:0;}
+  .panel-cab{display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap; margin-bottom:14px;}
+  h2{font-family:var(--display); font-weight:700; font-size:1.65rem; line-height:1.1;}
+  .cuenta{font-size:.82rem; color:var(--texto-suave);}
+
+  /* campos */
+  input[type="number"],input[type="text"],select{
+    background:#fff; border:1px solid var(--linea); border-radius:8px; padding:9px 10px; min-width:0; color:var(--texto);
+  }
+  input[type="number"]{text-align:right;}
+
+  /* fórmula */
+  .aviso-ejemplo{
+    display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;
+    background:var(--aviso-fondo); color:var(--aviso); border-radius:10px; padding:9px 12px; margin-bottom:14px; font-size:.86rem;
+  }
+  .ing-cab,.ing-fila{display:grid; grid-template-columns:minmax(0,1fr) 92px 32px; gap:10px; align-items:center;}
+  .ing-cab{font-size:.72rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--marca); padding-bottom:8px; border-bottom:1px solid var(--linea);}
+  .ing-cab span:nth-child(2){text-align:right;}
+  .en-gramos .ing-cab, .en-gramos .ing-fila{grid-template-columns:minmax(0,1fr) 92px 66px 32px;}
+  .en-gramos .ing-cab span:nth-child(3){text-align:right;}
+  .ing-pct-calc{text-align:right; font-weight:700; font-size:.9rem; color:var(--marca); white-space:nowrap;}
+  .modo-entrada{margin-bottom:14px;}
+  .usar-total{margin-top:10px;}
+  .ing-fila{padding:6px 0; border-bottom:1px solid var(--linea);}
+  .ing-fila input{width:100%;}
+  .ing-fila input[type="text"]{background:transparent; border-color:transparent; padding-left:6px;}
+  .ing-fila input[type="text"]:hover,.ing-fila input[type="text"]:focus{background:#fff; border-color:var(--linea);}
+  .quitar{background:none; border:none; width:30px; height:30px; border-radius:8px; font-size:1.2rem; line-height:1; color:var(--texto-suave);}
+  .quitar:hover:not(:disabled){background:var(--error-fondo); color:var(--error);}
+  .quitar:disabled{opacity:.3; cursor:not-allowed;}
+  .anadir{
+    width:100%; margin-top:12px; padding:10px; background:none; border:1.5px dashed var(--hoja); border-radius:10px;
+    font-weight:700; font-size:.9rem; color:var(--marca);
+  }
+  .anadir:hover{background:var(--campo);}
+  .balance{display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-top:14px; font-size:.86rem;}
+  .chip{font-weight:700; font-size:.82rem; padding:5px 12px; border-radius:999px;}
+  .chip-bien{background:var(--bien-fondo); color:var(--bien);}
+  .chip-aviso{background:var(--aviso-fondo); color:var(--aviso);}
+  .chip-error{background:var(--error-fondo); color:var(--error);}
+
+  /* parámetros */
+  .modo{display:grid; grid-template-columns:1fr 1fr; gap:6px; background:var(--campo); border:1px solid var(--linea); border-radius:12px; padding:4px; margin-bottom:18px;}
+  .modo button{background:none; border:none; border-radius:9px; padding:9px 8px; font-weight:700; font-size:.88rem; color:var(--texto-suave);}
+  .modo button[aria-pressed="true"]{background:var(--bloque); color:var(--bloque-texto);}
+  .campos{display:grid; grid-template-columns:1fr 1fr; gap:16px 18px;}
+  @media (max-width:520px){ .campos{grid-template-columns:1fr;} }
+  .campo{display:flex; flex-direction:column; gap:6px; min-width:0;}
+  .campo.ancho{grid-column:1/-1;}
+  .campo label{font-size:.72rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--marca);}
+  .par{display:flex; gap:8px;}
+  .par input{flex:1;}
+  .par select{width:78px; flex-shrink:0;}
+  .pista{font-size:.82rem; color:var(--texto-suave);}
+  .merma{display:flex; align-items:center; gap:12px;}
+  .merma input[type="range"]{flex:1; min-width:0; accent-color:var(--marca);}
+  .merma-num{display:flex; align-items:center; gap:5px;}
+  .merma-num input{width:68px;}
+
+  /* resultados */
+  .resumen{display:grid; grid-template-columns:1.15fr 1fr; gap:12px; margin-bottom:20px;}
+  @media (max-width:420px){ .resumen{grid-template-columns:1fr;} }
+  .hoja-dato{
+    background:var(--bloque); color:var(--bloque-texto); border-radius:36px 6px 36px 6px; padding:18px 22px;
+    display:flex; flex-direction:column; justify-content:center;
+  }
+  .hoja-dato .rotulo{font-size:.7rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; opacity:.9;}
+  .hoja-dato .valor{font-family:var(--display); font-weight:600; font-size:3.4rem; line-height:1; margin-top:4px; overflow-wrap:anywhere;}
+  .hoja-dato .sub{font-size:.82rem; opacity:.9; margin-top:4px;}
+  .datos{display:flex; flex-direction:column; gap:8px;}
+  .dato{background:var(--campo); border-radius:10px; padding:9px 12px; border-left:3px solid var(--hoja);}
+  .dato.merma-dato{border-left-color:var(--ambar);}
+  .dato .rotulo{font-size:.68rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--marca);}
+  .dato .valor{font-weight:700; font-size:1.05rem; color:var(--texto);}
+
+  .res-cab,.res-fila{display:grid; grid-template-columns:22px minmax(0,1fr) 58px 104px; gap:10px; align-items:center;}
+  .res-cab{font-size:.72rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--marca); padding-bottom:8px; border-bottom:1px solid var(--linea);}
+  .res-cab span:nth-child(n+3){text-align:right;}
+  .res-fila{padding:8px 0; border-bottom:1px solid var(--linea); cursor:pointer;}
+  .res-fila input{width:17px; height:17px; margin:0; accent-color:var(--marca);}
+  .res-nombre{overflow-wrap:anywhere;}
+  .res-pct{text-align:right; color:var(--texto-suave); font-size:.9rem;}
+  .res-g{text-align:right; font-weight:700;}
+  .res-fila.pesado .res-nombre,.res-fila.pesado .res-g{color:var(--texto-suave); text-decoration:line-through;}
+  .res-total{display:flex; justify-content:space-between; gap:12px; padding-top:12px; font-weight:700; color:var(--titular);}
+  .res-pie{display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-top:14px;}
+  .nota-suma{font-size:.84rem; color:var(--aviso); margin:10px 0 0;}
+
+  /* botones */
+  .btn{background:var(--bloque); color:var(--bloque-texto); border:none; border-radius:9px; padding:10px 18px; font-weight:700; font-size:.9rem; text-decoration:none; display:inline-block;}
+  .btn:hover{opacity:.9;}
+  .btn:disabled{opacity:.45; cursor:not-allowed;}
+  .btn-linea{background:#fff; border:1px solid var(--marca); border-radius:8px; padding:7px 13px; font-weight:700; font-size:.84rem; color:var(--marca);}
+  .btn-linea:hover{background:var(--marca); color:#fff;}
+  .btn-linea.peligro{border-color:var(--linea); color:var(--texto);}
+  .btn-linea.peligro:hover,.btn-linea.confirmar{background:var(--error-fondo); border-color:var(--error); color:var(--error);}
+
+  /* guardadas */
+  .guardar{display:flex; gap:10px; flex-wrap:wrap;}
+  .guardar input{flex:1; min-width:180px;}
+  .estado{font-size:.84rem; min-height:1.2em; margin-top:8px;}
+  .estado.ok{color:var(--bien);}
+  .estado.err{color:var(--error);}
+  .nota-db{font-size:.84rem; color:var(--texto-suave);}
+  .lista{display:flex; flex-direction:column; gap:10px; margin-top:14px;}
+  .formula{display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; background:var(--campo); border-radius:10px; padding:11px 14px;}
+  .formula strong{display:block; overflow-wrap:anywhere; color:var(--texto);}
+  .formula .suave{font-size:.82rem;}
+  .formula-acc{display:flex; gap:8px;}
+
+  .traer{display:flex; flex-direction:column; gap:6px; margin-bottom:16px; padding-bottom:16px; border-bottom:1px solid var(--linea);}
+  .traer-cab{display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap;}
+  .traer label{font-size:.72rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--marca);}
+  .traer-cab a{font-size:.82rem; font-weight:700; color:var(--marca);}
+  .traer-fila{display:flex; gap:8px;}
+  .traer-fila input{flex:1; min-width:0; font-family:ui-monospace, Menlo, Consolas, monospace; font-size:.85rem;}
+  .traer-msg{font-size:.84rem; min-height:1.1em;}
+  .traer-msg.ok{color:var(--bien);} .traer-msg.err{color:var(--error);}
+  .ref{margin:-4px 0 14px; font-size:.9rem; font-weight:700; color:var(--marca); overflow-wrap:anywhere;}
+
+  footer{margin-top:34px; padding-top:16px; border-top:1px solid var(--linea); font-size:.84rem; color:var(--texto-suave); max-width:75ch;}
+</style>
+</head>
+<body>
+
+<div class="puerta" id="puerta">
+  <h1>Escala tu fórmula</h1>
+  <p id="puertaTxt" class="suave">Verificando tu acceso…</p>
+  <p id="puertaAcc" hidden><a class="btn" href="mi-ayre-lab.html">Ir a mi área para activar un código</a></p>
+</div>
+
+<div id="app" hidden>
+
+<div class="barra">
+  <a href="herramientas.html">← Mis herramientas</a>
+  <span class="suave" id="barraMail"></span>
+</div>
+
+<header class="cabecera">
+  <div>
+    <div class="etiqueta">Productos Ayre · Herramientas de formulación</div>
+    <h1>Escala tu fórmula</h1>
+  </div>
+  <p>Pasa tu fórmula en porcentaje a los gramos que debes pesar, según el lote o los envases que necesitas.</p>
+</header>
+
+<div class="dos">
+
+  <div class="pila">
+    <section class="panel" aria-labelledby="tFormula" id="panelFormula">
+      <div class="panel-cab">
+        <h2 id="tFormula">Tu fórmula</h2>
+        <span class="cuenta" id="ingCount"></span>
+      </div>
+
+      <div class="traer">
+        <div class="traer-cab">
+          <label for="codigoIn">Traer de Ficha de formulación</label>
+          <a href="formulacion.html">Abrir la Ficha de formulación</a>
+        </div>
+        <div class="traer-fila">
+          <input type="text" id="codigoIn" placeholder="Pega aquí el código AYRE…" autocomplete="off" spellcheck="false">
+          <button type="button" class="btn-linea" id="traerBtn">Cargar</button>
+        </div>
+        <span class="traer-msg" id="traerMsg" role="status"></span>
+      </div>
+
+      <div class="aviso-ejemplo" id="avisoEjemplo">
+        <span>Fórmula de demostración, no validada. Reemplázala por la tuya.</span>
+        <button type="button" class="btn-linea" id="vaciarBtn">Empezar en blanco</button>
+      </div>
+
+      <div class="modo modo-entrada" role="group" aria-label="Cómo escribes la fórmula">
+        <button type="button" id="entPct" aria-pressed="true">Escribo porcentajes</button>
+        <button type="button" id="entG" aria-pressed="false">Escribo gramos</button>
+      </div>
+
+      <div class="ing-cab" id="ingCab"><span>Ingrediente</span><span>% p/p</span><span></span></div>
+      <div id="ingRows"></div>
+      <button type="button" class="anadir" id="addBtn">+ Añadir ingrediente</button>
+
+      <div class="balance">
+        <span class="suave" id="balanceTxt">La fórmula debe sumar 100 %</span>
+        <span class="chip chip-bien" id="balanceChip"></span>
+      </div>
+      <div class="usar-total" id="usarTotalCaja" hidden>
+        <button type="button" class="btn-linea" id="usarTotalBtn"></button>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="tParams">
+      <div class="panel-cab"><h2 id="tParams">¿Cuánto vas a preparar?</h2></div>
+
+      <div class="modo" role="group" aria-label="Forma de calcular">
+        <button type="button" id="modoLote" aria-pressed="true">Sé el tamaño del lote</button>
+        <button type="button" id="modoEnvases" aria-pressed="false">Sé cuántos envases quiero</button>
+      </div>
+
+      <div class="campos">
+        <div class="campo" id="campoLote">
+          <label for="batchValue">Tamaño del lote</label>
+          <div class="par">
+            <input type="number" id="batchValue" min="0" step="0.01" inputmode="decimal">
+            <select id="batchUnit" aria-label="Unidad del lote"><option value="g">g</option><option value="kg">kg</option></select>
+          </div>
+        </div>
+        <div class="campo" id="campoMeta" hidden>
+          <label for="targetEnvases">Envases que quiero llenar</label>
+          <input type="number" id="targetEnvases" min="1" step="1" inputmode="numeric">
+          <span class="pista" id="metaPista"></span>
+        </div>
+        <div class="campo">
+          <label for="envaseValue">Contenido de cada envase</label>
+          <div class="par">
+            <input type="number" id="envaseValue" min="0" step="0.01" inputmode="decimal">
+            <select id="envaseUnit" aria-label="Unidad del envase">
+              <option value="g">g</option><option value="kg">kg</option><option value="mL">mL</option><option value="L">L</option>
+            </select>
+          </div>
+        </div>
+        <div class="campo" id="campoDensidad">
+          <label for="density">Densidad del producto (g/mL)</label>
+          <input type="number" id="density" min="0" step="0.01" inputmode="decimal">
+          <span class="pista" id="densPista"></span>
+        </div>
+        <div class="campo ancho">
+          <label for="mermaNumber">Merma estimada (lo que queda en utensilios y recipientes)</label>
+          <div class="merma">
+            <input type="range" id="mermaRange" min="0" max="15" step="0.5" aria-label="Merma en porcentaje">
+            <span class="merma-num"><input type="number" id="mermaNumber" min="0" max="15" step="0.5" inputmode="decimal">%</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="pila">
+    <section class="panel" aria-labelledby="tHoja">
+      <div class="panel-cab">
+        <h2 id="tHoja">Hoja de pesada</h2>
+        <span class="cuenta" id="fechaHoy"></span>
+      </div>
+      <div class="ref" id="formulaRef" hidden></div>
+
+      <div class="resumen">
+        <div class="hoja-dato">
+          <span class="rotulo" id="heroRotulo">Envases a obtener</span>
+          <span class="valor" id="heroValor">0</span>
+          <span class="sub" id="heroSub"></span>
+        </div>
+        <div class="datos">
+          <div class="dato"><div class="rotulo">Producto útil</div><div class="valor" id="statUtil"></div></div>
+          <div class="dato merma-dato"><div class="rotulo">Merma</div><div class="valor" id="statMerma"></div></div>
+          <div class="dato"><div class="rotulo">Sobrante sin envasar</div><div class="valor" id="statSobra"></div></div>
+        </div>
+      </div>
+
+      <div class="res-cab"><span></span><span>Ingrediente</span><span>%</span><span>A pesar</span></div>
+      <div id="resBody"></div>
+      <div class="res-total"><span>Total a pesar</span><span id="resTotal"></span></div>
+      <p class="nota-suma" id="notaSuma" hidden></p>
+
+      <div class="res-pie">
+        <span class="suave" id="pesadosCuenta" style="font-size:.86rem;"></span>
+        <button type="button" class="btn-linea" id="copiarBtn">Copiar hoja de pesada</button>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="tGuardadas">
+      <div class="panel-cab"><h2 id="tGuardadas">Fórmulas guardadas</h2></div>
+      <div class="guardar">
+        <input type="text" id="formulaName" placeholder="Nombre de la fórmula" aria-label="Nombre de la fórmula">
+        <button type="button" class="btn" id="saveBtn" disabled>Guardar esta fórmula</button>
+      </div>
+      <div class="estado" id="saveStatus" role="status"></div>
+      <div class="nota-db" id="dbNote">Conectando…</div>
+      <div class="lista" id="formulaList"></div>
+    </section>
+  </div>
+
+</div>
+
+<footer>
+  Los pesos salen de los porcentajes p/p que ingresas. La merma se descuenta del lote antes de contar los envases. Pesa siempre con balanza y anota lo que realmente pesaste.
+</footer>
+
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  var nf2 = new Intl.NumberFormat('es-VE', { minimumFractionDigits:2, maximumFractionDigits:2 });
+  var nfInt = new Intl.NumberFormat('es-VE', { maximumFractionDigits:0 });
+  function fmtG(g){ return nf2.format(g) + ' g'; }
+  function fmtPeso(g){ return g >= 1000 ? nf2.format(g) + ' g (' + nf2.format(g/1000) + ' kg)' : fmtG(g); }
+  function $(id){ return document.getElementById(id); }
+  function num(v){ var n = parseFloat(v); return isFinite(n) && n > 0 ? n : 0; }
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+    });
+  }
+  var n = 0;
+  function uid(){ n += 1; return 'i' + n; }
+
+  var state = {
+    esEjemplo: true,
+    ingredients: [
+      { id: uid(), name: 'Fase acuosa (ejemplo)', percent: 70 },
+      { id: uid(), name: 'Fase oleosa (ejemplo)', percent: 20 },
+      { id: uid(), name: 'Emulsionante (ejemplo)', percent: 6 },
+      { id: uid(), name: 'Activo (ejemplo)', percent: 3 },
+      { id: uid(), name: 'Conservante (ejemplo)', percent: 1 }
+    ],
+    mode: 'lote',
+    batchValue: 500, batchUnit: 'g',
+    targetEnvases: 15,
+    envaseValue: 30, envaseUnit: 'g',
+    density: 1,
+    merma: 3,
+    ref: null,
+    entrada: 'pct'   /* 'pct' = se escriben porcentajes · 'g' = se escriben masas y se calculan los % */
+  };
+  var pesados = {};
+  var ultimo = null;
+
+  function envaseG(){
+    var v = state.envaseValue;
+    if (state.envaseUnit === 'kg') return v * 1000;
+    if (state.envaseUnit === 'mL') return v * state.density;
+    if (state.envaseUnit === 'L') return v * 1000 * state.density;
+    return v;
+  }
+
+  /* cálculo puro */
+  function calcular(){
+    var cap = envaseG();
+    var f = 1 - state.merma / 100;
+    var batchG;
+    if (state.mode === 'envases'){
+      batchG = (cap > 0 && f > 0) ? state.targetEnvases * cap / f : 0;
+    } else {
+      batchG = state.batchUnit === 'kg' ? state.batchValue * 1000 : state.batchValue;
+    }
+    var util = batchG * f;
+    var envases = cap > 0 ? Math.floor(util / cap + 1e-9) : 0;
+    var sobra = Math.max(0, util - envases * cap);
+    if (sobra < 0.005) sobra = 0;
+    var suma = state.ingredients.reduce(function(a, i){ return a + i.percent; }, 0);
+    return {
+      cap: cap, batchG: batchG, util: util, merma: batchG - util, envases: envases, sobra: sobra, suma: suma,
+      filas: state.ingredients.map(function(i){ return { id: i.id, name: i.name, percent: i.percent, g: batchG * i.percent / 100 }; })
+    };
+  }
+
+  function pintarChip(suma){
+    var chip = $('balanceChip');
+    var d = suma - 100, cls = 'chip-bien', txt = nf2.format(suma) + ' % ✓';
+    if (Math.abs(d) > 0.005){
+      cls = Math.abs(d) > 1 ? 'chip-error' : 'chip-aviso';
+      txt = nf2.format(suma) + ' % · ' + (d < 0 ? 'faltan ' : 'sobran ') + nf2.format(Math.abs(d)) + ' %';
+    }
+    chip.className = 'chip ' + cls;
+    chip.textContent = txt;
+  }
+
+  /* En modo gramos, cada % = masa ÷ masa total × 100. */
+  function totalMasas(){ return state.ingredients.reduce(function(a, i){ return a + (i.masa || 0); }, 0); }
+  function porcentajesDesdeMasas(){
+    var t = totalMasas();
+    state.ingredients.forEach(function(i){ i.percent = t > 0 ? (i.masa || 0) / t * 100 : 0; });
+  }
+  function pintarPorcentajesCalculados(){
+    state.ingredients.forEach(function(i){ if (i.pctEl) i.pctEl.textContent = nf2.format(i.percent) + ' %'; });
+  }
+
+  function pintarIngredientes(){
+    var cont = $('ingRows'), enG = state.entrada === 'g';
+    $('panelFormula').classList.toggle('en-gramos', enG);
+    $('ingCab').innerHTML = enG ? '<span>Ingrediente</span><span>Masa (g)</span><span>%</span><span></span>'
+                                : '<span>Ingrediente</span><span>% p/p</span><span></span>';
+    $('entPct').setAttribute('aria-pressed', String(!enG));
+    $('entG').setAttribute('aria-pressed', String(enG));
+    cont.innerHTML = '';
+    state.ingredients.forEach(function(ing){
+      var fila = document.createElement('div');
+      fila.className = 'ing-fila';
+      fila.innerHTML =
+        '<input type="text" value="' + esc(ing.name) + '" aria-label="Nombre del ingrediente" placeholder="Nombre del ingrediente">' +
+        (enG
+          ? '<input type="number" value="' + (ing.masa || 0) + '" min="0" step="0.01" inputmode="decimal" aria-label="Masa en gramos"><span class="ing-pct-calc"></span>'
+          : '<input type="number" value="' + ing.percent + '" min="0" max="100" step="0.01" inputmode="decimal" aria-label="Porcentaje">') +
+        '<button type="button" class="quitar" aria-label="Quitar ingrediente"' + (state.ingredients.length <= 1 ? ' disabled' : '') + '>&times;</button>';
+      var campos = fila.querySelectorAll('input');
+      ing.pctEl = fila.querySelector('.ing-pct-calc');
+      campos[0].addEventListener('input', function(e){ ing.name = e.target.value; pintar(); });
+      campos[1].addEventListener('input', function(e){
+        if (state.entrada === 'g'){ ing.masa = num(e.target.value); porcentajesDesdeMasas(); }
+        else ing.percent = num(e.target.value);
+        pintar();
+      });
+      fila.querySelector('.quitar').addEventListener('click', function(){
+        if (state.ingredients.length <= 1) return;
+        state.ingredients = state.ingredients.filter(function(i){ return i !== ing; });
+        delete pesados[ing.id];
+        if (state.entrada === 'g') porcentajesDesdeMasas();
+        pintarIngredientes(); pintar();
+      });
+      cont.appendChild(fila);
+    });
+    var c = state.ingredients.length;
+    $('ingCount').textContent = c + (c === 1 ? ' ingrediente' : ' ingredientes');
+    $('avisoEjemplo').hidden = !state.esEjemplo;
+  }
+
+  function pintar(){
+    var r = calcular();
+    ultimo = r;
+    var enG = state.entrada === 'g', tot = totalMasas();
+    if (enG){
+      pintarPorcentajesCalculados();
+      $('balanceTxt').textContent = 'Los % salen de dividir cada masa entre el total';
+      var chip = $('balanceChip');
+      chip.className = 'chip ' + (tot > 0 ? 'chip-bien' : 'chip-aviso');
+      chip.textContent = tot > 0 ? 'Total ' + fmtG(tot) + ' · 100 %' : 'Escribe las masas';
+      var usar = $('usarTotalCaja');
+      var yaEs = state.mode === 'lote' && Math.abs(r.batchG - tot) < 0.005;
+      usar.hidden = !(tot > 0) || yaEs;
+      $('usarTotalBtn').textContent = 'Usar ' + fmtG(tot) + ' como tamaño del lote';
+    } else {
+      $('balanceTxt').textContent = 'La fórmula debe sumar 100 %';
+      $('usarTotalCaja').hidden = true;
+      pintarChip(r.suma);
+    }
+
+    var enMeta = state.mode === 'envases';
+    $('heroRotulo').textContent = enMeta ? 'Lote a preparar' : 'Envases a obtener';
+    $('heroValor').textContent = enMeta ? nf2.format(r.batchG) + ' g' : nfInt.format(r.envases);
+    $('heroValor').style.fontSize = enMeta ? '2.4rem' : '';
+    $('heroSub').textContent = enMeta
+      ? 'para llenar ' + nfInt.format(r.envases) + (r.envases === 1 ? ' envase' : ' envases') + ' de ' + fmtG(r.cap)
+      : 'de ' + fmtG(r.cap) + ' cada uno';
+    $('statUtil').textContent = fmtPeso(r.util);
+    $('statMerma').textContent = fmtG(r.merma);
+    $('statSobra').textContent = fmtG(r.sobra);
+    $('metaPista').textContent = 'Lote a preparar: ' + fmtPeso(r.batchG);
+    $('densPista').textContent = 'Cada envase lleva ' + fmtG(r.cap);
+
+    var body = $('resBody');
+    body.innerHTML = '';
+    var hechos = 0, totalG = 0;
+    r.filas.forEach(function(f){
+      totalG += f.g;
+      var ok = !!pesados[f.id];
+      if (ok) hechos += 1;
+      var fila = document.createElement('label');
+      fila.className = 'res-fila' + (ok ? ' pesado' : '');
+      fila.innerHTML =
+        '<input type="checkbox"' + (ok ? ' checked' : '') + ' aria-label="Marcar como pesado">' +
+        '<span class="res-nombre">' + esc(f.name || '(sin nombre)') + '</span>' +
+        '<span class="res-pct">' + nf2.format(f.percent) + '</span>' +
+        '<span class="res-g">' + fmtG(f.g) + '</span>';
+      fila.querySelector('input').addEventListener('change', function(e){
+        if (e.target.checked) pesados[f.id] = true; else delete pesados[f.id];
+        pintar();
+      });
+      body.appendChild(fila);
+    });
+    $('resTotal').textContent = fmtPeso(totalG);
+    $('pesadosCuenta').textContent = hechos + ' de ' + r.filas.length + ' pesados';
+
+    var refEl = $('formulaRef');
+    if (state.ref){ refEl.hidden = false; refEl.textContent = 'Fórmula: ' + (state.ref.producto || 'sin nombre') + ' · ' + state.ref.codigo; }
+    else { refEl.hidden = true; }
+
+    var nota = $('notaSuma');
+    if (!enG && Math.abs(r.suma - 100) > 0.005){
+      nota.hidden = false;
+      nota.textContent = 'La fórmula suma ' + nf2.format(r.suma) + ' %, así que el total a pesar no coincide con el lote de ' + fmtG(r.batchG) + '. Ajústala a 100 % antes de pesar.';
+    } else { nota.hidden = true; }
+  }
+
+  function sincronizar(){
+    $('batchValue').value = state.batchValue;
+    $('batchUnit').value = state.batchUnit;
+    $('targetEnvases').value = state.targetEnvases;
+    $('envaseValue').value = state.envaseValue;
+    $('envaseUnit').value = state.envaseUnit;
+    $('density').value = state.density;
+    $('mermaRange').value = state.merma;
+    $('mermaNumber').value = state.merma;
+    pintarModo();
+  }
+
+  function pintarModo(){
+    var enMeta = state.mode === 'envases';
+    $('modoLote').setAttribute('aria-pressed', String(!enMeta));
+    $('modoEnvases').setAttribute('aria-pressed', String(enMeta));
+    $('campoLote').hidden = enMeta;
+    $('campoMeta').hidden = !enMeta;
+    $('campoDensidad').hidden = !(state.envaseUnit === 'mL' || state.envaseUnit === 'L');
+  }
+
+  function enlazar(){
+    ['batchValue','batchUnit','targetEnvases','envaseValue','envaseUnit','density'].forEach(function(id){
+      $(id).addEventListener('input', function(){
+        state.batchValue = num($('batchValue').value);
+        state.batchUnit = $('batchUnit').value;
+        state.targetEnvases = Math.floor(num($('targetEnvases').value));
+        state.envaseValue = num($('envaseValue').value);
+        state.envaseUnit = $('envaseUnit').value;
+        state.density = num($('density').value);
+        pintarModo(); pintar();
+      });
+    });
+    $('modoLote').addEventListener('click', function(){ state.mode = 'lote'; pintarModo(); pintar(); });
+    $('modoEnvases').addEventListener('click', function(){ state.mode = 'envases'; pintarModo(); pintar(); });
+
+    $('mermaRange').addEventListener('input', function(e){
+      state.merma = parseFloat(e.target.value) || 0;
+      $('mermaNumber').value = state.merma;
+      pintar();
+    });
+    $('mermaNumber').addEventListener('input', function(e){
+      var v = parseFloat(e.target.value);
+      if (isNaN(v)) return;
+      state.merma = Math.min(15, Math.max(0, v));
+      $('mermaRange').value = state.merma;
+      pintar();
+    });
+
+    $('entPct').addEventListener('click', function(){
+      if (state.entrada === 'pct') return;
+      state.ingredients.forEach(function(i){ i.percent = Math.round(i.percent * 10000) / 10000; });
+      state.entrada = 'pct';
+      pintarIngredientes(); pintar();
+    });
+    $('entG').addEventListener('click', function(){
+      if (state.entrada === 'g') return;
+      var base = (ultimo && ultimo.batchG > 0) ? ultimo.batchG : 100;
+      state.ingredients.forEach(function(i){ i.masa = Math.round(i.percent * base / 100 * 100) / 100; });
+      state.entrada = 'g';
+      porcentajesDesdeMasas();
+      pintarIngredientes(); pintar();
+    });
+    $('usarTotalBtn').addEventListener('click', function(){
+      state.mode = 'lote'; state.batchUnit = 'g';
+      state.batchValue = Math.round(totalMasas() * 100) / 100;
+      sincronizar(); pintar();
+    });
+
+    $('addBtn').addEventListener('click', function(){
+      state.ingredients.push({ id: uid(), name: '', percent: 0, masa: 0 });
+      pintarIngredientes(); pintar();
+      var filas = document.querySelectorAll('.ing-fila');
+      filas[filas.length - 1].querySelector('input').focus();
+    });
+    $('vaciarBtn').addEventListener('click', function(){
+      state.esEjemplo = false;
+      state.ingredients = [{ id: uid(), name: '', percent: 0, masa: 0 }];
+      state.ref = null;
+      pesados = {};
+      pintarIngredientes(); pintar();
+      document.querySelector('.ing-fila input').focus();
+    });
+    $('copiarBtn').addEventListener('click', copiarHoja);
+    $('saveBtn').addEventListener('click', guardar);
+  }
+
+  function copiarHoja(){
+    var r = ultimo, btn = $('copiarBtn');
+    if (!r) return;
+    var lineas = ['HOJA DE PESADA · ' + new Date().toLocaleDateString('es-VE')];
+    if (state.ref) lineas.push('Fórmula: ' + (state.ref.producto || 'sin nombre') + ' · ' + state.ref.codigo);
+    lineas.push('Lote: ' + fmtPeso(r.batchG), '');
+    r.filas.forEach(function(f){
+      lineas.push((f.name || '(sin nombre)') + '\t' + nf2.format(f.percent) + ' %\t' + fmtG(f.g));
+    });
+    lineas.push('', 'Envases: ' + nfInt.format(r.envases) + ' de ' + fmtG(r.cap),
+      'Merma estimada: ' + fmtG(r.merma) + ' (' + nf2.format(state.merma) + ' %)',
+      'Sobrante sin envasar: ' + fmtG(r.sobra));
+    function listo(txt){ btn.textContent = txt; setTimeout(function(){ btn.textContent = 'Copiar hoja de pesada'; }, 2500); }
+    try{
+      navigator.clipboard.writeText(lineas.join('\n')).then(
+        function(){ listo('Copiada ✓'); },
+        function(){ listo('No se pudo copiar'); }
+      );
+    }catch(e){ listo('No se pudo copiar'); }
+  }
+
+  /* ---------- fórmulas guardadas: privadas, una colección por persona (Firebase) ---------- */
+  var col = null, miUid = null;
+
+  function estado(msg, esError){
+    var el = $('saveStatus');
+    el.textContent = msg;
+    el.className = 'estado ' + (esError ? 'err' : 'ok');
+    if (msg) setTimeout(function(){ if (el.textContent === msg) el.textContent = ''; }, 4000);
+  }
+
+  function guardar(){
+    var campo = $('formulaName'), nombre = campo.value.trim();
+    if (!nombre){ estado('Escribe un nombre para guardarla.', true); campo.focus(); return; }
+    if (!col || !miUid){ estado('El guardado no está disponible todavía.', true); return; }
+    col.add({
+      uid: miUid,
+      name: nombre,
+      ingredients: state.ingredients.map(function(i){ return { name: i.name, percent: i.percent, masa: i.masa || 0 }; }),
+      entrada: state.entrada,
+      mode: state.mode,
+      batchValue: state.batchValue, batchUnit: state.batchUnit,
+      targetEnvases: state.targetEnvases,
+      envaseValue: state.envaseValue, envaseUnit: state.envaseUnit,
+      density: state.density, merma: state.merma,
+      ref: state.ref,
+      savedAt: firebase.firestore.FieldValue.serverTimestamp()
+    }).then(function(){
+      campo.value = '';
+      estado('Fórmula guardada.', false);
+    }).catch(function(err){
+      estado('No se pudo guardar: ' + (err && err.message ? err.message : 'error desconocido'), true);
+    });
+  }
+
+  function cargar(d){
+    state.esEjemplo = false;
+    state.ingredients = (d.ingredients || []).map(function(i){ return { id: uid(), name: i.name || '', percent: num(i.percent), masa: num(i.masa) }; });
+    if (!state.ingredients.length) state.ingredients.push({ id: uid(), name: '', percent: 0, masa: 0 });
+    state.entrada = d.entrada === 'g' ? 'g' : 'pct';
+    if (state.entrada === 'g') porcentajesDesdeMasas();
+    state.mode = d.mode === 'envases' ? 'envases' : 'lote';
+    if (d.batchValue != null) state.batchValue = num(d.batchValue);
+    if (d.batchUnit) state.batchUnit = d.batchUnit;
+    if (d.targetEnvases != null) state.targetEnvases = Math.floor(num(d.targetEnvases));
+    if (d.envaseValue != null) state.envaseValue = num(d.envaseValue);
+    if (d.envaseUnit) state.envaseUnit = d.envaseUnit;
+    if (d.density != null) state.density = num(d.density);
+    if (d.merma != null) state.merma = Math.min(15, Math.max(0, parseFloat(d.merma) || 0));
+    state.ref = (d.ref && d.ref.codigo) ? { codigo: String(d.ref.codigo), producto: String(d.ref.producto || '') } : null;
+    pesados = {};
+    sincronizar(); pintarIngredientes(); pintar();
+    estado('Fórmula «' + (d.name || '') + '» cargada.', false);
+  }
+
+  function fechaDe(v){
+    if (!v) return null;
+    var t = v.toDate ? v.toDate() : new Date(v);
+    return isNaN(t.getTime()) ? null : t;
+  }
+
+  function pintarLista(docs){
+    var cont = $('formulaList');
+    if (!docs.length){
+      cont.innerHTML = '<p class="suave" style="font-size:.9rem;margin:0;">Aún no hay fórmulas guardadas.</p>';
+      return;
+    }
+    cont.innerHTML = '';
+    docs.forEach(function(doc){
+      var d = doc.data() || {};
+      var c = (d.ingredients || []).length;
+      var t = fechaDe(d.savedAt), fecha = t ? ' · ' + t.toLocaleDateString('es-VE') : '';
+      var tarjeta = document.createElement('div');
+      tarjeta.className = 'formula';
+      tarjeta.innerHTML =
+        '<div><strong>' + esc(d.name || 'Sin nombre') + '</strong>' +
+        '<span class="suave">' + c + (c === 1 ? ' ingrediente' : ' ingredientes') + fecha + '</span></div>' +
+        '<div class="formula-acc">' +
+          '<button type="button" class="btn-linea">Cargar</button>' +
+          '<button type="button" class="btn-linea peligro">Eliminar</button>' +
+        '</div>';
+      var botones = tarjeta.querySelectorAll('button');
+      botones[0].addEventListener('click', function(){ cargar(d); });
+      var armado = false;
+      botones[1].addEventListener('click', function(){
+        var b = botones[1];
+        if (!armado){
+          armado = true; b.textContent = '¿Seguro? Pulsa de nuevo'; b.classList.add('confirmar');
+          setTimeout(function(){ armado = false; b.textContent = 'Eliminar'; b.classList.remove('confirmar'); }, 4000);
+          return;
+        }
+        if (!col) return;
+        col.doc(doc.id).delete().catch(function(err){
+          estado('No se pudo eliminar: ' + (err && err.message ? err.message : 'error desconocido'), true);
+        });
+      });
+      cont.appendChild(tarjeta);
+    });
+  }
+
+  /* Se llama desde la verificación de acceso, con la cuenta y la base de datos. */
+  function iniciarDb(user, db){
+    var nota = $('dbNote');
+    miUid = user.uid;
+    col = db.collection('formulas');
+    $('saveBtn').disabled = false;
+    nota.textContent = 'Tus fórmulas guardadas son solo tuyas: nadie más las ve.';
+    try{
+      col.where('uid', '==', miUid).onSnapshot(
+        function(snap){
+          var docs = snap.docs.slice().sort(function(a, b){
+            var ta = fechaDe((a.data() || {}).savedAt), tb = fechaDe((b.data() || {}).savedAt);
+            return (tb ? tb.getTime() : 0) - (ta ? ta.getTime() : 0);
+          }).slice(0, 30);
+          pintarLista(docs);
+        },
+        function(){ nota.textContent = 'No se pudo cargar la lista de fórmulas guardadas.'; }
+      );
+    }catch(e){ nota.textContent = 'No se pudo cargar la lista de fórmulas guardadas.'; }
+  }
+
+  /* ---------- traer una fórmula desde la Ficha de formulación ---------- */
+  /* Formato: AYRE<v>-<código>-<datos>. v=2 datos comprimidos (deflate-raw), v=1 sin comprimir; datos en base62.
+     También entiende el formato anterior AYRE<v>.<código>.<base64url>. */
+  function b64aBytes(t){
+    t = t.replace(/-/g, '+').replace(/_/g, '/');
+    while (t.length % 4) t += '=';
+    var bin = atob(t), out = new Uint8Array(bin.length);
+    for (var k = 0; k < bin.length; k++) out[k] = bin.charCodeAt(k);
+    return out;
+  }
+  var B62 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+  function base62aBytes(t){
+    var n = 0n, out = [];
+    for (var k = 0; k < t.length; k++){
+      var v = B62.indexOf(t[k]);
+      if (v < 0) throw new Error('formato');
+      n = n * 62n + BigInt(v);
+    }
+    while (n > 0n){ out.unshift(Number(n & 255n)); n = n >> 8n; }
+    if (out[0] !== 1) throw new Error('formato');
+    return new Uint8Array(out.slice(1));
+  }
+  async function decodificar(codigo){
+    var limpio = codigo.replace(/\s+/g, ''), partes, bytes;
+    if (/^AYRE[12]-/.test(limpio)){
+      partes = limpio.split('-');
+      if (partes.length < 3) throw new Error('formato');
+      bytes = base62aBytes(partes[partes.length - 1]);
+    } else {
+      partes = limpio.split('.');
+      if (partes.length < 3 || !/^AYRE[12]$/.test(partes[0])) throw new Error('formato');
+      bytes = b64aBytes(partes[partes.length - 1]);
+    }
+    if (partes[0] === 'AYRE2'){
+      if (typeof DecompressionStream !== 'function') throw new Error('navegador');
+      var flujo = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      bytes = new Uint8Array(await new Response(flujo).arrayBuffer());
+    }
+    var d = JSON.parse(new TextDecoder().decode(bytes));
+    if (!d || !Array.isArray(d.i) || !d.i.length) throw new Error('formato');
+    return { ref: partes.slice(1, -1).join('-'), d: d };
+  }
+  async function traer(desdeEnlace){
+    var msg = $('traerMsg'), campo = $('codigoIn');
+    function aviso(t, ok){ msg.textContent = t; msg.className = 'traer-msg ' + (ok ? 'ok' : 'err'); }
+    var codigo = typeof desdeEnlace === 'string' ? desdeEnlace : campo.value;
+    if (!codigo.trim()){ aviso('Pega el código que te dio la Ficha de formulación.', false); campo.focus(); return; }
+    try{
+      var x = await decodificar(codigo), d = x.d;
+      state.esEjemplo = false;
+      state.ingredients = d.i.map(function(p){ return { id: uid(), name: String(p[0] == null ? '' : p[0]), percent: num(p[1]), masa: 0 }; });
+      state.entrada = 'pct';
+      state.mode = 'lote';
+      if (num(d.l)){ state.batchValue = num(d.l); state.batchUnit = 'g'; }
+      if (num(d.d)) state.density = Math.round(num(d.d) * 10000) / 10000;
+      state.ref = { codigo: x.ref, producto: String(d.p || '') };
+      pesados = {};
+      sincronizar(); pintarIngredientes(); pintar();
+      $('formulaName').value = (d.p || '') + (d.c ? ' (' + d.c + (d.v ? ' v' + d.v : '') + ')' : '');
+      campo.value = '';
+      var cuantos = state.ingredients.length;
+      aviso('Cargada «' + (d.p || 'sin nombre') + '» (' + x.ref + '): ' + cuantos + (cuantos === 1 ? ' ingrediente' : ' ingredientes') + '. Ajusta el lote o los envases.', true);
+    }catch(e){
+      aviso(e && e.message === 'navegador' ? 'Tu navegador no puede abrir este código. Actualízalo o usa otro navegador.'
+        : 'El código no es válido. Cópialo completo desde la Ficha de formulación.', false);
+    }
+  }
+
+  /* El enlace de la Ficha llega como #AYRE2-… Si la persona aún no había entrado, se guarda y se aplica al abrir. */
+  var PEND = 'ayre-ficha-pendiente';
+  function leerEnlace(){
+    var h = '';
+    try{ h = decodeURIComponent(location.hash.slice(1)); }catch(e){ h = location.hash.slice(1); }
+    if (/^AYRE[12]-/.test(h)) traer(h);
+  }
+
+  $('fechaHoy').textContent = new Date().toLocaleDateString('es-VE', { day:'numeric', month:'long', year:'numeric' });
+  sincronizar();
+  pintarIngredientes();
+  pintar();
+  enlazar();
+  $('traerBtn').addEventListener('click', function(){ traer(); });
+  window.addEventListener('hashchange', leerEnlace);
+  $('codigoIn').addEventListener('keydown', function(e){ if (e.key === 'Enter') traer(); });
+
+  /* Lo llama la puerta de acceso cuando la persona tiene la membresía vigente. */
+  window.__ayreEscala = function(user, db){
+    iniciarDb(user, db);
+    var guardado = null;
+    try{ guardado = sessionStorage.getItem(PEND); sessionStorage.removeItem(PEND); }catch(e){}
+    if (guardado && /^AYRE[12]-/.test(guardado)) traer(guardado); else leerEnlace();
+  };
+})();
+</script>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+(function(){
+  /* Puerta de acceso: solo entra quien tiene la membresía de herramientas o el Club vigente. */
+  var firebaseConfig = {
+    apiKey: "AIzaSyBTOz3z6VmuVw7GpK3D7E4Rc7h9qwOJ758",
+    authDomain: "escalamiento-lote.firebaseapp.com",
+    projectId: "escalamiento-lote",
+    storageBucket: "escalamiento-lote.firebasestorage.app",
+    messagingSenderId: "229008216300",
+    appId: "1:229008216300:web:8aeaa5abdca64450bb15c9"
+  };
+  var ACCESS_IDS = ['club', 'herramientas'];
+  var $ = function(id){ return document.getElementById(id); };
+  function aviso(t, mostrarBoton){ $('puertaTxt').textContent = t; $('puertaAcc').hidden = !mostrarBoton; }
+  try{
+    firebase.initializeApp(firebaseConfig);
+    var auth = firebase.auth(), db = firebase.firestore();
+    auth.onAuthStateChanged(function(u){
+      if (!u || !u.emailVerified){
+        try{ if (/^#AYRE[12]-/.test(location.hash)) sessionStorage.setItem('ayre-ficha-pendiente', decodeURIComponent(location.hash.slice(1))); }catch(e){}
+        location.replace('mi-ayre-lab.html'); return;
+      }
+      var email = (u.email || '').toLowerCase();
+      db.collection('enrollments').where('email', '==', email).get().then(function(snap){
+        var active = false, lastExp = null;
+        snap.forEach(function(d){
+          var x = d.data();
+          if (ACCESS_IDS.indexOf(x.courseId) === -1) return;
+          var e = x.expiresAt;
+          if (!e){ active = true; return; }
+          var dt = e.toDate ? e.toDate() : new Date(e);
+          if (dt > new Date()) active = true; else if (!lastExp || dt > lastExp) lastExp = dt;
+        });
+        if (active){
+          $('barraMail').textContent = u.email;
+          $('puerta').hidden = true; $('app').hidden = false;
+          if (window.__ayreEscala) window.__ayreEscala(u, db);
+        } else if (lastExp){
+          aviso('Tu membresía venció el ' + lastExp.toLocaleDateString('es') + '. Tus fórmulas guardadas siguen ahí: renueva con un nuevo código y vuelves a entrar.', true);
+        } else {
+          aviso('Esta herramienta es para quienes tienen la membresía de Ayre Lab o el Club. Activa tu código en tu área.', true);
+        }
+      }).catch(function(){ aviso('No pudimos verificar tu acceso. Revisa tu conexión y recarga la página.', false); });
+    });
+  }catch(e){ aviso('No se pudo iniciar la verificación de acceso.', false); }
+})();
+</script>
+</body>
+</html>

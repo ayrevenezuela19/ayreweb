@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ficha de Formulación — Ayre Lab</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Raleway:wght@300;400;500;600;700&display=swap">
+<style>
+  /* Productos Ayre · herramientas. Siempre claro: fondo casi blanco, títulos verdes, texto negro. */
+  :root{
+    color-scheme:light;
+    --fondo:#F7FAF2; --tarjeta:#FFFFFF; --campo:#F1F6E9; --texto:#0A0A09; --texto-suave:#33362F;
+    --titular:#2F5C1A; --marca:#2F5C1A; --hoja:#8AB640; --linea:#CBD8B6; --ambar:#C8893B;
+    --bloque:#05270B; --bloque-texto:#FFFFFF; --bien:#2F5C1A; --bien-fondo:#E3EFD0;
+    --aviso:#7A4A0E; --aviso-fondo:#F8E8CC; --error:#A63D2F; --error-fondo:#F6DFD9;
+    --display:"Cormorant Garamond", Georgia, serif;
+    --sans:Raleway, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  *{box-sizing:border-box;}
+  [hidden]{display:none !important;}
+  html{background:var(--fondo);}
+  body{
+    margin:0 auto; max-width:1120px; padding:24px 20px 64px;
+    background:var(--fondo); color:var(--texto);
+    font-family:var(--sans); font-size:15px; line-height:1.5;
+    font-variant-numeric:lining-nums tabular-nums;
+    font-feature-settings:"lnum" 1, "tnum" 1;
+    display:flex; flex-direction:column; gap:20px;
+  }
+  h1,h2{margin:0; text-wrap:balance; color:var(--titular); font-weight:700;}
+  button,input,select,textarea{font:inherit; color:inherit; font-variant-numeric:inherit; font-feature-settings:inherit;}
+  button{cursor:pointer;}
+  input:focus-visible,button:focus-visible{outline:2px solid var(--marca); outline-offset:2px;}
+  .suave{color:var(--texto-suave);}
+
+  .barra{display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; font-size:.86rem;}
+  .barra a{color:var(--marca); font-weight:600; text-decoration:none;}
+  .barra a:hover{text-decoration:underline;}
+  .puerta{background:var(--tarjeta); border:1px solid var(--linea); border-radius:16px; padding:28px; max-width:560px; margin:60px auto;}
+  .puerta h1{font-family:var(--display); font-size:2rem; margin-bottom:10px;}
+
+  .cabecera{
+    display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:14px 24px;
+    padding-bottom:20px; margin-bottom:6px; border-bottom:2px solid var(--hoja);
+  }
+  .etiqueta{font-size:.72rem; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:var(--marca);}
+  h1{font-family:var(--display); font-weight:700; font-size:clamp(2.2rem,5.5vw,3.3rem); line-height:1; margin-top:6px;}
+  .cabecera p{margin:0; max-width:36ch; font-size:.88rem; color:var(--texto-suave);}
+
+  .panel{background:var(--tarjeta); border:1px solid var(--linea); border-radius:16px; padding:22px 22px 24px; min-width:0;}
+  .panel-cab{display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap; margin-bottom:14px;}
+  h2{font-family:var(--display); font-weight:600; font-size:1.55rem; line-height:1.1;}
+  .cuenta{font-size:.8rem; color:var(--texto-suave);}
+  .dos{display:grid; grid-template-columns:1fr 1fr; gap:20px; align-items:start;}
+  @media (max-width:820px){ .dos{grid-template-columns:1fr;} }
+
+  input[type="number"],input[type="text"]{
+    background:var(--campo); border:1px solid var(--linea); border-radius:8px; padding:8px 10px; min-width:0; width:100%;
+  }
+  input[type="number"]{text-align:right;}
+
+  .aviso-ejemplo{
+    display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;
+    background:var(--aviso-fondo); color:var(--aviso); border-radius:12px; padding:10px 14px; font-size:.86rem;
+  }
+
+  .meta{display:grid; grid-template-columns:2fr 1.2fr 1fr .7fr 1fr; gap:14px 16px;}
+  @media (max-width:820px){ .meta{grid-template-columns:1fr 1fr;} .meta .ancho{grid-column:1/-1;} }
+  .campo{display:flex; flex-direction:column; gap:6px; min-width:0;}
+  .campo label{font-size:.7rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--texto-suave);}
+  .con-unidad{display:flex; align-items:center; gap:8px;}
+
+  .revision{display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px;}
+  .dato{background:var(--tarjeta); border:1px solid var(--linea); border-left:4px solid var(--linea); border-radius:12px; padding:12px 14px; min-width:0;}
+  .dato .rotulo{font-size:.68rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--texto-suave);}
+  .dato .valor{font-weight:600; font-size:1.25rem; line-height:1.25; margin-top:2px; overflow-wrap:anywhere;}
+  .dato .sub{font-size:.8rem; color:var(--texto-suave);}
+  .dato.bien{border-left-color:var(--hoja);} .dato.bien .valor{color:var(--bien);}
+  .dato.aviso{border-left-color:var(--ambar);} .dato.aviso .valor{color:var(--aviso);}
+  .dato.error{border-left-color:var(--error);} .dato.error .valor{color:var(--error);}
+
+  .tabla-caja{overflow-x:auto;}
+  table{border-collapse:collapse; width:100%;}
+  #tFormula{min-width:880px;}
+  #tProps{min-width:820px;}
+  th{
+    font-size:.68rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--texto-suave);
+    text-align:left; padding:0 6px 8px; border-bottom:1px solid var(--linea); white-space:nowrap;
+  }
+  th.num,td.num{text-align:right;}
+  td{padding:5px 6px; border-bottom:1px solid var(--linea); vertical-align:middle;}
+  td:first-child,th:first-child{padding-left:0;}
+  td input{padding:7px 8px;}
+  td.calc{font-weight:600; white-space:nowrap;}
+  td.nombre-ro{overflow-wrap:anywhere;}
+  .c-nombre{min-width:190px;} .c-fase{width:160px;} .c-num{width:86px;} .c-x{width:34px;}
+  tfoot td{border-bottom:none; padding-top:12px; font-weight:700; color:var(--titular);}
+  .chip{display:inline-block; font-weight:600; font-size:.78rem; padding:4px 10px; border-radius:999px; white-space:nowrap;}
+  .chip-bien{background:var(--bien-fondo); color:var(--bien);}
+  .chip-aviso{background:var(--aviso-fondo); color:var(--aviso);}
+  .chip-error{background:var(--error-fondo); color:var(--error);}
+  .chip-neutro{background:var(--campo); color:var(--texto-suave); border:1px solid var(--linea);}
+  .quitar{background:none; border:none; width:30px; height:30px; border-radius:8px; font-size:1.2rem; line-height:1; color:var(--texto-suave);}
+  .quitar:hover:not(:disabled){background:var(--error-fondo); color:var(--error);}
+  .quitar:disabled{opacity:.3; cursor:not-allowed;}
+  .anadir{
+    width:100%; margin-top:12px; padding:10px; background:none; border:1.5px dashed var(--linea); border-radius:10px;
+    font-weight:600; font-size:.88rem; color:var(--marca);
+  }
+  .anadir:hover{border-color:var(--marca);}
+  .nota{font-size:.82rem; color:var(--texto-suave); margin:12px 0 0; max-width:75ch;}
+
+  .fases{display:flex; flex-direction:column; gap:12px;}
+  .fase{background:var(--campo); border-radius:12px; padding:12px 14px;}
+  .fase-cab{display:flex; justify-content:space-between; gap:10px; font-weight:700; color:var(--titular); padding-bottom:6px; border-bottom:1px solid var(--linea); margin-bottom:6px;}
+  .fase-fila{display:flex; justify-content:space-between; gap:12px; padding:3px 0; font-size:.92rem;}
+  .fase-fila span:first-child{overflow-wrap:anywhere;}
+  .fase-fila span:last-child{white-space:nowrap; font-weight:600;}
+
+  .pasos{display:flex; flex-direction:column; gap:8px; margin:0; padding:0; list-style:none;}
+  .paso{display:grid; grid-template-columns:28px minmax(0,1fr) 32px; gap:8px; align-items:center;}
+  .paso-n{
+    width:26px; height:26px; border-radius:50%; background:var(--bloque); color:var(--bloque-texto);
+    display:flex; align-items:center; justify-content:center; font-size:.8rem; font-weight:700;
+  }
+
+  .btn{background:var(--bloque); color:var(--bloque-texto); border:none; border-radius:9px; padding:10px 18px; font-weight:600; font-size:.88rem;}
+  .btn:hover{opacity:.9;}
+  a.btn{display:inline-block; text-decoration:none;}
+  .btn:disabled{opacity:.45; cursor:not-allowed;}
+  .btn-linea{background:none; border:1px solid var(--linea); border-radius:8px; padding:7px 13px; font-weight:600; font-size:.82rem; color:var(--texto);}
+  .btn-linea:hover{border-color:var(--marca); color:var(--marca);}
+  .btn-linea.peligro:hover,.btn-linea.confirmar{border-color:var(--error); color:var(--error);}
+  .acciones{display:flex; gap:10px; flex-wrap:wrap; align-items:center;}
+  .estado{font-size:.82rem; min-height:1.2em; margin-top:8px;}
+  .estado.ok{color:var(--bien);} .estado.err{color:var(--error);}
+  .nota-db{font-size:.82rem; color:var(--texto-suave);}
+  .lista{display:flex; flex-direction:column; gap:10px; margin-top:14px;}
+  .guardada{display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; background:var(--campo); border-radius:10px; padding:11px 14px;}
+  .guardada strong{display:block; overflow-wrap:anywhere;}
+  .guardada .suave{font-size:.8rem;}
+
+  .guia-cols{display:grid; grid-template-columns:1.2fr 1fr; gap:18px 28px;}
+  @media (max-width:820px){ .guia-cols{grid-template-columns:1fr;} }
+  .guia-pasos{margin:0; padding-left:20px; display:flex; flex-direction:column; gap:8px; font-size:.92rem;}
+  .guia-regla{background:var(--campo); border-radius:12px; padding:14px 16px; border-left:4px solid var(--ambar); font-size:.92rem;}
+  .guia-regla h3{margin:0 0 6px; font-family:var(--sans); font-size:.95rem; font-weight:700; color:var(--titular);}
+  .guia-regla p{margin:0 0 8px;}
+  .guia-regla ul{margin:0; padding-left:18px; display:flex; flex-direction:column; gap:4px;}
+  .repetido{border-color:var(--error) !important; background:var(--error-fondo) !important;}
+  .aviso-nombres{color:var(--error); font-size:.84rem; margin:10px 0 0;}
+  .btn-linea:disabled{opacity:.45; cursor:not-allowed;}
+
+  td select{
+    width:100%; background:var(--campo); border:1px solid var(--linea); border-radius:8px; padding:7px 6px; min-width:0;
+  }
+  td select:focus-visible{outline:2px solid var(--marca); outline-offset:2px;}
+  .sin-fase{border-color:var(--ambar) !important;}
+  .cab-acc{display:flex; align-items:center; gap:12px; flex-wrap:wrap;}
+  #tCambiosTabla{min-width:560px;}
+  .fila-igual td{color:var(--texto-suave);}
+  .base-nota{font-size:.86rem; color:var(--texto-suave); margin:0 0 12px;}
+
+
+  .lectura{background:var(--campo); border-radius:10px; padding:10px 14px; border-left:4px solid var(--linea);}
+  .lectura strong{display:block; overflow-wrap:anywhere;}
+  .lectura span{font-size:.84rem; color:var(--texto-suave); overflow-wrap:anywhere;}
+  .lectura.ok{border-left-color:var(--hoja);}
+  .lectura.err{border-left-color:var(--error);} .lectura.err span{color:var(--error);}
+  .subir.inactivo{opacity:.45; cursor:not-allowed; pointer-events:none;}
+
+  footer{padding-top:16px; border-top:1px solid var(--linea); font-size:.82rem; color:var(--texto-suave); max-width:80ch;}
+</style>
+</head>
+<body>
+
+<div class="puerta" id="puerta">
+  <h1>Ficha de formulación</h1>
+  <p id="puertaTxt" class="suave">Verificando tu acceso…</p>
+  <p id="puertaAcc" hidden><a class="btn" href="mi-ayre-lab.html">Ir a mi área para activar un código</a></p>
+</div>
+
+<div id="app" hidden style="display:contents">
+
+<div class="barra">
+  <a href="herramientas.html">← Mis herramientas</a>
+  <span class="suave" id="barraMail"></span>
+</div>
+
+<header class="cabecera">
+  <div>
+    <div class="etiqueta">Productos Ayre · Herramientas de formulación</div>
+    <h1>Ficha de formulación</h1>
+  </div>
+  <p>Arma tu fórmula, revisa que cada ingrediente esté dentro de su dosificación y obtén la pesada por fase.</p>
+</header>
+
+<div class="aviso-ejemplo" id="avisoEjemplo">
+  <span>Ejemplo cargado: la ficha «Sérum AH» del Bootcamp 26. Edítala o empieza la tuya.</span>
+  <button type="button" class="btn-linea" id="vaciarBtn">Empezar en blanco</button>
+</div>
+
+<section class="panel" aria-labelledby="tGuia">
+  <div class="panel-cab"><h2 id="tGuia">Cómo se usa</h2></div>
+  <div class="guia-cols">
+    <ol class="guia-pasos">
+      <li><strong>Datos de la ficha.</strong> Escribe el producto, tu nombre o grupo, el código de preparación (por ejemplo SAH01), la versión y el lote en gramos.</li>
+      <li><strong>Materias primas.</strong> Sube la ficha técnica de cada una (PDF con texto) o escríbelas a mano. Con la ficha se llenan solas la densidad, las temperaturas, la solubilidad y la dosificación que aparezcan. Revisa lo que se llenó.</li>
+      <li><strong>Fórmula.</strong> Elige la fase de la lista y pon el % m/m de cada ingrediente. La revisión te dice si suma 100 % y si cada uno está dentro de su dosificación.</li>
+      <li><strong>Procedimiento.</strong> Escribe los pasos en orden, nombrando las fases igual que en la tabla (Fase A, Fase B…).</li>
+      <li><strong>Versiones.</strong> Si ajustas una fórmula ya probada, pulsa «Nueva versión»: se guarda la anterior y ves qué cambió.</li>
+      <li><strong>Ficha lista.</strong> Imprímela en PDF y pásala a Escala tu fórmula con su código para calcular otros lotes.</li>
+    </ol>
+    <div class="guia-regla">
+      <h3>Nombra siempre igual cada materia prima</h3>
+      <p>Usa el nombre base, el mismo en todas tus fichas: <strong>Glicerina</strong>, no «Glicerina vegetal» ni «Glicerina USP». Si el nombre cambia, las herramientas lo leen como otro ingrediente.</p>
+      <ul>
+        <li>Primera letra en mayúscula: Goma xantana.</li>
+        <li>Sin origen ni grado: nada de vegetal, USP, orgánica o refinada.</li>
+        <li>Aceites esenciales como AE + planta: AE lavanda.</li>
+        <li>Una sola fila por materia prima. Si se repite, la tabla te avisa.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="panel" aria-labelledby="tDatos">
+  <div class="panel-cab">
+    <h2 id="tDatos">Datos de la ficha</h2>
+    <div class="cab-acc">
+      <span class="cuenta" id="fechaHoy"></span>
+      <button type="button" class="btn-linea" id="versionBtn">Nueva versión</button>
+    </div>
+  </div>
+  <div class="meta">
+    <div class="campo ancho"><label for="mProducto">Descripción del producto</label><input type="text" id="mProducto"></div>
+    <div class="campo"><label for="mFormulador">Formulador</label><input type="text" id="mFormulador"></div>
+    <div class="campo"><label for="mCodigo">Código de preparación</label><input type="text" id="mCodigo"></div>
+    <div class="campo"><label for="mVersion">Versión</label><input type="text" id="mVersion"></div>
+    <div class="campo"><label for="lote">Lote de producción</label>
+      <div class="con-unidad"><input type="number" id="lote" min="0" step="any" inputmode="decimal"><span>g</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="revision" aria-label="Revisión de la fórmula">
+  <div class="dato" id="dSuma"><div class="rotulo">Suma de la fórmula</div><div class="valor" id="vSuma"></div><div class="sub" id="sSuma"></div></div>
+  <div class="dato" id="dDosis"><div class="rotulo">Dosificación</div><div class="valor" id="vDosis"></div><div class="sub" id="sDosis"></div></div>
+  <div class="dato"><div class="rotulo">Volumen total</div><div class="valor" id="vVol"></div><div class="sub" id="sVol"></div></div>
+  <div class="dato"><div class="rotulo">Densidad promedio</div><div class="valor" id="vDens"></div><div class="sub" id="sDens"></div></div>
+  <div class="dato"><div class="rotulo">T de fusión más alta</div><div class="valor" id="vTf"></div><div class="sub" id="sTf"></div></div>
+</section>
+
+<section class="panel" aria-labelledby="tFichas">
+  <div class="panel-cab"><h2 id="tFichas">Fichas técnicas</h2></div>
+  <div class="acciones">
+    <label class="btn subir" id="subirLabel" for="fichasInput" style="cursor:pointer;">Subir fichas técnicas</label>
+    <input type="file" id="fichasInput" multiple accept="application/pdf,text/plain,.pdf,.txt" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;">
+    <span class="suave" style="font-size:.84rem;">PDF con texto o archivo .txt. Una ficha por archivo.</span>
+  </div>
+  <p class="nota" id="fichasNota">Se lee cada ficha y se añade el ingrediente con la densidad, las temperaturas, la solubilidad y el rango de dosificación que encuentre. Solo toma lo que la ficha dice con claridad; lo que no encuentre queda en blanco. Revisa siempre los datos antes de usarlos.</p>
+  <div class="lista" id="lecturas"></div>
+</section>
+
+<section class="panel" aria-labelledby="tForm">
+  <div class="panel-cab">
+    <h2 id="tForm">Fórmula y dosificación</h2>
+    <span class="cuenta" id="ingCount"></span>
+  </div>
+  <div class="tabla-caja">
+    <table id="tFormula">
+      <thead><tr>
+        <th class="c-nombre">Ingrediente</th><th class="c-fase">Fase</th><th class="num c-num">% m/m</th>
+        <th class="num c-num">Mín %</th><th class="num c-num">Máx %</th><th>Dosificación</th><th class="num">Masa (g)</th><th class="c-x"></th>
+      </tr></thead>
+      <tbody id="bFormula"></tbody>
+      <tfoot><tr><td>Total</td><td></td><td class="num" id="totPct"></td><td></td><td></td><td></td><td class="num" id="totMasa"></td><td></td></tr></tfoot>
+    </table>
+  </div>
+  <button type="button" class="anadir" id="addBtn">+ Añadir ingrediente</button>
+  <p class="aviso-nombres" id="avisoNombres" hidden></p>
+</section>
+
+<section class="panel" aria-labelledby="tCambios" id="panelCambios" hidden>
+  <div class="panel-cab"><h2 id="tCambios">Cambios respecto a la versión anterior</h2><span class="cuenta" id="cambiosResumen"></span></div>
+  <p class="base-nota" id="baseNota"></p>
+  <div class="tabla-caja">
+    <table id="tCambiosTabla">
+      <thead><tr><th>Ingrediente</th><th class="num" id="thBase"></th><th class="num" id="thActual"></th><th>Cambio</th></tr></thead>
+      <tbody id="bCambios"></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel" aria-labelledby="tProp">
+  <div class="panel-cab"><h2 id="tProp">Propiedades y volumen</h2></div>
+  <div class="tabla-caja">
+    <table id="tProps">
+      <thead><tr>
+        <th class="c-nombre">Ingrediente</th><th class="num c-num">Densidad (g/mL)</th><th class="num">Densidad P (g/mL)</th><th class="num">Volumen (mL)</th>
+        <th class="num c-num">T fusión (°C)</th><th class="num c-num">T ebullición (°C)</th><th>Solubilidad</th>
+      </tr></thead>
+      <tbody id="bProps"></tbody>
+      <tfoot><tr><td>Total</td><td></td><td class="num" id="totDensP"></td><td class="num" id="totVol"></td><td></td><td></td><td></td></tr></tfoot>
+    </table>
+  </div>
+  <p class="nota">Densidad P es el aporte de cada ingrediente: % m/m × densidad ÷ 100. La densidad promedio es la suma de esos aportes, y el volumen total es la masa total ÷ densidad promedio.</p>
+</section>
+
+<div class="dos">
+  <section class="panel" aria-labelledby="tPesada">
+    <div class="panel-cab"><h2 id="tPesada">Pesada por fase</h2><span class="cuenta" id="pesadaLote"></span></div>
+    <div class="fases" id="fases"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="tProc">
+    <div class="panel-cab"><h2 id="tProc">Procedimiento</h2></div>
+    <ol class="pasos" id="pasos"></ol>
+    <button type="button" class="anadir" id="addPasoBtn">+ Añadir paso</button>
+  </section>
+</div>
+
+<section class="panel" aria-labelledby="tGuardadas">
+  <div class="panel-cab"><h2 id="tGuardadas">Ficha lista</h2></div>
+  <p class="nota" style="margin:0 0 14px;">Cuando la fórmula cierre en 100 % y todo cumpla, imprímela o pásala a Escala tu fórmula para calcular otros lotes.</p>
+  <div class="acciones">
+    <button type="button" class="btn" id="imprimirBtn">Imprimir ficha (PDF)</button>
+    <a class="btn" id="pasarBtn" href="#">Pasar a Escala tu fórmula</a>
+    <button type="button" class="btn-linea" id="saveBtn">Guardar esta ficha</button>
+    <button type="button" class="btn-linea" id="copiarBtn">Copiar ficha como texto</button>
+    <button type="button" class="btn-linea" id="copiarCodigoBtn">Copiar código de la fórmula</button>
+  </div>
+  <p class="nota" style="margin-top:10px;">«Pasar a Escala tu fórmula» abre la otra herramienta con esta fórmula ya cargada. Si no se carga, copia el código y pégalo allá en «Traer de Ficha de formulación».</p>
+  <div class="estado" id="saveStatus" role="status"></div>
+  <div class="nota-db" id="dbNote"></div>
+  <div class="lista" id="lista"></div>
+</section>
+
+<footer>
+  Esta ficha calcula y compara contra los rangos que tú ingresas; no valida la seguridad ni la estabilidad de la fórmula. Confirma siempre los rangos de dosificación con la ficha técnica de cada materia prima.
+</footer>
+
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  var nf2 = new Intl.NumberFormat('es-VE', { minimumFractionDigits:2, maximumFractionDigits:2 });
+  var nf4 = new Intl.NumberFormat('es-VE', { minimumFractionDigits:4, maximumFractionDigits:4 });
+  var nfP = new Intl.NumberFormat('es-VE', { maximumFractionDigits:2 });
+  function $(id){ return document.getElementById(id); }
+  function valor(v){ if (v === '' || v == null) return null; var x = parseFloat(v); return isFinite(x) ? x : null; }
+  function texto(v){ return v == null ? '' : String(v); }
+  function esc(s){
+    return texto(s).replace(/[&<>"']/g, function(c){
+      return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+    });
+  }
+  function clave(n){ return texto(n).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim(); }
+  var cuenta = 0;
+  function uid(){ cuenta += 1; return 'i' + cuenta; }
+  function ing(name, fase, pct, min, max, dens, tfus, teb, sol){
+    return { id: uid(), name: name, fase: fase, pct: pct, min: min, max: max, dens: dens, tfus: tfus, teb: teb, sol: sol, r: {} };
+  }
+
+  /* Fases estandarizadas, tomadas de las fichas del Bootcamp. Para cambiar la lista, edita solo aquí. */
+  var FASES = [
+    { id: 'A', nombre: 'Fase A · Acuosa' },
+    { id: 'B', nombre: 'Fase B · Oleosa' },
+    { id: 'C', nombre: 'Fase C · Enfriamiento' },
+    { id: 'D', nombre: 'Fase D · Dispersión' },
+    { id: 'E', nombre: 'Fase E · Alcohólica' }
+  ];
+  function nombreFase(id){
+    for (var k = 0; k < FASES.length; k++) if (FASES[k].id === id) return FASES[k].nombre;
+    return texto(id).trim() ? texto(id).trim() + ' (revisar)' : '';
+  }
+  function ordenFase(id){
+    for (var k = 0; k < FASES.length; k++) if (FASES[k].id === id) return k;
+    return texto(id).trim() ? FASES.length : FASES.length + 1;
+  }
+  function selectorFase(valorActual){
+    var h = '<select aria-label="Fase"><option value="">Elige la fase</option>';
+    FASES.forEach(function(f){ h += '<option value="' + f.id + '"' + (f.id === valorActual ? ' selected' : '') + '>' + esc(f.nombre) + '</option>'; });
+    if (valorActual && ordenFase(valorActual) === FASES.length) h += '<option value="' + esc(valorActual) + '" selected>' + esc(valorActual) + ' (revisar)</option>';
+    return h + '</select>';
+  }
+
+  /* Ejemplo: hoja «Sérum AH» del Excel Formulacion_EC26 (Bootcamp 26). */
+  function ejemplo(){
+    return {
+      esEjemplo: true,
+      meta: { producto: 'Sérum AH', formulador: 'Grupo Bootcamp 26', codigo: 'SAH01', version: '1' },
+      lote: 110,
+      ings: [
+        ing('Ácido hialurónico', 'A', 1, 1, 5, 1.1, null, 220, 'Acuosa'),
+        ing('Goma xantana', 'A', 2, 0.1, 5, 1.1, null, 270, 'Acuosa'),
+        ing('Glicerina', 'A', 5, 0.1, 50, 1.26, 17.8, 290, 'Acuosa'),
+        ing('Aceite de rosa mosqueta', 'B', 20, 0.5, 100, 0.92, -20, null, 'Oleosa'),
+        ing('Tween 80', 'B', 3, 1, 15, 1.08, -20, 100, 'Acuosa/Oleosa'),
+        ing('Agua', 'A', 67.5, 0, 100, 1, 0, 100, 'Acuosa'),
+        ing('AE lavanda', 'B', 0.5, 0.1, 1, 0.88, -20, 180, 'Oleosa'),
+        ing('Conservante Cosgard', 'C', 1, 0.2, 2, 1.05, -15, 205, 'Acuosa/Oleosa')
+      ],
+      pasos: [
+        'Pesar los ingredientes de cada fase.',
+        'Fase A: mezclar el agua, la glicerina y la goma xantana; luego añadir el ácido hialurónico.',
+        'Fase B: mezclar el aceite de rosa mosqueta, el Tween 80 y el AE lavanda.',
+        'Unir la Fase A con la Fase B.',
+        'Incorporar la Fase C.'
+      ],
+      base: null
+    };
+  }
+  function enBlanco(){
+    return { esEjemplo: false, meta: { producto: '', formulador: '', codigo: '', version: '1' }, lote: 100,
+      ings: [ing('', '', null, null, null, null, null, null, '')], pasos: [''], base: null };
+  }
+
+  var state = ejemplo();
+  var ultimo = null;
+
+  /* cálculo puro */
+  function calcular(){
+    var lote = state.lote || 0;
+    var suma = 0, masaTot = 0, densProm = 0, sinDens = 0, conRango = 0, cumplen = 0, tf = null, tfNombre = '';
+    var fases = [], porFase = {};
+    var filas = state.ings.map(function(i){
+      var pct = i.pct || 0;
+      var masa = lote * pct / 100;
+      var tieneDens = i.dens != null && i.dens > 0;
+      var vol = tieneDens ? masa / i.dens : null;
+      var densP = tieneDens ? i.dens * pct / 100 : null;
+      var est = 'sin';
+      if (i.min != null || i.max != null){
+        conRango += 1;
+        var ok = (i.min == null || pct >= i.min) && (i.max == null || pct <= i.max);
+        est = ok ? 'cumple' : 'no';
+        if (ok) cumplen += 1;
+      }
+      suma += pct; masaTot += masa;
+      if (pct > 0){
+        if (densP == null) sinDens += 1; else densProm += densP;
+        if (i.tfus != null && (tf == null || i.tfus > tf)){ tf = i.tfus; tfNombre = i.name; }
+      }
+      var fid = texto(i.fase).trim();
+      var f = fid || '~';
+      if (!porFase[f]){ porFase[f] = { nombre: fid ? nombreFase(fid) : 'Sin fase', orden: ordenFase(fid), masa: 0, items: [] }; fases.push(porFase[f]); }
+      porFase[f].masa += masa;
+      porFase[f].items.push({ name: i.name, masa: masa });
+      return { ing: i, pct: pct, masa: masa, vol: vol, densP: densP, est: est };
+    });
+    var cuentaNombres = {}, repetidos = [];
+    filas.forEach(function(f){ var k = clave(f.ing.name); if (k) cuentaNombres[k] = (cuentaNombres[k] || 0) + 1; });
+    filas.forEach(function(f){
+      var k = clave(f.ing.name);
+      f.rep = !!k && cuentaNombres[k] > 1;
+      if (f.rep && repetidos.indexOf(f.ing.name.trim()) === -1 && !repetidos.some(function(n){ return clave(n) === k; })) repetidos.push(f.ing.name.trim());
+    });
+    fases.sort(function(a, b){ return a.orden - b.orden || a.nombre.localeCompare(b.nombre, 'es'); });
+    var sinFase = filas.filter(function(f){ return (f.pct > 0 || f.ing.name.trim()) && !texto(f.ing.fase).trim(); }).length;
+    /* Igual que el Excel: densidad promedio = suma de (% m/m x densidad) / 100; volumen = masa total / densidad promedio. */
+    var dens = (sinDens === 0 && densProm > 0) ? densProm : null;
+    return {
+      lote: lote, suma: suma, masaTot: masaTot, densProm: densProm, sinDens: sinDens,
+      dens: dens, volTot: dens ? masaTot / dens : null,
+      conRango: conRango, cumplen: cumplen, repetidos: repetidos, sinFase: sinFase, tf: tf, tfNombre: tfNombre, fases: fases, filas: filas
+    };
+  }
+
+  function campoNum(v, aria){
+    return '<input type="number" step="any" inputmode="decimal" value="' + (v == null ? '' : v) + '" aria-label="' + aria + '">';
+  }
+  function campoTxt(v, aria, ph){
+    return '<input type="text" value="' + esc(v) + '" aria-label="' + aria + '"' + (ph ? ' placeholder="' + ph + '"' : '') + '>';
+  }
+
+  /* Las filas se construyen solo al añadir, quitar o cargar; al escribir se actualizan las celdas calculadas. */
+  function construirFilas(){
+    var bF = $('bFormula'), bP = $('bProps');
+    bF.innerHTML = ''; bP.innerHTML = '';
+    state.ings.forEach(function(i){
+      var tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td>' + campoTxt(i.name, 'Ingrediente', 'Nombre del ingrediente') + '</td>' +
+        '<td>' + selectorFase(texto(i.fase)) + '</td>' +
+        '<td>' + campoNum(i.pct, 'Porcentaje en la fórmula') + '</td>' +
+        '<td>' + campoNum(i.min, 'Dosificación mínima') + '</td>' +
+        '<td>' + campoNum(i.max, 'Dosificación máxima') + '</td>' +
+        '<td><span class="chip"></span></td>' +
+        '<td class="num calc"></td>' +
+        '<td><button type="button" class="quitar" aria-label="Quitar ingrediente"' + (state.ings.length <= 1 ? ' disabled' : '') + '>&times;</button></td>';
+      var e = tr.querySelectorAll('input');
+      e[0].addEventListener('input', function(ev){ i.name = ev.target.value; pintar(); });
+      var sel = tr.querySelector('select');
+      sel.addEventListener('change', function(ev){ i.fase = ev.target.value; pintar(); });
+      e[1].addEventListener('input', function(ev){ i.pct = valor(ev.target.value); pintar(); });
+      e[2].addEventListener('input', function(ev){ i.min = valor(ev.target.value); pintar(); });
+      e[3].addEventListener('input', function(ev){ i.max = valor(ev.target.value); pintar(); });
+      tr.querySelector('.quitar').addEventListener('click', function(){
+        if (state.ings.length <= 1) return;
+        state.ings = state.ings.filter(function(x){ return x !== i; });
+        construirFilas(); pintar();
+      });
+      bF.appendChild(tr);
+
+      var tp = document.createElement('tr');
+      tp.innerHTML =
+        '<td class="nombre-ro"></td>' +
+        '<td>' + campoNum(i.dens, 'Densidad') + '</td>' +
+        '<td class="num calc"></td>' +
+        '<td class="num calc"></td>' +
+        '<td>' + campoNum(i.tfus, 'Temperatura de fusión') + '</td>' +
+        '<td>' + campoNum(i.teb, 'Temperatura de ebullición') + '</td>' +
+        '<td>' + campoTxt(i.sol, 'Solubilidad', 'Acuosa, oleosa…') + '</td>';
+      var p = tp.querySelectorAll('input');
+      p[0].addEventListener('input', function(ev){ i.dens = valor(ev.target.value); pintar(); });
+      p[1].addEventListener('input', function(ev){ i.tfus = valor(ev.target.value); pintar(); });
+      p[2].addEventListener('input', function(ev){ i.teb = valor(ev.target.value); pintar(); });
+      p[3].addEventListener('input', function(ev){ i.sol = ev.target.value; });
+      bP.appendChild(tp);
+
+      i.r = { chip: tr.querySelector('.chip'), masa: tr.querySelector('.calc'), nombre: tp.querySelector('.nombre-ro'), densP: tp.querySelectorAll('.calc')[0], vol: tp.querySelectorAll('.calc')[1], input: e[0], fase: sel };
+    });
+    var c = state.ings.length;
+    $('ingCount').textContent = c + (c === 1 ? ' ingrediente' : ' ingredientes');
+    $('avisoEjemplo').hidden = !state.esEjemplo;
+  }
+
+  function clase(el, c){ el.className = 'dato' + (c ? ' ' + c : ''); }
+
+  function pintar(){
+    var r = calcular();
+    ultimo = r;
+
+    r.filas.forEach(function(f){
+      var x = f.ing.r;
+      x.masa.textContent = nf2.format(f.masa);
+      x.vol.textContent = f.vol == null ? '—' : nf2.format(f.vol);
+      x.densP.textContent = f.densP == null ? '—' : nf4.format(f.densP);
+      x.nombre.textContent = f.ing.name || '(sin nombre)';
+      x.input.classList.toggle('repetido', f.rep);
+      x.fase.classList.toggle('sin-fase', !texto(f.ing.fase).trim() && (f.pct > 0 || !!f.ing.name.trim()));
+      if (f.est === 'cumple'){ x.chip.className = 'chip chip-bien'; x.chip.textContent = 'Cumple'; }
+      else if (f.est === 'no'){
+        x.chip.className = 'chip chip-error';
+        x.chip.textContent = (f.ing.min != null && f.pct < f.ing.min) ? 'No cumple · bajo el mínimo' : 'No cumple · sobre el máximo';
+      } else { x.chip.className = 'chip chip-neutro'; x.chip.textContent = 'Sin rango'; }
+    });
+    var av = $('avisoNombres');
+    if (r.repetidos.length){
+      av.hidden = false;
+      av.textContent = (r.repetidos.length === 1 ? '«' + r.repetidos[0] + '» aparece más de una vez.' : 'Hay ingredientes repetidos: ' + r.repetidos.join(', ') + '.') +
+        ' Usa una sola fila por materia prima y suma sus porcentajes.';
+    } else { av.hidden = true; }
+    programarEnlace();
+    pintarCambios();
+    $('totPct').textContent = nf2.format(r.suma) + ' %';
+    $('totMasa').textContent = nf2.format(r.masaTot) + ' g';
+    $('totDensP').textContent = nf4.format(r.densProm);
+    $('totVol').textContent = r.volTot == null ? '—' : nf2.format(r.volTot) + ' mL';
+
+    var d = r.suma - 100;
+    $('vSuma').textContent = nf2.format(r.suma) + ' %';
+    if (Math.abs(d) <= 0.005){ clase($('dSuma'), 'bien'); $('sSuma').textContent = 'La fórmula cierra en 100 %'; }
+    else {
+      clase($('dSuma'), Math.abs(d) > 1 ? 'error' : 'aviso');
+      $('sSuma').textContent = (d < 0 ? 'Faltan ' : 'Sobran ') + nf2.format(Math.abs(d)) + ' %';
+    }
+
+    if (r.conRango === 0){
+      clase($('dDosis'), ''); $('vDosis').textContent = 'Sin rangos'; $('sDosis').textContent = 'Ingresa mínimo y máximo para revisar';
+    } else {
+      var fuera = r.conRango - r.cumplen;
+      $('vDosis').textContent = r.cumplen + ' de ' + r.conRango + ' cumplen';
+      clase($('dDosis'), fuera ? 'error' : 'bien');
+      var sinR = r.filas.length - r.conRango;
+      $('sDosis').textContent = fuera ? (fuera + (fuera === 1 ? ' ingrediente fuera de rango' : ' ingredientes fuera de rango'))
+        : (sinR ? sinR + ' sin rango definido' : 'Todos dentro de su rango');
+    }
+
+    var faltan = r.sinDens + (r.sinDens === 1 ? ' ingrediente sin densidad' : ' ingredientes sin densidad');
+    $('vVol').textContent = r.volTot == null ? '—' : nf2.format(r.volTot) + ' mL';
+    $('sVol').textContent = r.volTot == null ? (r.sinDens ? faltan : 'Completa las densidades') : 'masa total ÷ densidad promedio';
+    $('vDens').textContent = r.dens == null ? '—' : nf4.format(r.dens) + ' g/mL';
+    $('sDens').textContent = r.dens == null ? (r.sinDens ? faltan : 'Completa las densidades') : 'Σ (% m/m × densidad) ÷ 100';
+    $('vTf').textContent = r.tf == null ? '—' : nfP.format(r.tf) + ' °C';
+    $('sTf').textContent = r.tf == null ? 'Sin datos de fusión' : (r.tfNombre || '(sin nombre)');
+
+    $('pesadaLote').textContent = 'Lote de ' + nf2.format(r.lote) + ' g';
+    var cont = $('fases');
+    cont.innerHTML = '';
+    r.fases.forEach(function(f){
+      var div = document.createElement('div');
+      div.className = 'fase';
+      var h = '<div class="fase-cab"><span>' + esc(f.nombre) + '</span><span>' + nf2.format(f.masa) + ' g</span></div>';
+      f.items.forEach(function(it){
+        h += '<div class="fase-fila"><span>' + esc(it.name || '(sin nombre)') + '</span><span>' + nf2.format(it.masa) + ' g</span></div>';
+      });
+      div.innerHTML = h;
+      cont.appendChild(div);
+    });
+  }
+
+  function construirPasos(){
+    var ol = $('pasos');
+    ol.innerHTML = '';
+    state.pasos.forEach(function(p, idx){
+      var li = document.createElement('li');
+      li.className = 'paso';
+      li.innerHTML = '<span class="paso-n">' + (idx + 1) + '</span>' + campoTxt(p, 'Paso ' + (idx + 1), 'Describe el paso') +
+        '<button type="button" class="quitar" aria-label="Quitar paso"' + (state.pasos.length <= 1 ? ' disabled' : '') + '>&times;</button>';
+      li.querySelector('input').addEventListener('input', function(ev){ state.pasos[idx] = ev.target.value; });
+      li.querySelector('.quitar').addEventListener('click', function(){
+        if (state.pasos.length <= 1) return;
+        state.pasos.splice(idx, 1); construirPasos();
+      });
+      ol.appendChild(li);
+    });
+  }
+
+  function sincronizar(){
+    $('mProducto').value = state.meta.producto;
+    $('mFormulador').value = state.meta.formulador;
+    $('mCodigo').value = state.meta.codigo;
+    $('mVersion').value = state.meta.version;
+    $('lote').value = state.lote;
+    construirFilas(); construirPasos(); pintar();
+  }
+
+  function enlazar(){
+    [['mProducto','producto'],['mFormulador','formulador'],['mCodigo','codigo'],['mVersion','version']].forEach(function(par){
+      $(par[0]).addEventListener('input', function(ev){ state.meta[par[1]] = ev.target.value; programarEnlace(); });
+    });
+    $('lote').addEventListener('input', function(ev){ var v = valor(ev.target.value); state.lote = (v != null && v > 0) ? v : 0; pintar(); });
+    $('addBtn').addEventListener('click', function(){
+      state.ings.push(ing('', '', null, null, null, null, null, null, ''));
+      construirFilas(); pintar();
+      var filas = $('bFormula').querySelectorAll('tr');
+      filas[filas.length - 1].querySelector('input').focus();
+    });
+    $('addPasoBtn').addEventListener('click', function(){
+      state.pasos.push(''); construirPasos();
+      var ins = $('pasos').querySelectorAll('input');
+      ins[ins.length - 1].focus();
+    });
+    $('vaciarBtn').addEventListener('click', function(){ state = enBlanco(); sincronizar(); $('mProducto').focus(); });
+    $('copiarBtn').addEventListener('click', copiar);
+    $('saveBtn').addEventListener('click', guardar);
+  }
+
+  function copiar(){
+    var r = ultimo, btn = $('copiarBtn');
+    if (!r) return;
+    var m = state.meta;
+    var L = ['FICHA DE FORMULACIÓN', 'Producto: ' + m.producto, 'Formulador: ' + m.formulador,
+      'Código: ' + m.codigo + ' · Versión: ' + m.version, 'Fecha: ' + new Date().toLocaleDateString('es-VE'),
+      'Lote: ' + nf2.format(r.lote) + ' g', '', 'Ingrediente\tFase\t%\tMasa (g)\tVolumen (mL)\tDosificación'];
+    r.filas.forEach(function(f){
+      L.push([f.ing.name || '(sin nombre)', nombreFase(texto(f.ing.fase)), nf2.format(f.pct), nf2.format(f.masa),
+        f.vol == null ? '—' : nf2.format(f.vol), f.est === 'cumple' ? 'Cumple' : f.est === 'no' ? 'No cumple' : 'Sin rango'].join('\t'));
+    });
+    L.push('Total\t\t' + nf2.format(r.suma) + '\t' + nf2.format(r.masaTot) + '\t' + (r.volTot == null ? '—' : nf2.format(r.volTot)), '');
+    if (r.dens != null) L.push('Densidad promedio: ' + nf4.format(r.dens) + ' g/mL', '');
+    L.push('PROCEDIMIENTO');
+    state.pasos.forEach(function(p, i){ if (p.trim()) L.push((i + 1) + '. ' + p); });
+    function listo(t){ btn.textContent = t; setTimeout(function(){ btn.textContent = 'Copiar ficha como texto'; }, 2500); }
+    try{
+      navigator.clipboard.writeText(L.join('\n')).then(function(){ listo('Copiada ✓'); }, function(){ listo('No se pudo copiar'); });
+    }catch(e){ listo('No se pudo copiar'); }
+  }
+
+  /* fichas guardadas: solo las de la persona que entró */
+  var col = null, miUid = '';
+  function estado(msg, esError){
+    var el = $('saveStatus');
+    el.textContent = msg;
+    el.className = 'estado ' + (esError ? 'err' : 'ok');
+    if (msg) setTimeout(function(){ if (el.textContent === msg) el.textContent = ''; }, 8000);
+  }
+
+  /* Cada código + versión es un documento: guardar de nuevo la misma versión la actualiza. */
+  function guardarDoc(){
+    return col.doc(miUid + '_' + codigoCorto()).set({
+      uid: miUid,
+      meta: { producto: state.meta.producto, formulador: state.meta.formulador, codigo: state.meta.codigo, version: state.meta.version },
+      lote: state.lote,
+      ings: state.ings.map(function(i){ return { name: i.name, fase: i.fase, pct: i.pct, min: i.min, max: i.max, dens: i.dens, tfus: i.tfus, teb: i.teb, sol: i.sol }; }),
+      pasos: state.pasos,
+      base: state.base,
+      savedAt: new Date().toISOString()
+    });
+  }
+  function guardar(){
+    var nombre = state.meta.producto.trim();
+    if (!nombre){ estado('Escribe la descripción del producto para guardar la ficha.', true); $('mProducto').focus(); return; }
+    if (!state.meta.codigo.trim()){ estado('Escribe el código de preparación para guardar la ficha.', true); $('mCodigo').focus(); return; }
+    if (!col){ estado('El guardado no está disponible todavía. Recarga la página.', true); return; }
+    guardarDoc().then(function(){ estado('Ficha ' + codigoCorto() + ' guardada.', false); })
+      .catch(function(err){ estado('No se pudo guardar: ' + (err && err.message ? err.message : 'error desconocido'), true); });
+  }
+
+  function cargar(d){
+    var m = d.meta || {};
+    state = {
+      esEjemplo: false,
+      meta: { producto: texto(m.producto), formulador: texto(m.formulador), codigo: texto(m.codigo), version: texto(m.version) },
+      lote: valor(d.lote) || 0,
+      ings: (d.ings || []).map(function(i){
+        return ing(texto(i.name), texto(i.fase), valor(i.pct), valor(i.min), valor(i.max), valor(i.dens), valor(i.tfus), valor(i.teb), texto(i.sol));
+      }),
+      pasos: (d.pasos || []).map(texto),
+      base: (d.base && Array.isArray(d.base.ings)) ? d.base : null
+    };
+    if (!state.ings.length) state.ings.push(ing('', '', null, null, null, null, null, null, ''));
+    if (!state.pasos.length) state.pasos.push('');
+    sincronizar();
+    estado('Ficha «' + state.meta.producto + '» cargada.', false);
+  }
+
+  var guardadas = [];
+  function pintarLista(docs){
+    guardadas = docs.map(function(doc){ return doc.data() || {}; });
+    var cont = $('lista');
+    if (!docs.length){ cont.innerHTML = '<p class="suave" style="font-size:.88rem;margin:0;">Aún no hay fichas guardadas.</p>'; return; }
+    cont.innerHTML = '';
+    docs.forEach(function(doc){
+      var d = doc.data() || {}, m = d.meta || {};
+      var fecha = '';
+      if (d.savedAt){ var t = new Date(d.savedAt); if (!isNaN(t.getTime())) fecha = ' · ' + t.toLocaleDateString('es-VE'); }
+      var det = [m.codigo, m.version ? 'v' + m.version : '', (d.ings || []).length + ' ingredientes'].filter(Boolean).join(' · ');
+      var div = document.createElement('div');
+      div.className = 'guardada';
+      div.innerHTML = '<div><strong>' + esc(m.producto || 'Sin nombre') + '</strong><span class="suave">' + esc(det) + fecha + '</span></div>' +
+        '<div class="acciones"><button type="button" class="btn-linea">Cargar</button><button type="button" class="btn-linea peligro">Eliminar</button></div>';
+      var b = div.querySelectorAll('button');
+      b[0].addEventListener('click', function(){ cargar(d); });
+      var armado = false;
+      b[1].addEventListener('click', function(){
+        if (!armado){
+          armado = true; b[1].textContent = '¿Seguro? Pulsa de nuevo'; b[1].classList.add('confirmar');
+          setTimeout(function(){ armado = false; b[1].textContent = 'Eliminar'; b[1].classList.remove('confirmar'); }, 4000);
+          return;
+        }
+        if (!col) return;
+        col.doc(doc.id).delete().catch(function(err){ estado('No se pudo eliminar: ' + (err && err.message ? err.message : 'error desconocido'), true); });
+      });
+      cont.appendChild(div);
+    });
+  }
+
+  /* Se llama desde la verificación de acceso, con la cuenta y la base de datos. */
+  function iniciarDb(user, db){
+    var nota = $('dbNote');
+    miUid = user.uid;
+    col = db.collection('fichas');
+    $('saveBtn').disabled = false;
+    nota.textContent = 'Tus fichas guardadas son solo tuyas: nadie más las ve.';
+    try{
+      col.where('uid', '==', miUid).onSnapshot(
+        function(snap){
+          var docs = snap.docs.slice().sort(function(a, b){ return texto((b.data() || {}).savedAt).localeCompare(texto((a.data() || {}).savedAt)); }).slice(0, 50);
+          pintarLista(docs);
+        },
+        function(){ nota.textContent = 'No se pudo cargar la lista de fichas guardadas.'; }
+      );
+    }catch(e){ nota.textContent = 'No se pudo cargar la lista de fichas guardadas.'; }
+  }
+  window.__ayreFichas = iniciarDb;
+
+
+  /* ---------- lectura de fichas técnicas (sin IA: reglas sobre el texto del PDF) ---------- */
+  var BASES = [
+    [['glicerina','glycerin','glycerol'], 'Glicerina'],
+    [['xantana','xanthan'], 'Goma xantana'],
+    [['hialuron','hyaluron'], 'Ácido hialurónico'],
+    [['tween 80','polisorbato 80','polysorbate 80'], 'Tween 80'],
+    [['tween 20','polisorbato 20','polysorbate 20'], 'Tween 20'],
+    [['rosa mosqueta','rosehip','rosa canina'], 'Aceite de rosa mosqueta'],
+    [['jojoba'], 'Aceite de jojoba'],
+    [['argan'], 'Aceite de argán'],
+    [['aceite de coco','coconut oil'], 'Aceite de coco'],
+    [['karite','shea'], 'Manteca de karité'],
+    [['manteca de cacao','cocoa butter'], 'Manteca de cacao'],
+    [['alcohol cetilico','cetyl alcohol'], 'Alcohol cetílico'],
+    [['acido estearico','stearic acid'], 'Ácido esteárico'],
+    [['tocoferol','tocopherol','vitamina e'], 'Vitamina E'],
+    [['pantenol','panthenol'], 'Pantenol'],
+    [['niacinamida','niacinamide'], 'Niacinamida'],
+    [['alantoina','allantoin'], 'Alantoína'],
+    [['cosgard'], 'Conservante Cosgard'],
+    [['fenoxietanol','phenoxyethanol'], 'Fenoxietanol'],
+    [['sorbato de potasio','potassium sorbate'], 'Sorbato de potasio'],
+    [['benzoato de sodio','sodium benzoate'], 'Benzoato de sodio'],
+    [['aloe'], 'Aloe vera'],
+    [['propilenglicol','propylene glycol'], 'Propilenglicol'],
+    [['dimeticona','dimethicone'], 'Dimeticona'],
+    [['trietanolamina','triethanolamine'], 'Trietanolamina'],
+    [['carbomero','carbomer'], 'Carbómero'],
+    [['cera de abejas','beeswax'], 'Cera de abejas'],
+    [['lanolina','lanolin'], 'Lanolina'],
+    [['aceite mineral','mineral oil'], 'Aceite mineral'],
+    [['agua desmineralizada','agua destilada','distilled water','deionized water','demineralized water'], 'Agua']
+  ];
+  var PLANTAS = { lavender:'lavanda', 'tea tree':'árbol de té', peppermint:'menta', eucalyptus:'eucalipto', rosemary:'romero', lemon:'limón', orange:'naranja', chamomile:'manzanilla', geranium:'geranio', ylang:'ylang ylang', bergamot:'bergamota' };
+
+  function normalizar(t){
+    return texto(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+      .replace(/(\d),(\d)/g, '$1.$2').replace(/[–—−]/g, '-').replace(/\s+/g, ' ');
+  }
+  function aNumero(x){ var n = parseFloat(x); return isFinite(n) ? n : null; }
+  function medio(a, b){ a = aNumero(a); b = aNumero(b); if (a == null) return null; return b == null ? a : Math.round(((a + b) / 2) * 10000) / 10000; }
+
+  /* Busca la primera coincidencia plausible de «etiqueta … número (o rango)». */
+  function buscarNumero(t, etiquetas, minOk, maxOk, extra){
+    var re = new RegExp('(?:' + etiquetas + ')(?:\\s*\\([^)]{0,25}\\))?[^0-9\\-\\n]{0,45}?(-?\\d+(?:\\.\\d+)?)(?:\\s*(?:°\\s*c|c)?\\s*(?:-|a|to)\\s*(-?\\d+(?:\\.\\d+)?))?\\s*(kg\\s*\\/\\s*m3|kg\\/m³|g\\s*\\/\\s*cm3|g\\/ml|g\\/cm3)?', 'g');
+    var m;
+    while ((m = re.exec(t)) !== null){
+      var v = medio(m[1], m[2]);
+      if (v == null) continue;
+      if (m[3] && /kg/.test(m[3]) && v > 100) v = v / 1000;
+      if (v >= minOk && v <= maxOk) return v;
+    }
+    return null;
+  }
+
+  function nombreBase(t, archivo){
+    var tn = normalizar(t.slice(0, 1500) + ' ' + archivo), i, j;
+    for (i = 0; i < BASES.length; i++){
+      for (j = 0; j < BASES[i][0].length; j++){ if (tn.indexOf(BASES[i][0][j]) !== -1) return BASES[i][1]; }
+    }
+    var ae = tn.match(/aceite esencial (?:de )?([a-z]+(?: [a-z]+)?)/);
+    if (ae) return 'AE ' + ae[1].split(' ')[0];
+    var en = tn.match(/([a-z]+(?: [a-z]+)?) (?:essential )?oil/);
+    if (en && /essential/.test(tn)){ for (var k in PLANTAS){ if (tn.indexOf(k) !== -1) return 'AE ' + PLANTAS[k]; } }
+    var nom = archivo.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').replace(/\b(ficha tecnica|technical data sheet|tds|sds|pdf|ft)\b/gi, '').replace(/\s+/g, ' ').trim();
+    return nom ? nom.charAt(0).toUpperCase() + nom.slice(1).toLowerCase() : '';
+  }
+
+  function leerSolubilidad(t){
+    var m = t.match(/(?:solubilidad|solubility|soluble en|soluble in|miscible)[^.;\n]{0,90}/);
+    if (!m) return '';
+    var x = m[0];
+    var agua = /(agua|water)/.test(x), aceite = /(aceite|oil|oleos|grasa|lipid)/.test(x);
+    var insolAgua = /(insoluble|no soluble|inmiscible|insoluble in|not soluble)[^.;]{0,20}(agua|water)/.test(x) || /(agua|water)[^.;]{0,20}(insoluble|no soluble|inmiscible)/.test(x);
+    if (insolAgua && !/soluble en aceite|soluble in oil/.test(x) && !aceite) return 'Oleosa';
+    if (agua && !insolAgua && aceite) return 'Acuosa/Oleosa';
+    if (agua && !insolAgua) return 'Acuosa';
+    if (insolAgua || aceite) return 'Oleosa';
+    return '';
+  }
+
+  function leerDosis(t){
+    var etq = '(?:dosis|dosificacion|uso recomendado|recomendacion de uso|nivel de uso|concentracion de uso|rango de uso|recommended use|recommended usage|recommended dosage|use level|usage level|dosage|suggested use)';
+    var r = new RegExp(etq + '[^0-9\\n]{0,70}?(\\d+(?:\\.\\d+)?)\\s*%?\\s*(?:-|a|to)\\s*(\\d+(?:\\.\\d+)?)\\s*%', 'g'), m;
+    while ((m = r.exec(t)) !== null){
+      var a = aNumero(m[1]), b = aNumero(m[2]);
+      if (a != null && b != null && a <= b && b <= 100) return { min: a, max: b };
+    }
+    var r2 = new RegExp(etq + '[^0-9\\n]{0,70}?(?:hasta|up to|max(?:imo|imum)?|maximum of)?\\s*(\\d+(?:\\.\\d+)?)\\s*%', 'g');
+    while ((m = r2.exec(t)) !== null){
+      var x = aNumero(m[1]);
+      if (x != null && x > 0 && x <= 100) return { min: null, max: x };
+    }
+    var r3 = /(?:hasta|up to|max(?:imo|imum)?)\s*(?:de\s*)?(\d+(?:\.\d+)?)\s*%/;
+    m = r3.exec(t);
+    if (m){ var y = aNumero(m[1]); if (y != null && y > 0 && y <= 100) return { min: null, max: y }; }
+    return { min: null, max: null };
+  }
+
+  /* Convierte el texto de una ficha en datos del ingrediente. */
+  function leerTextoFicha(crudo, archivo){
+    var t = normalizar(crudo);
+    var dosis = leerDosis(t);
+    return {
+      nombre: nombreBase(crudo, archivo),
+      dens: buscarNumero(t, 'densidad(?: relativa| a 20 ?°? ?c)?|gravedad especifica|specific gravity|relative density|density', 0.3, 2.5),
+      tfus: buscarNumero(t, 'punto de fusion|punto de congelacion|melting point|melting range|freezing point|rango de fusion', -80, 200),
+      teb: buscarNumero(t, 'punto de ebullicion|boiling point|boiling range|rango de ebullicion', 30, 500),
+      sol: leerSolubilidad(t),
+      min: dosis.min, max: dosis.max
+    };
+  }
+  window.__leerTextoFicha = leerTextoFicha;
+
+  function filaLectura(nombre){
+    var div = document.createElement('div');
+    div.className = 'lectura';
+    div.innerHTML = '<strong></strong><span>Leyendo la ficha…</span>';
+    div.querySelector('strong').textContent = nombre;
+    $('lecturas').prepend(div);
+    return {
+      titulo: function(t){ div.querySelector('strong').textContent = t; },
+      marca: function(cls, t){ div.className = 'lectura' + (cls ? ' ' + cls : ''); div.querySelector('span').textContent = t; }
+    };
+  }
+
+  var pdfListo = null;
+  function cargarPdfJs(){
+    if (window.pdfjsLib) return Promise.resolve();
+    if (!pdfListo){
+      pdfListo = new Promise(function(res, rej){
+        var sc = document.createElement('script');
+        sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+        sc.onload = res; sc.onerror = rej; document.head.appendChild(sc);
+      });
+    }
+    return pdfListo;
+  }
+
+  async function textoDe(file){
+    var esPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+    if (!esPdf) return (await file.text()).slice(0, 60000);
+    try{ await cargarPdfJs(); }catch(e){ throw { code: 'sin_pdf' }; }
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    var pdf = await window.pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+    var out = '', n = Math.min(pdf.numPages, 10);
+    for (var k = 1; k <= n; k++){
+      var tc = await (await pdf.getPage(k)).getTextContent();
+      out += tc.items.map(function(it){ return it.str; }).join(' ') + '\n';
+    }
+    return out;
+  }
+
+  function anadirDesdeFicha(d, archivo){
+    var nombre = d.nombre || archivo.replace(/\.[^.]+$/, '');
+    var nuevo = ing(nombre, '', null, d.min, d.max, d.dens, d.tfus, d.teb, d.sol);
+    var vacia = state.ings.length === 1 && !state.ings[0].name.trim() && state.ings[0].pct == null;
+    if (vacia) state.ings = [nuevo]; else state.ings.push(nuevo);
+    state.esEjemplo = false;
+    construirFilas(); pintar();
+    var hay = [], falta = [];
+    if (nuevo.dens != null) hay.push('densidad ' + nfP.format(nuevo.dens) + ' g/mL'); else falta.push('densidad');
+    if (nuevo.tfus != null) hay.push('T fusión ' + nfP.format(nuevo.tfus) + ' °C'); else falta.push('T fusión');
+    if (nuevo.teb != null) hay.push('T ebullición ' + nfP.format(nuevo.teb) + ' °C'); else falta.push('T ebullición');
+    if (nuevo.sol) hay.push('solubilidad ' + nuevo.sol); else falta.push('solubilidad');
+    if (nuevo.min != null || nuevo.max != null) hay.push('dosis ' + (nuevo.min != null ? nfP.format(nuevo.min) : 'hasta') + (nuevo.min != null ? ' a ' : ' ') + (nuevo.max != null ? nfP.format(nuevo.max) : '?') + ' %');
+    else falta.push('dosificación');
+    return { nombre: nombre, hayAlgo: hay.length > 0, resumen: 'Añadido a la fórmula. ' + (hay.length ? 'Encontrado: ' + hay.join(', ') + '. ' : '') +
+      (falta.length ? 'No se encontró: ' + falta.join(', ') + ' (complétalo a mano).' : '') };
+  }
+
+  var leyendo = false;
+  async function leerFichas(files){
+    if (leyendo || !files.length) return;
+    leyendo = true;
+    $('subirLabel').classList.add('inactivo');
+    for (var k = 0; k < files.length; k++){
+      var file = files[k], fila = filaLectura(file.name);
+      try{
+        var crudo = await textoDe(file);
+        if (normalizar(crudo).replace(/\s/g, '').length < 150) throw { code: 'sin_texto' };
+        var r = anadirDesdeFicha(leerTextoFicha(crudo, file.name), file.name);
+        fila.titulo(r.nombre + ' · ' + file.name);
+        fila.marca(r.hayAlgo ? 'ok' : 'err', r.resumen);
+      }catch(e){
+        var c = e && e.code;
+        fila.marca('err', c === 'sin_pdf' ? 'No se pudo cargar el lector de PDF. Revisa tu conexión e inténtalo de nuevo.'
+          : c === 'sin_texto' ? 'Esta ficha parece una imagen o un PDF escaneado: no tiene texto que leer. Complétala a mano o súbela como PDF con texto.'
+          : 'No se pudo leer esta ficha. Complétala a mano.');
+      }
+    }
+    leyendo = false;
+    $('subirLabel').classList.remove('inactivo');
+  }
+  function iniciarLectura(){
+    var input = $('fichasInput');
+    input.addEventListener('change', function(){
+      var files = Array.prototype.slice.call(input.files || []);
+      input.value = '';
+      leerFichas(files);
+    });
+  }
+
+  /* ---------- versiones ---------- */
+  function instantanea(){
+    return { version: texto(state.meta.version).trim() || '1', fecha: new Date().toISOString(),
+      ings: state.ings.filter(function(i){ return i.name.trim(); }).map(function(i){ return { name: i.name.trim(), fase: texto(i.fase), pct: i.pct || 0 }; }) };
+  }
+
+  function cambios(){
+    if (!state.base) return null;
+    var antes = {}, filas = [], vistos = {};
+    (state.base.ings || []).forEach(function(b){ antes[clave(b.name)] = b; });
+    state.ings.forEach(function(i){
+      var k = clave(i.name);
+      if (!k || vistos[k]) return;
+      vistos[k] = true;
+      var b = antes[k], pct = i.pct || 0;
+      if (!b){ filas.push({ name: i.name.trim(), antes: null, ahora: pct, tipo: 'nuevo', txt: 'Nuevo' }); return; }
+      var d = pct - (b.pct || 0), partes = [];
+      if (Math.abs(d) > 0.0001) partes.push((d > 0 ? 'Subió ' : 'Bajó ') + nfP.format(Math.abs(d)) + ' %');
+      if (texto(b.fase) !== texto(i.fase)) partes.push('Pasó a ' + (nombreFase(texto(i.fase)) || 'sin fase'));
+      filas.push({ name: i.name.trim(), antes: b.pct || 0, ahora: pct, tipo: partes.length ? 'cambio' : 'igual', txt: partes.length ? partes.join(' · ') : 'Sin cambio' });
+    });
+    (state.base.ings || []).forEach(function(b){
+      if (!vistos[clave(b.name)]) filas.push({ name: b.name, antes: b.pct || 0, ahora: null, tipo: 'quitado', txt: 'Quitado' });
+    });
+    return filas;
+  }
+
+  function pintarCambios(){
+    var panel = $('panelCambios'), filas = cambios();
+    if (!filas){ panel.hidden = true; return; }
+    panel.hidden = false;
+    var vA = state.base.version, vN = texto(state.meta.version).trim() || '?';
+    $('tCambios').textContent = 'Cambios respecto a la versión ' + vA;
+    $('thBase').textContent = 'v' + vA + ' (%)';
+    $('thActual').textContent = 'v' + vN + ' (%)';
+    var fecha = new Date(state.base.fecha);
+    $('baseNota').textContent = 'Comparas la versión ' + vN + ' con la ' + vA + (isNaN(fecha.getTime()) ? '' : ', del ' + fecha.toLocaleDateString('es-VE')) + '.';
+    var n = { nuevo: 0, quitado: 0, cambio: 0 };
+    var body = $('bCambios');
+    body.innerHTML = '';
+    filas.forEach(function(f){
+      if (n[f.tipo] != null) n[f.tipo] += 1;
+      var chip = f.tipo === 'igual' ? 'chip-neutro' : f.tipo === 'quitado' ? 'chip-error' : f.tipo === 'nuevo' ? 'chip-bien' : 'chip-aviso';
+      var tr = document.createElement('tr');
+      if (f.tipo === 'igual') tr.className = 'fila-igual';
+      tr.innerHTML = '<td>' + esc(f.name) + '</td><td class="num">' + (f.antes == null ? '—' : nf2.format(f.antes)) + '</td>' +
+        '<td class="num">' + (f.ahora == null ? '—' : nf2.format(f.ahora)) + '</td><td><span class="chip ' + chip + '">' + esc(f.txt) + '</span></td>';
+      body.appendChild(tr);
+    });
+    var total = n.nuevo + n.quitado + n.cambio;
+    $('cambiosResumen').textContent = total ? total + (total === 1 ? ' cambio' : ' cambios') : 'Sin cambios todavía';
+  }
+
+  function siguienteVersion(){
+    var actual = parseInt(state.meta.version, 10) || 1, max = actual, k = clave(state.meta.codigo);
+    guardadas.forEach(function(d){
+      var m = d.meta || {};
+      if (clave(m.codigo) === k){ var v = parseInt(m.version, 10); if (v > max) max = v; }
+    });
+    return String(max + 1);
+  }
+
+  async function nuevaVersion(){
+    if (!state.meta.producto.trim() || !state.meta.codigo.trim()){
+      estado('Para crear una nueva versión, escribe primero la descripción del producto y el código de preparación.', true);
+      (state.meta.producto.trim() ? $('mCodigo') : $('mProducto')).focus();
+      return;
+    }
+    var anterior = instantanea();
+    var guardo = false;
+    if (col){
+      try{ await guardarDoc(); guardo = true; }catch(e){}
+    }
+    state.base = anterior;
+    state.esEjemplo = false;
+    state.meta.version = siguienteVersion();
+    $('mVersion').value = state.meta.version;
+    $('avisoEjemplo').hidden = true;
+    pintar();
+    estado('Ahora trabajas en la versión ' + state.meta.version + '. ' +
+      (guardo ? 'La versión ' + anterior.version + ' quedó guardada.' : 'La versión ' + anterior.version + ' no se pudo guardar, pero la comparación sí queda.') +
+      ' Abajo ves lo que cambies.', !guardo);
+  }
+
+  /* ---------- ficha lista: revisión, código para Escala tu fórmula y PDF ---------- */
+  var libsPdf = null;
+
+  function pendientes(r){
+    var p = [];
+    if (!state.meta.producto.trim()) p.push('falta la descripción del producto');
+    if (!state.meta.codigo.trim()) p.push('falta el código de preparación');
+    if (Math.abs(r.suma - 100) > 0.005) p.push('la fórmula suma ' + nf2.format(r.suma) + ' %');
+    var fuera = r.conRango - r.cumplen;
+    if (fuera) p.push(fuera + (fuera === 1 ? ' ingrediente fuera de su dosificación' : ' ingredientes fuera de su dosificación'));
+    if (r.repetidos.length) p.push('hay ingredientes repetidos');
+    if (r.sinFase) p.push(r.sinFase + (r.sinFase === 1 ? ' ingrediente sin fase' : ' ingredientes sin fase'));
+    return p;
+  }
+
+  function conRevision(btn, etiqueta, accion){
+    var armado = false, reloj = null;
+    btn.addEventListener('click', function(){
+      var p = pendientes(calcular());
+      if (p.length && !armado){
+        armado = true; btn.textContent = etiqueta + ' igual';
+        estado('La ficha aún no está lista: ' + p.join('; ') + '. Corrígelo o pulsa «' + etiqueta + ' igual».', true);
+        clearTimeout(reloj);
+        reloj = setTimeout(function(){ armado = false; btn.textContent = etiqueta; }, 8000);
+        return;
+      }
+      armado = false; clearTimeout(reloj); btn.textContent = etiqueta;
+      accion();
+    });
+  }
+
+  function codigoCorto(){
+    var m = state.meta;
+    var c = (texto(m.codigo).trim() || 'SIN-CODIGO') + '-V' + (texto(m.version).trim() || '1');
+    return c.toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Z0-9-]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+  }
+  var B62 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+  function base62(bytes){
+    var n = 1n, out = '';
+    for (var k = 0; k < bytes.length; k++) n = (n << 8n) | BigInt(bytes[k]);
+    while (n > 0n){ out = B62[Number(n % 62n)] + out; n = n / 62n; }
+    return out;
+  }
+  /* Formato: AYRE<v>-<CÓDIGO-VERSIÓN>-<datos>. Solo letras, números y guiones, para que viaje en el enlace.
+     v=2 datos comprimidos (deflate-raw), v=1 sin comprimir; datos = JSON en base62 con un byte 1 inicial. */
+  async function codificar(){
+    var r = calcular(), m = state.meta;
+    var datos = { p: m.producto, c: m.codigo, v: m.version, l: state.lote, d: r.dens,
+      i: state.ings.filter(function(i){ return i.name.trim() || i.pct; }).map(function(i){ return [i.name.trim(), i.pct || 0]; }) };
+    var plano = new TextEncoder().encode(JSON.stringify(datos)), bytes = plano, tag = '1';
+    if (typeof CompressionStream === 'function'){
+      try{
+        var flujo = new Blob([plano]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+        bytes = new Uint8Array(await new Response(flujo).arrayBuffer()); tag = '2';
+      }catch(e){ bytes = plano; tag = '1'; }
+    }
+    return 'AYRE' + tag + '-' + codigoCorto() + '-' + base62(bytes);
+  }
+
+  /* Escala tu fórmula, dentro de esta misma página web. */
+  var ESCALA_URL = 'escalamiento-lote.html';
+  var codigoActual = '', relojEnlace = null;
+  function programarEnlace(){
+    clearTimeout(relojEnlace);
+    relojEnlace = setTimeout(function(){
+      codificar().then(function(c){ codigoActual = c; $('pasarBtn').href = ESCALA_URL + '#' + c; }).catch(function(){});
+    }, 250);
+  }
+
+  function copiarCodigo(){
+    var btn = $('copiarCodigoBtn'), etiqueta = 'Copiar código de la fórmula';
+    function listo(t){ btn.textContent = t; setTimeout(function(){ btn.textContent = etiqueta; }, 2500); }
+    codificar().then(function(c){
+      codigoActual = c;
+      return navigator.clipboard.writeText(c);
+    }).then(function(){ listo('Código copiado ✓'); }, function(){ listo('No se pudo copiar'); });
+  }
+
+  function enlaceConRevision(a){
+    var armado = false, reloj = null, etiqueta = a.textContent;
+    a.addEventListener('click', function(ev){
+      if (!codigoActual){ ev.preventDefault(); estado('Preparando la fórmula, pulsa de nuevo en un segundo.', true); programarEnlace(); return; }
+      var p = pendientes(calcular());
+      if (p.length && !armado){
+        ev.preventDefault();
+        armado = true; a.textContent = etiqueta + ' igual';
+        estado('La ficha aún no está lista: ' + p.join('; ') + '. Corrígelo o pulsa «' + etiqueta + ' igual».', true);
+        clearTimeout(reloj);
+        reloj = setTimeout(function(){ armado = false; a.textContent = etiqueta; }, 8000);
+        return;
+      }
+      armado = false; clearTimeout(reloj); a.textContent = etiqueta;
+    });
+  }
+
+  function cargarScript(src){
+    return new Promise(function(res, rej){
+      var sc = document.createElement('script');
+      sc.src = src; sc.onload = res; sc.onerror = rej;
+      document.head.appendChild(sc);
+    });
+  }
+  function cargarPdf(){
+    if (!libsPdf){
+      libsPdf = cargarScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')
+        .then(function(){ return cargarScript('https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js'); });
+    }
+    return libsPdf;
+  }
+
+  function armarPdf(r, codigo){
+    var doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'letter' });
+    var W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = 16, y = 18;
+    var BOSQUE = [31,61,51], HOJA = [141,176,84], MARCA = [79,122,46], SUAVE = [90,90,82], CREMA = [246,241,231], TINTA = [30,30,28];
+    var ROJO = [166,61,47], VERDE = [63,107,34];
+    var m = state.meta, guion = '-';
+    function espacio(h){ if (y + h > H - 20){ doc.addPage(); y = 18; } }
+    function subtitulo(t){
+      espacio(14);
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(10.5); doc.setTextColor.apply(doc, BOSQUE);
+      doc.text(t, M, y); y += 3;
+    }
+    var tabla = function(o){
+      doc.autoTable(Object.assign({ startY: y, margin: { left: M, right: M }, styles: { font: 'helvetica', fontSize: 8, cellPadding: 1.6, textColor: TINTA, lineColor: [217,201,168], lineWidth: 0.1 },
+        headStyles: { fillColor: BOSQUE, textColor: 255, fontStyle: 'bold', fontSize: 7.5 }, alternateRowStyles: { fillColor: CREMA } }, o));
+      y = doc.lastAutoTable.finalY + 8;
+    };
+
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor.apply(doc, MARCA);
+    doc.text('PRODUCTOS AYRE  ·  FICHA DE FORMULACIÓN', M, y);
+    doc.setFont('helvetica', 'normal'); doc.setTextColor.apply(doc, SUAVE);
+    doc.text('Fecha: ' + new Date().toLocaleDateString('es-VE'), W - M, y, { align: 'right' });
+    y += 9;
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(19); doc.setTextColor.apply(doc, BOSQUE);
+    var titulo = doc.splitTextToSize(m.producto || 'Sin nombre', W - 2 * M);
+    doc.text(titulo, M, y); y += titulo.length * 7.5 - 3;
+    doc.setDrawColor.apply(doc, HOJA); doc.setLineWidth(0.6); doc.line(M, y, W - M, y); y += 4;
+
+    tabla({ theme: 'plain', styles: { fontSize: 9, cellPadding: 1.2, textColor: TINTA },
+      columnStyles: { 0: { textColor: SUAVE, fontStyle: 'bold', cellWidth: 40 }, 2: { textColor: SUAVE, fontStyle: 'bold', cellWidth: 44 }, 3: { cellWidth: 46 } },
+      body: [['Formulador', m.formulador || guion, 'Código de preparación', m.codigo || guion],
+             ['Versión', m.version || guion, 'Lote de producción', nf2.format(r.lote) + ' g']] });
+
+    subtitulo('Fórmula');
+    var cuerpo = r.filas.map(function(f){
+      var i = f.ing;
+      var rango = (i.min == null && i.max == null) ? guion : (i.min != null ? nfP.format(i.min) : guion) + ' a ' + (i.max != null ? nfP.format(i.max) : guion);
+      return [i.name || '(sin nombre)', texto(i.fase).trim() ? texto(i.fase).trim() : guion, nf2.format(f.pct), nf2.format(f.masa),
+        i.dens != null ? nfP.format(i.dens) : guion, f.densP != null ? nf4.format(f.densP) : guion,
+        f.vol != null ? nf2.format(f.vol) : guion, rango, f.est === 'cumple' ? 'Cumple' : f.est === 'no' ? 'No cumple' : 'Sin rango'];
+    });
+    tabla({
+      head: [['Ingrediente', 'Fase', '% m/m', 'Masa (g)', 'Densidad (g/mL)', 'Densidad P', 'Volumen (mL)', 'Dosis (%)', 'Dosificación']],
+      body: cuerpo,
+      foot: [['Total', '', nf2.format(r.suma), nf2.format(r.masaTot), '', nf4.format(r.densProm), r.volTot == null ? guion : nf2.format(r.volTot), '',
+        r.conRango ? r.cumplen + ' de ' + r.conRango + ' cumplen' : guion]],
+      footStyles: { fillColor: [230,236,222], textColor: BOSQUE, fontStyle: 'bold', fontSize: 8 },
+      columnStyles: { 0: { cellWidth: 36 }, 1: { halign: 'center' }, 2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right' }, 5: { halign: 'right' }, 6: { halign: 'right' }, 7: { halign: 'center' } },
+      didParseCell: function(c){
+        if (c.section === 'body' && c.column.index === 8){
+          if (c.cell.raw === 'No cumple'){ c.cell.styles.textColor = ROJO; c.cell.styles.fontStyle = 'bold'; }
+          else if (c.cell.raw === 'Cumple'){ c.cell.styles.textColor = VERDE; }
+        }
+        if (c.section !== 'body' && c.column.index >= 2 && c.column.index <= 6) c.cell.styles.halign = 'right';
+      }
+    });
+
+    y -= 5;
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor.apply(doc, SUAVE);
+    doc.text('Fases: ' + FASES.map(function(f){ return f.nombre.replace('Fase ', ''); }).join('   '), M, y);
+    y += 7;
+    tabla({ theme: 'plain', styles: { fontSize: 9, cellPadding: 1.2, textColor: TINTA },
+      columnStyles: { 0: { textColor: SUAVE, fontStyle: 'bold', cellWidth: 40 }, 2: { textColor: SUAVE, fontStyle: 'bold', cellWidth: 44 }, 3: { cellWidth: 46 } },
+      body: [['Densidad promedio', r.dens == null ? 'Faltan densidades' : nf4.format(r.dens) + ' g/mL', 'Volumen total', r.volTot == null ? guion : nf2.format(r.volTot) + ' mL'],
+             ['Suma de la fórmula', nf2.format(r.suma) + ' %', 'T de fusión más alta', r.tf == null ? guion : nfP.format(r.tf) + ' °C (' + (r.tfNombre || 'sin nombre') + ')']] });
+
+    var cmb = cambios();
+    if (cmb){
+      subtitulo('Cambios respecto a la versión ' + state.base.version);
+      tabla({ head: [['Ingrediente', 'v' + state.base.version + ' (%)', 'v' + (m.version || '?') + ' (%)', 'Cambio']],
+        body: cmb.filter(function(f){ return f.tipo !== 'igual'; }).map(function(f){
+          return [f.name, f.antes == null ? guion : nf2.format(f.antes), f.ahora == null ? guion : nf2.format(f.ahora), f.txt];
+        }).concat(cmb.some(function(f){ return f.tipo !== 'igual'; }) ? [] : [['Sin cambios en la fórmula', '', '', '']]),
+        columnStyles: { 1: { halign: 'right', cellWidth: 26 }, 2: { halign: 'right', cellWidth: 26 } } });
+    }
+
+    subtitulo('Pesada por fase');
+    var pesada = [];
+    r.fases.forEach(function(f){
+      f.items.forEach(function(it, k){
+        var fila = [];
+        if (k === 0) fila.push({ content: f.nombre + '\n' + nf2.format(f.masa) + ' g', rowSpan: f.items.length, styles: { fontStyle: 'bold', valign: 'middle', textColor: BOSQUE } });
+        fila.push(it.name || '(sin nombre)', nf2.format(it.masa), '');
+        pesada.push(fila);
+      });
+    });
+    tabla({ head: [['Fase', 'Ingrediente', 'Masa (g)', 'Pesado']], body: pesada,
+      alternateRowStyles: {}, columnStyles: { 0: { cellWidth: 34 }, 2: { halign: 'right', cellWidth: 30 }, 3: { cellWidth: 22 } },
+      didParseCell: function(c){ if (c.section === 'head' && c.column.index === 2) c.cell.styles.halign = 'right'; } });
+
+    var pasos = state.pasos.filter(function(t){ return t.trim(); });
+    if (pasos.length){
+      subtitulo('Procedimiento'); y += 3;
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor.apply(doc, TINTA);
+      pasos.forEach(function(t, k){
+        var lineas = doc.splitTextToSize(t, W - 2 * M - 8);
+        espacio(lineas.length * 4.4 + 2);
+        doc.setFont('helvetica', 'bold'); doc.text((k + 1) + '.', M, y);
+        doc.setFont('helvetica', 'normal'); doc.text(lineas, M + 8, y);
+        y += lineas.length * 4.4 + 1.6;
+      });
+      y += 6;
+    }
+
+    espacio(26);
+    y += 10;
+    doc.setDrawColor.apply(doc, SUAVE); doc.setLineWidth(0.2);
+    var ancho = (W - 2 * M - 16) / 3;
+    ['Elaboró', 'Revisó', 'Fecha de elaboración'].forEach(function(t, k){
+      var x = M + k * (ancho + 8);
+      doc.line(x, y, x + ancho, y);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor.apply(doc, SUAVE);
+      doc.text(t, x, y + 4);
+    });
+    y += 14;
+
+    var lineasCod = doc.splitTextToSize(codigo, W - 2 * M);
+    espacio(lineasCod.length * 3 + 10);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor.apply(doc, SUAVE);
+    doc.text('Código para Escala tu fórmula', M, y); y += 4;
+    doc.setFont('courier', 'normal'); doc.setFontSize(7); doc.text(lineasCod, M, y);
+
+    var total = doc.internal.getNumberOfPages();
+    for (var pg = 1; pg <= total; pg++){
+      doc.setPage(pg);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor.apply(doc, SUAVE);
+      doc.text('Productos Ayre  ·  Ficha ' + codigoCorto(), M, H - 10);
+      doc.text('Página ' + pg + ' de ' + total, W - M, H - 10, { align: 'right' });
+    }
+    return doc.output('blob');
+  }
+
+  async function imprimir(){
+    var btn = $('imprimirBtn');
+    btn.disabled = true; btn.textContent = 'Preparando PDF…';
+    try{
+      await cargarPdf();
+      var r = calcular();
+      var blob = armarPdf(r, await codificar());
+      var nombre = 'Ficha_' + codigoCorto() + '.pdf';
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = nombre;
+      document.body.appendChild(a); a.click(); a.remove();
+      estado('PDF descargado. Ábrelo e imprímelo.', false);
+    }catch(e){
+      if (!window.jspdf) libsPdf = null;
+      estado('No se pudo generar el PDF. Revisa tu conexión e intenta de nuevo.', true);
+    }
+    btn.disabled = false; btn.textContent = 'Imprimir ficha (PDF)';
+  }
+
+  function iniciarFichaLista(){
+    conRevision($('imprimirBtn'), 'Imprimir ficha (PDF)', imprimir);
+    enlaceConRevision($('pasarBtn'));
+    programarEnlace();
+    $('copiarCodigoBtn').addEventListener('click', copiarCodigo);
+  }
+
+  $('fechaHoy').textContent = new Date().toLocaleDateString('es-VE', { day:'numeric', month:'long', year:'numeric' });
+  $('saveBtn').disabled = true;
+  sincronizar();
+  enlazar();
+  iniciarFichaLista();
+  iniciarLectura();
+  $('versionBtn').addEventListener('click', nuevaVersion);
+})();
+</script>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+(function(){
+  /* Puerta de acceso: solo entra quien tiene la membresía de herramientas o el Club vigente. */
+  var firebaseConfig = {
+    apiKey: "AIzaSyBTOz3z6VmuVw7GpK3D7E4Rc7h9qwOJ758",
+    authDomain: "escalamiento-lote.firebaseapp.com",
+    projectId: "escalamiento-lote",
+    storageBucket: "escalamiento-lote.firebasestorage.app",
+    messagingSenderId: "229008216300",
+    appId: "1:229008216300:web:8aeaa5abdca64450bb15c9"
+  };
+  var ACCESS_IDS = ['club', 'herramientas'];
+  var $ = function(id){ return document.getElementById(id); };
+  function aviso(t, mostrarBoton){ $('puertaTxt').textContent = t; $('puertaAcc').hidden = !mostrarBoton; }
+  try{
+    firebase.initializeApp(firebaseConfig);
+    var auth = firebase.auth(), db = firebase.firestore();
+    auth.onAuthStateChanged(function(u){
+      if (!u || !u.emailVerified){ location.replace('mi-ayre-lab.html'); return; }
+      var email = (u.email || '').toLowerCase();
+      db.collection('enrollments').where('email', '==', email).get().then(function(snap){
+        var active = false, lastExp = null;
+        snap.forEach(function(d){
+          var x = d.data();
+          if (ACCESS_IDS.indexOf(x.courseId) === -1) return;
+          var e = x.expiresAt;
+          if (!e){ active = true; return; }
+          var dt = e.toDate ? e.toDate() : new Date(e);
+          if (dt > new Date()) active = true; else if (!lastExp || dt > lastExp) lastExp = dt;
+        });
+        if (active){
+          $('barraMail').textContent = u.email;
+          $('puerta').hidden = true; $('app').hidden = false;
+          if (window.__ayreFichas) window.__ayreFichas(u, db);
+        } else if (lastExp){
+          aviso('Tu membresía venció el ' + lastExp.toLocaleDateString('es') + '. Tus fichas guardadas siguen ahí: renueva con un nuevo código y vuelves a entrar.', true);
+        } else {
+          aviso('Esta herramienta es para quienes tienen la membresía de Ayre Lab o el Club. Activa tu código en tu área.', true);
+        }
+      }).catch(function(){ aviso('No pudimos verificar tu acceso. Revisa tu conexión y recarga la página.', false); });
+    });
+  }catch(e){ aviso('No se pudo iniciar la verificación de acceso.', false); }
+})();
+</script>
+</body>
+</html>

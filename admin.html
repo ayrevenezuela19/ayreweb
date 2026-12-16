@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Códigos de activación — Productos Ayre</title>
+<style>
+  :root{--forest:#05270B;--moss:#2F5C1A;--leaf:#8AB640;--mint:#E7EEDB;--ink:#1d2b1f}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'IBM Plex Sans',system-ui,sans-serif;background:var(--mint);color:var(--ink);padding:2rem 1rem}
+  .card{max-width:640px;margin:0 auto 1.4rem;background:#fff;border-radius:16px;padding:1.6rem;box-shadow:0 8px 30px rgba(5,39,11,.08)}
+  h1{font-family:Georgia,serif;color:var(--forest);margin:.2rem 0 1rem;font-size:1.6rem}
+  label{display:block;font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;font-weight:600;color:var(--moss);margin:.9rem 0 .3rem}
+  input,select,textarea{width:100%;padding:.7rem .8rem;border:1px solid #cdd8bb;border-radius:10px;font:inherit}
+  button{background:var(--moss);color:#fff;border:0;border-radius:10px;padding:.8rem 1.2rem;font:600 .95rem inherit;cursor:pointer;margin-top:1rem}
+  button.ghost{background:#fff;color:var(--moss);border:1px solid var(--moss)}
+  .code{font:700 1.6rem monospace;letter-spacing:.08em;color:var(--forest);background:var(--mint);padding:.8rem;border-radius:10px;text-align:center}
+  table{width:100%;border-collapse:collapse;font-size:.88rem}
+  td,th{padding:.45rem .3rem;border-bottom:1px solid #e6ecd9;text-align:left}
+  .ok{color:var(--moss);font-weight:600}.used{color:#999}
+  .err{color:#b3261e;font-size:.9rem;min-height:1.2em}
+  .sol{border:1px solid #cdd8bb;border-radius:12px;padding:1rem;margin-bottom:.8rem;display:grid;grid-template-columns:140px 1fr;gap:1rem}
+  .sol img{width:140px;border-radius:8px;border:1px solid #cdd8bb;cursor:zoom-in}
+  .sol b{color:var(--forest)}.sol small{display:block;color:#4b5b4e}
+  .sol .acc{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.5rem}.sol .acc button{margin:0;padding:.55rem .9rem}
+  .sol .acc input{flex:1;min-width:140px;padding:.5rem}
+  @media(max-width:520px){.sol{grid-template-columns:1fr}}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<div class="card" id="loginCard">
+  <h1>Códigos de activación</h1>
+  <p>Solo para Productos Ayre. Entra con tu cuenta.</p>
+  <label for="em">Correo</label><input type="email" id="em" autocomplete="email">
+  <label for="pw">Contraseña</label><input type="password" id="pw" autocomplete="current-password">
+  <button id="loginBtn">Entrar</button>
+  <p class="err" id="loginErr"></p>
+</div>
+
+<div id="panel" hidden>
+  <div class="card" style="max-width:760px">
+    <h1>Solicitudes de pago</h1>
+    <p id="solVacio" class="used">No hay solicitudes pendientes.</p>
+    <div id="solLista"></div>
+    <p class="err" id="solErr"></p>
+  </div>
+  <div class="card">
+    <h1>Crear código</h1>
+    <label for="course">¿Qué se activa?</label>
+    <select id="course">
+      <option value="club">Club de Química Natural (incluye herramientas)</option>
+      <option value="herramientas">Herramientas de Ayre Lab ($5 al mes)</option>
+      <option value="jabones-glicerina">Curso: Jabones de Glicerina</option>
+    </select>
+    <label for="days">Duración (días, 0 = sin vencimiento)</label>
+    <input type="number" id="days" min="0" value="30">
+    <label for="note">Nombre de la persona (solo para ti)</label>
+    <input type="text" id="note" placeholder="Ej: María Pérez">
+    <button id="genBtn">Generar código</button>
+    <p class="err" id="genErr"></p>
+    <div id="result" hidden>
+      <label>Código</label>
+      <div class="code" id="codeOut"></div>
+      <label>Mensaje listo para enviar por WhatsApp</label>
+      <textarea id="msgOut" rows="6" readonly></textarea>
+      <button class="ghost" id="copyMsg">Copiar mensaje</button>
+    </div>
+  </div>
+  <div class="card">
+    <h1>Últimos códigos</h1>
+    <table><thead><tr><th>Código</th><th>Tipo</th><th>Persona</th><th>Días</th><th>Estado</th></tr></thead><tbody id="list"></tbody></table>
+  </div>
+  <div class="card"><button class="ghost" id="outBtn" style="margin:0">Cerrar sesión</button></div>
+</div>
+
+<script src="clubes.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+(function(){
+  var firebaseConfig = {
+    apiKey: "AIzaSyBTOz3z6VmuVw7GpK3D7E4Rc7h9qwOJ758",
+    authDomain: "escalamiento-lote.firebaseapp.com",
+    projectId: "escalamiento-lote",
+    storageBucket: "escalamiento-lote.firebasestorage.app",
+    messagingSenderId: "229008216300",
+    appId: "1:229008216300:web:8aeaa5abdca64450bb15c9"
+  };
+
+  var ADMIN = 'ayre.venezuela19@gmail.com';
+  var NAMES = {club:'Club', herramientas:'Herramientas', 'jabones-glicerina':'Curso Jabones'};
+  var $ = function(id){ return document.getElementById(id); };
+  firebase.initializeApp(firebaseConfig);
+  var auth = firebase.auth(), db = firebase.firestore();
+
+  $('loginBtn').onclick = function(){
+    $('loginErr').textContent = '';
+    auth.signInWithEmailAndPassword($('em').value.trim(), $('pw').value).catch(function(e){ $('loginErr').textContent = 'No se pudo entrar: ' + e.message; });
+  };
+  $('outBtn').onclick = function(){ auth.signOut(); };
+
+  auth.onAuthStateChanged(function(u){
+    var ok = u && u.emailVerified && (u.email || '').toLowerCase() === ADMIN;
+    $('loginCard').hidden = !!ok; $('panel').hidden = !ok;
+    if (u && !ok){ $('loginErr').textContent = 'Esta cuenta no tiene permiso para crear códigos.'; auth.signOut(); }
+    if (ok) u.getIdToken(true).then(function(){ loadList(); loadSol(); });
+  });
+
+  function newCode(){
+    var A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', b = new Uint32Array(8), s = '';
+    crypto.getRandomValues(b);
+    for (var i = 0; i < 8; i++){ s += A[b[i] % A.length]; if (i === 3) s += '-'; }
+    return 'AYRE-' + s;
+  }
+
+  $('course').onchange = function(){ $('days').value = this.value === 'jabones-glicerina' ? 0 : 30; };
+  $('genBtn').onclick = function(){
+    $('genErr').textContent = ''; $('genBtn').disabled = true;
+    var code = newCode(), course = $('course').value, note = $('note').value.trim();
+    db.collection('codes').doc(code).set({ courseId: course, used: false, note: note, days: Math.max(0, parseInt($('days').value, 10) || 0), createdAt: firebase.firestore.FieldValue.serverTimestamp() })
+    .then(function(){
+      var page = course === 'jabones-glicerina' ? 'cursos.html' : 'escalamiento-lote.html';
+      var url = location.href.replace(/[^\/]*$/, '') + page;
+      $('codeOut').textContent = code;
+      $('msgOut').value = '¡Gracias por tu pago! Tu código de activación es ' + code + '.\n\n1) Entra a ' + url + '\n2) Crea tu cuenta con tu correo y confírmalo.\n3) Escribe el código donde dice "Activar mi acceso".\n\nEl código sirve una sola vez. Cualquier duda, escríbeme.';
+      $('result').hidden = false; $('note').value = ''; loadList();
+    }).catch(function(e){ $('genErr').textContent = 'No se pudo crear: ' + e.message; })
+    .then(function(){ $('genBtn').disabled = false; });
+  };
+  $('copyMsg').onclick = function(){ $('msgOut').select(); document.execCommand('copy'); this.textContent = 'Copiado'; var b = this; setTimeout(function(){ b.textContent = 'Copiar mensaje'; }, 1500); };
+
+  function loadSol(){
+    var box = $('solLista'); box.innerHTML = ''; $('solErr').textContent = '';
+    db.collection('solicitudes').where('status', '==', 'pendiente').get().then(function(snap){
+      $('solVacio').hidden = !snap.empty;
+      snap.docs.sort(function(a, b){ return (a.data().createdAt ? a.data().createdAt.seconds : 0) - (b.data().createdAt ? b.data().createdAt.seconds : 0); }).forEach(function(d){
+        var x = d.data(), el = document.createElement('div'); el.className = 'sol';
+        var img = document.createElement('img'); img.alt = 'Comprobante'; el.appendChild(img);
+        img.onclick = function(){ window.open(img.src); };
+        db.collection('comprobantes').doc(d.id).get().then(function(c){ if (c.exists) img.src = c.data().img; });
+        var r = document.createElement('div');
+        var t = document.createElement('b'); t.textContent = x.planName || x.planId; r.appendChild(t);
+        var d = x.datos || {}, E = {};
+        var extra = [x.nombre || '', x.email, 'Referencia: ' + x.referencia];
+        if (d.telefono) extra.push('Tel: ' + d.telefono + ' · Cédula: ' + d.cedula);
+        if (d.fechaNacimiento) extra.push('Nacimiento: ' + d.fechaNacimiento + ' · ' + (d.estado || ''));
+        if (d.agencia) extra.push('Envío: ' + d.agencia + ' (código ' + d.codigoAgencia + ')');
+        if (d.direccion) extra.push('Dirección: ' + d.direccion);
+        extra.forEach(function(l){ var sm = document.createElement('small'); sm.textContent = l; r.appendChild(sm); });
+        var acc = document.createElement('div'); acc.className = 'acc';
+        var ap = document.createElement('button'); ap.textContent = 'Aprobar';
+        var mo = document.createElement('input'); mo.placeholder = 'Motivo si rechazas';
+        var re = document.createElement('button'); re.className = 'ghost'; re.textContent = 'Rechazar';
+        ap.onclick = function(){ ap.disabled = re.disabled = true; aprobar(d.id, x).then(loadSol).catch(function(e){ $('solErr').textContent = 'No se pudo aprobar: ' + e.message; ap.disabled = re.disabled = false; }); };
+        re.onclick = function(){ ap.disabled = re.disabled = true; db.collection('solicitudes').doc(d.id).update({ status: 'rechazada', nota: mo.value.trim(), revisadaAt: firebase.firestore.FieldValue.serverTimestamp() }).then(loadSol).catch(function(e){ $('solErr').textContent = e.message; ap.disabled = re.disabled = false; }); };
+        acc.appendChild(ap); acc.appendChild(mo); acc.appendChild(re); r.appendChild(acc); el.appendChild(r); box.appendChild(el);
+      });
+    }).catch(function(e){ $('solErr').textContent = 'No se pudieron cargar: ' + e.message; });
+  }
+  /* Aprueba: crea o extiende el acceso y marca la solicitud. Club: hasta el fin de ese club. Herramientas: +30 días. */
+  function aprobar(id, x){
+    var email = (x.email || '').toLowerCase(), eref = db.collection('enrollments').doc(email + '__' + x.planId), ts = firebase.firestore.FieldValue.serverTimestamp();
+    return eref.get().then(function(es){
+      var now = new Date(), cur = es.exists && es.data().expiresAt && es.data().expiresAt.toDate ? es.data().expiresAt.toDate() : null, exp;
+      if (es.exists && !es.data().expiresAt) exp = null;
+      else if (x.clubId){ var c = window.AYRE_CLUB_POR_ID(x.clubId); exp = c ? c.fin : new Date(now.getTime() + 30 * 86400000); if (cur && cur > exp) exp = cur; }
+      else { var base = cur && cur > now ? cur : now; exp = new Date(base.getTime() + 30 * 86400000); }
+      var b = db.batch();
+      if (es.exists) b.update(eref, { code: 'pago-movil', expiresAt: exp });
+      else b.set(eref, { email: email, courseId: x.planId, code: 'pago-movil', createdAt: ts, expiresAt: exp });
+      b.update(db.collection('solicitudes').doc(id), { status: 'aprobada', revisadaAt: ts });
+      return b.commit();
+    });
+  }
+
+  function loadList(){
+    db.collection('codes').orderBy('createdAt', 'desc').limit(30).get().then(function(snap){
+      var tb = $('list'); tb.innerHTML = '';
+      snap.forEach(function(d){
+        var x = d.data(), tr = document.createElement('tr');
+        tr.innerHTML = '<td><code></code></td><td></td><td></td><td></td><td></td>';
+        tr.children[0].firstChild.textContent = d.id;
+        tr.children[1].textContent = NAMES[x.courseId] || x.courseId;
+        tr.children[2].textContent = x.note || '';
+        tr.children[3].textContent = x.days ? x.days : '∞';
+        tr.children[4].textContent = x.used ? 'Usado por ' + (x.usedBy || '') : 'Sin usar';
+        tr.children[4].className = x.used ? 'used' : 'ok';
+        tb.appendChild(tr);
+      });
+    });
+  }
+})();
+</script>
+</body>
+</html>

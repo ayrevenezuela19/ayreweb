@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contacto — Productos Ayre</title>
+<link rel="stylesheet" href="style.css">
+<script src="motion.js"></script>
+</head>
+<body>
+
+<header class="site over-hero" id="siteHeader">
+  <div class="wrap">
+    <a href="index.html" class="logo">
+      <img src="logo.png" alt="Productos Ayre">
+    </a>
+    <button class="nav-toggle" aria-label="Abrir menú" onclick="document.querySelector('nav.main').classList.toggle('open')">☰</button>
+    <nav class="main">
+      <a href="index.html">Inicio</a>
+      <a href="sobre-nosotros.html">Sobre nosotros</a>
+      <a href="ayre-lab.html">Ayre Lab</a>
+      <a href="tienda.html" class="accent">Tienda</a>
+      <a href="contacto.html" aria-current="page">Contacto</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <section class="contact-scene mol-host" id="contactScene">
+    <div class="scene-photo"><img src="images/hero-cosmeticos.jpg" alt=""></div>
+    <div class="scene-tint"></div>
+    <div class="cloud cloud-a" aria-hidden="true"></div>
+    <div class="cloud cloud-b" aria-hidden="true"></div>
+    <div class="cloud cloud-c" aria-hidden="true"></div>
+
+    <div class="wrap">
+      <div class="glass-card">
+        <div class="gc-intro">
+            <h1>Contacta con Productos Ayre</h1>
+          <p class="lede">Cuéntanos qué te interesa (aprender, formular o comprar) y te respondemos con la mejor opción para ti. Escríbenos como le escribirías a una amiga que sabe de química.</p>
+
+          <div class="gc-wa">
+            <p><b>¿No quieres esperar?</b><br>Escríbenos directamente por WhatsApp y te respondemos con más agilidad.</p>
+            <a href="https://wa.link/o1hj0s" target="_blank" rel="noopener" class="button whatsapp">Escribir por WhatsApp</a>
+          </div>
+          <p class="gc-note">¿Quieres una sesión 1:1? <a href="https://ayrevenezuela19.github.io/cotizador/asesorias.html" target="_blank" rel="noopener">Agenda una asesoría</a>.</p>
+        </div>
+
+        <form class="contact" id="contactForm" action="https://formsubmit.co/ayre.venezuela19@gmail.com" method="POST">
+          <input type="hidden" name="_subject" value="Nuevo mensaje desde la página web de Ayre">
+          <input type="hidden" name="_captcha" value="false">
+          <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
+
+          <div class="field">
+            <label for="nombre">Nombre</label>
+            <input type="text" id="nombre" name="nombre" required>
+          </div>
+          <div class="field">
+            <label for="correo">Correo electrónico</label>
+            <input type="email" id="correo" name="correo" required>
+          </div>
+          <div class="field">
+            <label for="interes">¿En qué estás interesado?</label>
+            <select id="interes" name="interes" required>
+              <option value="" disabled selected>Selecciona una opción</option>
+              <option value="club">Club de Química Natural</option>
+              <option value="bootcamp">Bootcamp</option>
+              <option value="comprar">Comprar productos</option>
+              <option value="asesoria">Asesoría</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="mensaje">Mensaje</label>
+            <textarea id="mensaje" name="mensaje" required></textarea>
+          </div>
+          <div>
+            <button type="submit" class="button">Enviar mensaje</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="paths tone-mint">
+    <div class="wrap">
+      <div class="section-head center">
+        <p class="eyebrow">Si no sabes por dónde empezar</p>
+        <h2>Tres formas de empezar</h2>
+      </div>
+      <div class="path-grid">
+        <a href="ayre-lab.html#club" class="path">
+          <span class="path-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L5 19a2 2 0 0 0 1.8 3h10.4A2 2 0 0 0 19 19l-5-10V3"/><path d="M7.5 15h9"/></svg></span>
+          <h3>Quiero aprender</h3>
+          <p>Club, bootcamp, ebooks y cursos para formular con criterio.</p>
+          <span class="link-arrow">Ir a Ayre Lab</span>
+        </a>
+        <a href="ayre-lab.html#asesorias" class="path">
+          <span class="path-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z"/></svg></span>
+          <h3>Quiero acompañamiento</h3>
+          <p>Sesiones 1:1 para revisar una fórmula o ordenar tu producción.</p>
+          <span class="link-arrow">Ver asesorías</span>
+        </a>
+        <a href="tienda.html" class="path">
+          <span class="path-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c0-9 5-14 15-14 0 10-5 15-14 15"/><path d="M5 19c3-5 6-8 11-10"/></svg></span>
+          <h3>Quiero comprar</h3>
+          <p>Productos naturales formulados con propósito y materia prima.</p>
+          <span class="link-arrow">Ir a la tienda</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <p>© 2026 Productos Ayre. Química verde y bienestar.</p>
+    <div class="foot-links">
+      <a href="sobre-nosotros.html">Sobre nosotros</a>
+      <a href="ayre-lab.html">Ayre Lab</a>
+      <a href="tienda.html" class="accent">Tienda</a>
+      <a href="contacto.html">Contacto</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  (function(){
+    try {
+      var v = new URLSearchParams(location.search).get('interes');
+      var sel = document.getElementById('interes');
+      if (v && sel && sel.querySelector('option[value="' + v + '"]')) sel.value = v;
+    } catch (e) {}
+  })();
+</script>
+<script>
+  (function(){
+    var h = document.getElementById('siteHeader'), sc = document.getElementById('contactScene');
+    if (!h || !sc) return;
+    function f(){ h.classList.toggle('solid', window.scrollY > 40); }
+    window.addEventListener('scroll', f, { passive: true }); f();
+  })();
+</script>
+</body>
+</html>

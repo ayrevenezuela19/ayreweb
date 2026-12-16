@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cursos — Ayre Lab</title>
+<link rel="stylesheet" href="style.css">
+<script src="motion.js"></script>
+<style>
+  .auth-wrap{ display:flex; justify-content:center; padding:3rem 0; }
+  .auth-card{
+    width:100%; max-width:400px; background:#E7EEDB; border:1px solid var(--line);
+    padding:2rem 1.8rem; border-radius:4px;
+  }
+  .auth-tabs{ display:flex; gap:0.4rem; background:var(--paper); border-radius:6px; padding:4px; margin-bottom:1.4rem; }
+  .auth-tab{
+    flex:1; background:none; border:none; padding:0.6em; border-radius:4px; font-size:0.85rem; font-weight:600;
+    color:var(--ink-soft); cursor:pointer; font-family:'IBM Plex Sans',sans-serif;
+  }
+  .auth-tab.is-active{ background:var(--panel); color:var(--ink); }
+  .auth-card .field{ margin-bottom:0.9rem; }
+  .auth-card label{ display:block; font-size:0.82rem; color:var(--ink-soft); margin-bottom:0.3em; }
+  .auth-card input{
+    width:100%; font-family:'IBM Plex Sans',sans-serif; font-size:1rem; padding:0.6em 0.7em;
+    border:1px solid var(--ink); background:var(--paper); border-radius:2px;
+  }
+  .auth-error{ font-size:0.85rem; color:#ac3125; margin-top:0.8rem; min-height:1.2em; }
+  .link-btn{ background:none; border:none; color:var(--moss-deep); font-size:0.85rem; font-weight:600; text-decoration:underline; margin-top:0.9rem; padding:0; cursor:pointer; font-family:'IBM Plex Sans',sans-serif;}
+  .session-row{ display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:2rem; padding-bottom:1.2rem; border-bottom:1px solid var(--line); }
+  .session-row span{ font-size:0.9rem; color:var(--ink-soft); }
+
+  .course-card{ border-top:1px solid var(--line); padding:2rem 0; }
+  .course-card h3{ margin-bottom:0.3em; }
+  .course-status{ font-size:0.85rem; font-weight:600; margin-bottom:0.8em; }
+  .course-status.unlocked{ color:var(--moss-deep); }
+  .course-status.locked{ color:var(--navy); }
+  .course-video{ position:relative; width:100%; aspect-ratio:16/9; background:#000; margin-bottom:1rem; }
+  .course-video iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+  .course-locked-box{ background:var(--panel); padding:1.6rem; margin-bottom:1rem; }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap">
+    <a href="index.html" class="logo">
+      <img src="logo.png" alt="Productos Ayre">
+    </a>
+    <button class="nav-toggle" aria-label="Abrir menú" onclick="document.querySelector('nav.main').classList.toggle('open')">☰</button>
+    <nav class="main">
+      <a href="index.html">Inicio</a>
+      <a href="sobre-nosotros.html">Sobre nosotros</a>
+      <a href="ayre-lab.html">Ayre Lab</a>
+      <a href="tienda.html" class="accent">Tienda</a>
+      <a href="contacto.html">Contacto</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="page-hero tone-forest">
+    <div class="wrap">
+      <p class="eyebrow"><a href="ayre-lab.html#cursos" style="color:inherit;">← Volver a Ayre Lab</a></p>
+      <h1>Cursos</h1>
+      <p class="lede">Tus clases grabadas, disponibles cuando quieras. Inicia sesión con tu cuenta para verlas.</p>
+    </div>
+  </section>
+
+  <section style="padding-top:3rem;">
+    <div class="wrap">
+
+      <!-- NO AUTENTICADO -->
+      <div id="authScreen" class="auth-wrap">
+        <div class="auth-card">
+          <div class="auth-tabs">
+            <button type="button" class="auth-tab is-active" id="tabLogin">Iniciar sesión</button>
+            <button type="button" class="auth-tab" id="tabSignup">Crear cuenta</button>
+          </div>
+          <form id="authForm">
+            <div class="field">
+              <label for="authEmail">Correo</label>
+              <input type="email" id="authEmail" required autocomplete="email">
+            </div>
+            <div class="field">
+              <label for="authPassword">Contraseña</label>
+              <input type="password" id="authPassword" required minlength="6" autocomplete="current-password">
+            </div>
+            <button type="submit" class="button" id="authSubmit" style="width:100%; justify-content:center;">Iniciar sesión</button>
+          </form>
+          <button type="button" class="link-btn" id="forgotBtn">¿Olvidaste tu contraseña?</button>
+          <p class="auth-error" id="authError"></p>
+          <p style="margin-top:1rem; font-size:0.85rem;">¿Ya tienes cuenta en Escalamiento de Lote? Usa el mismo correo y contraseña aquí.</p>
+        </div>
+      </div>
+
+      <!-- CORREO SIN VERIFICAR -->
+      <div id="verifyScreen" class="auth-wrap" hidden>
+        <div class="auth-card">
+          <h2 style="font-size:1.3rem;">Confirma tu correo</h2>
+          <p style="font-size:0.9rem;">Te enviamos un correo de confirmación a <strong id="verifyEmailAddr"></strong>. Ábrelo (revisa spam también) y vuelve aquí.</p>
+          <button type="button" class="button" id="verifyCheckBtn" style="width:100%; justify-content:center; margin-bottom:0.8rem;">Ya confirmé, continuar</button>
+          <button type="button" class="link-btn" id="verifyResendBtn">Reenviar correo</button>
+          <p class="auth-error" id="verifyStatus"></p>
+          <button type="button" class="link-btn" id="verifyLogoutBtn" style="margin-top:1rem; color:var(--ink-soft);">Cerrar sesión</button>
+        </div>
+      </div>
+
+      <!-- APP: CURSOS -->
+      <div id="app" hidden>
+        <div class="session-row">
+          <span>Sesión iniciada como <strong id="userEmail"></strong></span>
+          <button type="button" class="button ghost" id="logoutBtn" style="padding:0.5em 1em; font-size:0.85rem;">Cerrar sesión</button>
+        </div>
+        <div id="courseList"></div>
+      </div>
+
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <p>© 2026 Productos Ayre. Química verde y bienestar.</p>
+    <div class="foot-links">
+      <a href="sobre-nosotros.html">Sobre nosotros</a>
+      <a href="ayre-lab.html">Ayre Lab</a>
+      <a href="tienda.html" class="accent">Tienda</a>
+      <a href="contacto.html">Contacto</a>
+    </div>
+  </div>
+</footer>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+(function(){
+  'use strict';
+
+  /* =========================================================
+     CURSOS DISPONIBLES
+     ---------------------------------------------------------
+     Para agregar un curso nuevo, copia un bloque { ... } y
+     cambia el id, título, descripción y el ID del video de
+     YouTube (la parte después de "v=" en la URL del video).
+     Cada curso se desbloquea por separado en Firestore.
+     ========================================================= */
+  var COURSES = [
+    {
+      id: 'jabones-glicerina',
+      title: 'Jabones de Glicerina',
+      desc: 'Guía paso a paso para formular tus propios jabones de glicerina.',
+      youtubeId: 'VIDEO_ID_AQUI'
+    }
+    // Ejemplo de un segundo curso (descomenta y completa cuando lo tengas):
+    // ,{
+    //   id: 'shampoo-natural',
+    //   title: 'Shampoo Natural',
+    //   desc: 'Formulación de shampoo desde cero.',
+    //   youtubeId: 'OTRO_VIDEO_ID'
+    // }
+  ];
+
+  var firebaseConfig = {
+    apiKey: "AIzaSyBTOz3z6VmuVw7GpK3D7E4Rc7h9qwOJ758",
+    authDomain: "escalamiento-lote.firebaseapp.com",
+    projectId: "escalamiento-lote",
+    storageBucket: "escalamiento-lote.firebasestorage.app",
+    messagingSenderId: "229008216300",
+    appId: "1:229008216300:web:8aeaa5abdca64450bb15c9"
+  };
+  firebase.initializeApp(firebaseConfig);
+  var auth = firebase.auth();
+  var db = firebase.firestore();
+
+  var authScreen = document.getElementById('authScreen');
+  var verifyScreen = document.getElementById('verifyScreen');
+  var appScreen = document.getElementById('app');
+  var isSignup = false;
+
+  function showScreen(name){
+    authScreen.hidden = name !== 'auth';
+    verifyScreen.hidden = name !== 'verify';
+    appScreen.hidden = name !== 'app';
+  }
+
+  document.getElementById('tabLogin').addEventListener('click', function(){
+    isSignup = false;
+    this.classList.add('is-active');
+    document.getElementById('tabSignup').classList.remove('is-active');
+    document.getElementById('authSubmit').textContent = 'Iniciar sesión';
+  });
+  document.getElementById('tabSignup').addEventListener('click', function(){
+    isSignup = true;
+    this.classList.add('is-active');
+    document.getElementById('tabLogin').classList.remove('is-active');
+    document.getElementById('authSubmit').textContent = 'Crear cuenta';
+  });
+
+  function translateAuthError(err){
+    var map = {
+      'auth/invalid-email': 'Ese correo no es válido.',
+      'auth/user-not-found': 'No encontramos una cuenta con ese correo.',
+      'auth/wrong-password': 'Contraseña incorrecta.',
+      'auth/email-already-in-use': 'Ya existe una cuenta con ese correo.',
+      'auth/weak-password': 'La contraseña debe tener al menos 6 caracteres.',
+      'auth/invalid-credential': 'Correo o contraseña incorrectos.'
+    };
+    return map[err.code] || 'Ocurrió un error: ' + err.message;
+  }
+
+  document.getElementById('authForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var email = document.getElementById('authEmail').value.trim();
+    var pass = document.getElementById('authPassword').value;
+    var errEl = document.getElementById('authError');
+    errEl.textContent = '';
+    if (isSignup){
+      auth.createUserWithEmailAndPassword(email, pass).then(function(cred){
+        return cred.user.sendEmailVerification();
+      }).catch(function(err){ errEl.textContent = translateAuthError(err); });
+    } else {
+      auth.signInWithEmailAndPassword(email, pass).catch(function(err){ errEl.textContent = translateAuthError(err); });
+    }
+  });
+
+  document.getElementById('forgotBtn').addEventListener('click', function(){
+    var email = document.getElementById('authEmail').value.trim();
+    var errEl = document.getElementById('authError');
+    if (!email){ errEl.textContent = 'Escribe tu correo arriba primero.'; return; }
+    auth.sendPasswordResetEmail(email).then(function(){
+      errEl.style.color = 'var(--moss-deep)';
+      errEl.textContent = 'Te enviamos un enlace para restablecer tu contraseña.';
+    }).catch(function(err){ errEl.style.color=''; errEl.textContent = translateAuthError(err); });
+  });
+
+  document.getElementById('verifyCheckBtn').addEventListener('click', function(){
+    var statusEl = document.getElementById('verifyStatus');
+    statusEl.textContent = 'Comprobando...';
+    auth.currentUser.reload().then(function(){
+      routeUser(auth.currentUser);
+      if (!auth.currentUser.emailVerified){
+        statusEl.textContent = 'Todavía no vemos la confirmación. Revisa tu correo e inténtalo de nuevo.';
+      }
+    });
+  });
+  document.getElementById('verifyResendBtn').addEventListener('click', function(){
+    var statusEl = document.getElementById('verifyStatus');
+    auth.currentUser.sendEmailVerification().then(function(){
+      statusEl.style.color = 'var(--moss-deep)';
+      statusEl.textContent = 'Correo reenviado.';
+    });
+  });
+  document.getElementById('verifyLogoutBtn').addEventListener('click', function(){ auth.signOut(); });
+  document.getElementById('logoutBtn').addEventListener('click', function(){ auth.signOut(); });
+
+  function redeemCode(raw){
+    var code = (raw || '').toUpperCase().replace(/\s+/g, '');
+    if (!/^AYRE-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code)) return Promise.reject(new Error('El código no tiene el formato correcto. Se ve así: AYRE-XXXX-XXXX.'));
+    var email = (auth.currentUser.email || '').toLowerCase();
+    var ref = db.collection('codes').doc(code);
+    return ref.get().then(function(snap){
+      if (!snap.exists) throw new Error('Ese código no existe. Revísalo e inténtalo de nuevo.');
+      var d = snap.data();
+      if (d.used) throw new Error('Ese código ya fue usado.');
+      var days = d.days || 0;
+      var eref = db.collection('enrollments').doc(email + '__' + d.courseId);
+      return eref.get().then(function(es){
+        var ts = firebase.firestore.FieldValue.serverTimestamp();
+        var batch = db.batch();
+        batch.update(ref, { used: true, usedBy: email, usedAt: ts });
+        var expires = null;
+        if (days > 0){
+          var base = new Date();
+          if (es.exists){
+            var cur = es.data().expiresAt;
+            if (cur && cur.toDate && cur.toDate() > base) base = cur.toDate();
+          }
+          expires = new Date(base.getTime() + days * 86400000);
+        }
+        if (es.exists){
+          if (es.data().expiresAt){ batch.update(eref, { code: code, expiresAt: expires }); }
+          else { batch.update(eref, { code: code }); }
+        } else {
+          batch.set(eref, { email: email, courseId: d.courseId, code: code, createdAt: ts, expiresAt: expires });
+        }
+        return batch.commit().then(function(){ return d.courseId; });
+      });
+    });
+  }
+
+  function renderCourses(userEmail){
+    var wrap = document.getElementById('courseList');
+    wrap.innerHTML = '';
+    COURSES.forEach(function(course){
+      var card = document.createElement('div');
+      card.className = 'course-card';
+      card.innerHTML =
+        '<h3>' + course.title + '</h3>' +
+        '<p class="course-status" style="color:var(--ink-soft);">Verificando acceso…</p>';
+      wrap.appendChild(card);
+
+      db.collection('enrollments')
+        .where('email', '==', userEmail)
+        .where('courseId', '==', course.id)
+        .get()
+        .then(function(snap){
+          var unlocked = false;
+          snap.forEach(function(d){ var e = d.data().expiresAt; if (!e || (e.toDate && e.toDate() > new Date())) unlocked = true; });
+          if (unlocked){
+            card.innerHTML =
+              '<h3>' + course.title + '</h3>' +
+              '<p class="course-status unlocked">Desbloqueado</p>' +
+              '<div class="course-video"><iframe src="https://www.youtube.com/embed/' + course.youtubeId + '" title="' + course.title + '" allowfullscreen></iframe></div>' +
+              '<p>' + course.desc + '</p>';
+          } else {
+            card.innerHTML =
+              '<h3>' + course.title + '</h3>' +
+              '<p class="course-status locked">Bloqueado</p>' +
+              '<div class="course-locked-box"><p style="margin:0;">Todavía no tienes acceso a este curso. Escríbenos para adquirirlo.</p></div>' +
+              '<div class="code-box"><input type="text" class="code-in" placeholder="Código AYRE-XXXX-XXXX" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase;"><button type="button" class="button code-go">Activar</button></div>' +
+              '<p class="code-msg" style="font-size:.85rem;margin:.5rem 0;"></p>' +
+              '<a href="https://wa.link/o1hj0s" target="_blank" rel="noopener" class="button ghost">Escribir por WhatsApp</a>';
+            card.querySelector('.code-go').addEventListener('click', function(){
+              var btn = this, msg = card.querySelector('.code-msg');
+              msg.textContent = ''; btn.disabled = true;
+              redeemCode(card.querySelector('.code-in').value).then(function(){ renderCourses(userEmail); })
+                .catch(function(e){ btn.disabled = false; msg.textContent = e && e.message ? e.message : 'No se pudo activar el código.'; });
+            });
+          }
+        })
+        .catch(function(){
+          card.innerHTML = '<h3>' + course.title + '</h3><p class="course-status locked">No se pudo verificar el acceso. Intenta recargar la página.</p>';
+        });
+    });
+  }
+
+  function routeUser(user){
+    if (user){
+      if (!user.emailVerified){
+        document.getElementById('verifyEmailAddr').textContent = user.email;
+        showScreen('verify');
+        return;
+      }
+      document.getElementById('userEmail').textContent = user.email;
+      showScreen('app');
+      renderCourses(user.email);
+    } else {
+      showScreen('auth');
+    }
+  }
+
+  auth.onAuthStateChanged(routeUser);
+})();
+</script>
+
+</body>
+</html>

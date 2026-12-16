@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ayre Lab — Formación en química natural</title>
+<link rel="stylesheet" href="style.css">
+<script src="motion.js"></script>
+<style>
+  .cal-title{margin:2rem 0 .8rem;font-size:1.2rem}
+  .cal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:.8rem;margin-bottom:1rem}
+  .cal-card{display:flex;flex-direction:column;gap:.15rem;padding:.9rem 1rem;background:#fff;border:1px solid #cbd8b6;border-radius:12px;color:#0A0A09;text-decoration:none;transition:transform .2s,border-color .2s}
+  .cal-card:hover{transform:translateY(-2px);border-color:var(--leaf)}
+  .cal-card b{color:var(--moss);font-size:.8rem;letter-spacing:.06em;text-transform:uppercase}
+  .cal-card span{font-weight:600}
+  .cal-card em{font-style:normal;color:#33362F;font-size:.9rem}
+  .cal-note{margin:.2rem 0 1rem;color:#33362F}
+</style>
+</head>
+<body>
+
+<header class="site over-hero" id="siteHeader">
+  <div class="wrap">
+    <a href="index.html" class="logo">
+      <img src="logo.png" alt="Productos Ayre">
+    </a>
+    <button class="nav-toggle" aria-label="Abrir menú" onclick="document.querySelector('nav.main').classList.toggle('open')">☰</button>
+    <nav class="main">
+      <a href="index.html">Inicio</a>
+      <a href="sobre-nosotros.html">Sobre nosotros</a>
+      <a href="ayre-lab.html" aria-current="page">Ayre Lab</a>
+      <a href="tienda.html" class="accent">Tienda</a>
+      <a href="contacto.html">Contacto</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <section class="dive" id="dive" aria-label="Viaje al interior de Ayre Lab">
+    <div class="dive-track">
+      <div class="dive-stage">
+        <div class="dive-photo"><img src="images/hero-cosmeticos.jpg" alt="Escritorio de laboratorio con instrumental, muestras botánicas y productos naturales"></div>
+        <canvas class="dive-canvas" aria-hidden="true"></canvas>
+        <div class="dive-shade"></div>
+
+        <div class="dive-caps">
+          <div class="cap cap-0">
+                <h1>Ayre Lab</h1>
+            <p class="lede">El espacio educativo de Productos Ayre: el Club de Química Natural, el Bootcamp de Formulación, ebooks, cursos y herramientas, en un mismo lugar, para que aprendas a formular con lógica, no por ensayo y error.</p>
+          </div>
+          <div class="cap cap-1">
+            <h2 data-nosplit>Todo empieza en tu mesa.</h2>
+            <p class="lede">Plantas, flores secas, aceites, cremas y un instrumental para medir con precisión.</p>
+          </div>
+          <div class="cap cap-2">
+            <h2 data-nosplit>Cada ingrediente es química.</h2>
+            <p class="lede">Mira dentro de una hoja, de una gota, de tu crema favorita: moléculas que se unen y hacen que todo funcione.</p>
+          </div>
+          <div class="cap cap-3">
+            <h2 data-nosplit>Aquí aprendes a formularlas.</h2>
+            <p class="lede">Club, bootcamp, ebooks, cursos y herramientas, para formular con criterio.</p>
+            <div class="cap-actions">
+              <a href="#club" class="button">Ver el club</a>
+              <a href="#ebooks" class="button ghost-light">Ver ebooks</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="dive-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
+        <div class="dive-hint" aria-hidden="true"><span>Desliza para adentrarte</span><b></b></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="dive-after tone-forest">
+    <div class="wrap">
+      <nav class="subnav" aria-label="Secciones de Ayre Lab">
+        <a href="#club" class="active">Club</a>
+        <a href="#herramientas">Accede a Ayre Lab</a>
+        <a href="#bootcamp">Bootcamp</a>
+        <a href="#ebooks">Ebooks</a>
+        <a href="#cursos">Cursos</a>
+        <a href="#asesorias">Asesorías</a>
+      </nav>
+    </div>
+  </section>
+
+  <!-- CLUB -->
+  <section id="club" class="section-tint">
+    <div class="wrap">
+      <p class="eyebrow">Membresía mensual</p>
+      <h2>Club de Química Natural</h2>
+      <p class="lede">Un espacio de aprendizaje mensual donde entiendes la ciencia detrás de la cosmética natural y aprendes a formular con lógica, no por ensayo y error. Cada mes trabajamos un tema diferente — geles, cremas, acondicionadores y más — sin repetir contenido, para que avances de forma progresiva.</p>
+
+      <h3 style="margin-top:2.5rem;">Qué incluye</h3>
+      <dl class="def-list">
+        <div class="def-row">
+          <dt>Clases de formulación</dt>
+          <dd>Desde fundamentos hasta aplicación práctica.</dd>
+        </div>
+        <div class="def-row">
+          <dt>Guía teórica + práctica</dt>
+          <dd>Para que entiendas y apliques correctamente.</dd>
+        </div>
+        <div class="def-row">
+          <dt>Kit de materia prima</dt>
+          <dd>Opcional, con envío cobrado a destino, para formular desde casa.</dd>
+        </div>
+        <div class="def-row">
+          <dt>Asesoría grupal</dt>
+          <dd>Aprende junto a otras formuladoras.</dd>
+        </div>
+        <div class="def-row">
+          <dt>Asesoría personalizada 1:1</dt>
+          <dd>Corrección de fórmulas, resolución de dudas y mejora de resultados.</dd>
+        </div>
+        <div class="def-row">
+          <dt>Acompañamiento constante</dt>
+          <dd>Durante todo el mes.</dd>
+        </div>
+        <div class="def-row">
+          <dt>Clases especiales</dt>
+          <dd>Para profundizar en técnicas clave.</dd>
+        </div>
+        <div class="def-row">
+          <dt>Hora de Alquimia</dt>
+          <dd>Clase en vivo donde formulamos juntas y analizamos errores reales.</dd>
+        </div>
+      </dl>
+
+      <h3 style="margin-top:2.5rem;">Beneficios</h3>
+      <div class="benefit-grid">
+        <div class="benefit">
+          <img src="images/icons/beneficio-1.png" alt="">
+          <p>Entiendes realmente los ingredientes y cómo funcionan.</p>
+        </div>
+        <div class="benefit">
+          <img src="images/icons/beneficio-2.png" alt="">
+          <p>Dejas de copiar recetas sin criterio.</p>
+        </div>
+        <div class="benefit">
+          <img src="images/icons/beneficio-3.png" alt="">
+          <p>Aprendes a formular productos estables y seguros.</p>
+        </div>
+        <div class="benefit">
+          <img src="images/icons/beneficio-4.png" alt="">
+          <p>Evitas errores comunes en formulación.</p>
+        </div>
+        <div class="benefit">
+          <img src="images/icons/beneficio-5.png" alt="">
+          <p>Ganas seguridad para crear tus propios productos.</p>
+        </div>
+      </div>
+
+      <p class="cadence" style="margin-top:2.5rem;">Modalidad mensual: un tema nuevo cada mes, sin repetición. Cada Club empieza el 15 y termina el 15 del mes siguiente.</p>
+      <h3 class="cal-title">Los Clubs de los próximos meses</h3>
+      <div class="cal-grid" id="calClubs"></div>
+      <p class="cal-note">Elige tu Club, regístrate y envía tu pago. Lo verificamos y te damos tu acceso. El Club incluye las herramientas de Ayre Lab.</p>
+      <a href="mi-ayre-lab.html?registro=club" class="button">Registrarme en un Club</a>
+    </div>
+  </section>
+
+  <!-- HERRAMIENTAS -->
+  <section id="herramientas" class="tone-forest tools-section mol-host">
+    <video class="tools-video" muted playsinline preload="none" aria-hidden="true" tabindex="-1" data-src="videos/quimica.mp4" data-fallback="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260328_083109_283f3553-e28f-428b-a723-d639c617eb2b.mp4"></video>
+    <div class="tools-shade"></div>
+    <div class="wrap">
+      <div class="tools-grid">
+        <div class="tools-text">
+          <h2>Accede a Ayre Lab</h2>
+          <p class="lede">Calculadoras y utilidades prácticas para tu formulación, con tu propia cuenta.</p>
+          <div class="tool-item">
+            <span class="tag">Calculadora</span>
+            <h3>Escalamiento de Lote</h3>
+            <p>Escala tu fórmula al tamaño de lote que necesites, calcula el porcentaje de cada insumo y guarda tus escalamientos con tu propia cuenta.</p>
+          </div>
+        </div>
+
+        <div class="member-card">
+          <span class="tag">Membresía</span>
+          <div class="member-price"><b>$5</b><span>al mes</span></div>
+          <p>Con la membresía mensual accedes a las herramientas de Ayre Lab, empezando por la calculadora de Escalamiento de Lote.</p>
+          <p class="member-note"><b>¿Eres del Club de Química Natural?</b> Tu acceso a las herramientas va incluido mientras dure tu Club. Regístrate y elige tu Club.</p>
+          <a href="mi-ayre-lab.html?registro=herramientas" class="button">Quiero mi membresía</a>
+          <a href="mi-ayre-lab.html?registro=club" class="member-link">Prefiero unirme a un Club</a>
+          <a href="mi-ayre-lab.html" class="member-link">Ya tengo cuenta o código: entrar a mi área</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOOTCAMP -->
+  <section id="bootcamp" class="tone-white">
+    <div class="wrap bootcamp-grid">
+      <div>
+        <p class="eyebrow">Edición anual · agosto</p>
+        <h2>Bootcamp de Formulación en Ecocosmética</h2>
+        <p class="lede">Empieza desde cero y aprende a formular paso a paso. Crea productos reales con bases sólidas. Es para ti si quieres crear desde tu propia idea.</p>
+        <div class="hero-actions">
+          <a href="https://wa.link/o1hj0s" target="_blank" rel="noopener" class="button">Quiero inscribirme</a>
+          <a href="https://drive.google.com/file/d/17nSzCCrSAACDWtJfhnxxayrqmvgCYO8v/view?usp=drivesdk" target="_blank" rel="noopener" class="button ghost">Quiero información del bootcamp</a>
+        </div>
+      </div>
+      <img src="images/bootcamp-ecocosmetica.png" alt="Bootcamp EcoCosmética — Aprende y Emprende, Productos Ayre">
+    </div>
+  </section>
+
+  <!-- EBOOKS Y OTROS CURSOS -->
+  <section id="ebooks" class="tone-sky">
+    <div class="wrap">
+      <h2>Ebooks</h2>
+      <p class="lede">Guías prácticas para formuladores naturales. Escríbenos por contacto o WhatsApp para conseguirlas.</p>
+
+      <div class="ebook-grid">
+        <div class="ebook-card">
+          <img src="images/ebooks/shampoo.png" alt="Ebook Shampoo, Productos Ayre" class="ebook-cover">
+          <p class="ebook-price">$20</p>
+          <h3>Shampoo</h3>
+          <p>Guía esencial para formuladores naturales.</p>
+          <a href="https://wa.link/o1hj0s" target="_blank" rel="noopener" class="button ghost">Conseguirlo</a>
+        </div>
+
+        <div class="ebook-card">
+          <img src="images/ebooks/proteccion-solar.png" alt="Ebook Protección Solar, Productos Ayre" class="ebook-cover">
+          <p class="ebook-price">$20</p>
+          <h3>Protección Solar</h3>
+          <p>Protectores solares (6 fórmulas) con ingredientes naturales que protegen tu piel del sol, desde adentro y por fuera.</p>
+          <a href="https://wa.link/o1hj0s" target="_blank" rel="noopener" class="button ghost">Conseguirlo</a>
+        </div>
+
+        <div class="ebook-card">
+          <img src="images/ebooks/limpiador-facial.png" alt="Ebook Limpiador Facial, Productos Ayre" class="ebook-cover">
+          <p class="ebook-price">$20</p>
+          <h3>Limpiador Facial</h3>
+          <p>Limpiadores faciales (7 fórmulas) delicados y efectivos, que respetan el equilibrio natural de la piel.</p>
+          <a href="https://wa.link/o1hj0s" target="_blank" rel="noopener" class="button ghost">Conseguirlo</a>
+        </div>
+
+        <div class="ebook-card">
+          <img src="images/ebooks/labiales-ebook.png" alt="Ebook Labiales, Productos Ayre" class="ebook-cover">
+          <p class="ebook-price">$20</p>
+          <h3>Labiales</h3>
+          <p>Labiales (10 fórmulas): desde tonos clásicos hasta opciones nutritivas y humectantes.</p>
+          <a href="https://wa.link/o1hj0s" target="_blank" rel="noopener" class="button ghost">Conseguirlo</a>
+        </div>
+
+        <div class="ebook-card">
+          <img src="images/ebooks/jabones-glicerina.png" alt="Ebook Jabones de Glicerina, Productos Ayre" class="ebook-cover">
+          <p class="ebook-price">$20</p>
+          <h3>Jabones de Glicerina</h3>
+          <p>Guía básica para formular tus propios jabones de glicerina, de principio a fin.</p>
+          <a href="https://wa.link/o1hj0s" target="_blank" rel="noopener" class="button ghost">Conseguirlo</a>
+        </div>
+
+        <div class="ebook-card">
+          <img src="images/ebooks/desodorante.png" alt="Ebook Desodorante, Productos Ayre" class="ebook-cover">
+          <p class="ebook-price">$20</p>
+          <h3>Desodorante</h3>
+          <p>Desodorantes (5 fórmulas) naturales y efectivas, libres de químicos agresivos.</p>
+          <a href="https://wa.link/o1hj0s" target="_blank" rel="noopener" class="button ghost">Conseguirlo</a>
+        </div>
+
+        <div class="ebook-card">
+          <img src="images/ebooks/activos-cosmetica.png" alt="Ebook Activos en Cosmética, Productos Ayre" class="ebook-cover">
+          <p class="ebook-price">$25</p>
+          <h3>Activos en Cosmética</h3>
+          <p>Compendio de más de 350 ingredientes para formular cosmética natural con seguridad.</p>
+          <a href="https://wa.link/o1hj0s" target="_blank" rel="noopener" class="button ghost">Conseguirlo</a>
+        </div>
+
+        <div class="ebook-card">
+          <img src="images/ebooks/inicia-cosmetica.jpg" alt="Ebook Inicia en Cosmética Natural, Productos Ayre" class="ebook-cover">
+          <p class="ebook-price">$20</p>
+          <h3>Inicia en Cosmética Natural</h3>
+          <p>Aprende y emprende en cosmética natural este 2026.</p>
+          <a href="https://wa.link/o1hj0s" target="_blank" rel="noopener" class="button ghost">Conseguirlo</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CURSOS -->
+  <section id="cursos" class="tone-leaf">
+    <div class="wrap">
+      <h2>Cursos</h2>
+      <p class="lede">Tus clases grabadas, disponibles cuando quieras. Inicia sesión con tu cuenta para ver los cursos que ya adquiriste.</p>
+      <a href="cursos.html" class="button">Ir a mis cursos</a>
+    </div>
+  </section>
+
+  <!-- ASESORÍAS -->
+  <section id="asesorias" class="tone-forest">
+    <div class="wrap">
+      <h2>Asesorías</h2>
+      <p class="lede">Sesiones 1:1 para emprendedores y entusiastas que quieren dar el salto hacia procesos productivos más limpios y eficientes, desde revisar una fórmula puntual hasta ordenar un proceso completo de producción.</p>
+
+      <div class="advice-grid">
+        <div class="advice">
+          <span class="advice-num">01</span>
+          <h3>Revisión de fórmula</h3>
+          <p>Corrección de una fórmula existente: estabilidad, seguridad y funcionalidad.</p>
+        </div>
+        <div class="advice">
+          <span class="advice-num">02</span>
+          <h3>Arranque de marca</h3>
+          <p>Orientación para quienes están empezando su línea de productos naturales.</p>
+        </div>
+        <div class="advice">
+          <span class="advice-num">03</span>
+          <h3>Proceso productivo</h3>
+          <p>Organización de tu producción: de la formulación al escalamiento.</p>
+        </div>
+      </div>
+
+      <div class="advice-cta">
+        <a href="https://ayrevenezuela19.github.io/cotizador/asesorias.html" target="_blank" rel="noopener" class="button">Agendar una asesoría</a>
+        <span>Elige día y hora, déjanos tus datos y confirmamos tu sesión por WhatsApp.</span>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <p>© 2026 Productos Ayre. Química verde y bienestar.</p>
+    <div class="foot-links">
+      <a href="sobre-nosotros.html">Sobre nosotros</a>
+      <a href="ayre-lab.html">Ayre Lab</a>
+      <a href="tienda.html" class="accent">Tienda</a>
+      <a href="contacto.html">Contacto</a>
+    </div>
+  </div>
+</footer>
+
+<script src="dive.js"></script>
+<script>
+  /* Video de fondo de Herramientas: aparece y se desvanece en cada vuelta (bucle manual suave) */
+  (function(){
+    var v = document.querySelector('.tools-video');
+    if (!v) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { v.remove(); return; }
+    var FADE = 0.5, raf = 0, started = false;
+    v.style.opacity = 0;
+    function tick(){
+      var d = v.duration, t = v.currentTime;
+      if (d && isFinite(d)) {
+        var o = 1;
+        if (t < FADE) o = t / FADE; else if (t > d - FADE) o = Math.max(0, (d - t) / FADE);
+        v.style.opacity = o.toFixed(3);
+      }
+      raf = requestAnimationFrame(tick);
+    }
+    v.addEventListener('ended', function(){
+      v.style.opacity = 0;
+      setTimeout(function(){ v.currentTime = 0; v.play().catch(function(){}); }, 100);
+    });
+    var triedFallback = false;
+    v.addEventListener('error', function(){
+      var fb = v.getAttribute('data-fallback');
+      if (!triedFallback && fb) { triedFallback = true; v.src = fb; v.play().catch(function(){}); return; }
+      cancelAnimationFrame(raf); raf = 0; v.style.display = 'none';
+    });
+    function start(){
+      if (!started) { started = true; v.src = v.getAttribute('data-src'); }
+      v.play().catch(function(){});
+      if (!raf) raf = requestAnimationFrame(tick);
+    }
+    function stop(){ v.pause(); cancelAnimationFrame(raf); raf = 0; }
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function(es){ es[0].isIntersecting ? start() : stop(); }, { rootMargin: '200px' }).observe(document.getElementById('herramientas'));
+    } else { start(); }
+  })();
+</script>
+<script src="clubes.js"></script>
+<script>
+(function(){
+  var box=document.getElementById('calClubs'); if(!box||!window.AYRE_CLUBES) return;
+  var ahora=new Date();
+  window.AYRE_CLUBES.filter(function(c){return c.fin>ahora}).forEach(function(c){
+    var a=document.createElement('a'); a.className='cal-card'; a.href='mi-ayre-lab.html?registro=club&club='+encodeURIComponent(c.id);
+    var m=document.createElement('b'); m.textContent=c.mes+' '+c.anio; var n=document.createElement('span'); n.textContent=c.nombre; var p=document.createElement('em'); p.textContent='$'+c.precio;
+    a.appendChild(m); a.appendChild(n); a.appendChild(p); box.appendChild(a);
+  });
+})();
+</script>
+</body>
+</html>

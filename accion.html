@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex">
+<title>Ayre Lab — Productos Ayre</title><link rel="stylesheet" href="style.css">
+<style>.area{min-height:100vh;background:var(--mint);padding:7rem 1rem 4rem}.a-card{max-width:480px;margin:0 auto;background:#fff;border-radius:18px;padding:2rem;box-shadow:0 10px 36px rgba(5,39,11,.09)}
+.a-card h1{font-size:1.6rem;margin:0 0 .6rem;color:var(--forest)}.a-card p{color:#33362F}.a-card input{width:100%;padding:.75rem .85rem;border:1px solid #cdd8bb;border-radius:10px;font:inherit;margin:.4rem 0}
+.a-btn{display:block;width:100%;text-align:center;margin-top:1rem;background:var(--moss);color:#fff;border:0;border-radius:10px;padding:.85rem 1.3rem;font:600 .95rem inherit;cursor:pointer;text-decoration:none}.err{color:#b3261e}[hidden]{display:none!important}</style></head><body>
+<header class="site"><div class="wrap"><a href="index.html" class="logo"><img src="logo.png" alt="Productos Ayre"></a></div></header>
+<main class="area"><div class="a-card">
+  <h1 id="t">Un momento…</h1><p id="m">Estamos confirmando tu solicitud.</p>
+  <div id="reset" hidden><input type="password" id="np" minlength="6" placeholder="Nueva contraseña" autocomplete="new-password"><button class="a-btn" id="rb" type="button">Guardar contraseña</button></div>
+  <a class="a-btn" id="go" href="mi-ayre-lab.html" hidden>Ir a Mi Ayre Lab</a><p class="err" id="e"></p>
+</div></main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script>
+(function(){
+  firebase.initializeApp({apiKey:"AIzaSyBTOz3z6VmuVw7GpK3D7E4Rc7h9qwOJ758",authDomain:"escalamiento-lote.firebaseapp.com",projectId:"escalamiento-lote",appId:"1:229008216300:web:8aeaa5abdca64450bb15c9"});
+  var $=function(i){return document.getElementById(i)}, q=new URLSearchParams(location.search), mode=q.get('mode'), code=q.get('oobCode'), auth=firebase.auth();
+  function ok(t,m){$('t').textContent=t;$('m').textContent=m;$('go').hidden=false}
+  function bad(){$('t').textContent='Este enlace ya no sirve';$('m').textContent='Pudo haber vencido o ya se usó. Vuelve a Mi Ayre Lab y pide uno nuevo.';$('go').hidden=false}
+  if(!code){bad();return}
+  if(mode==='verifyEmail'){
+    auth.applyActionCode(code).then(function(){ ok('¡Correo confirmado!','Ya puedes entrar a Mi Ayre Lab.'); setTimeout(function(){location.href='mi-ayre-lab.html'},1800); }).catch(bad);
+  } else if(mode==='resetPassword'){
+    auth.verifyPasswordResetCode(code).then(function(em){ $('t').textContent='Nueva contraseña'; $('m').textContent='Para '+em; $('reset').hidden=false;
+      $('rb').onclick=function(){ $('e').textContent=''; auth.confirmPasswordReset(code,$('np').value).then(function(){ $('reset').hidden=true; ok('Contraseña cambiada','Ya puedes entrar con la nueva.'); }).catch(function(e){ $('e').textContent=/weak/.test(e.code)?'Usa al menos 6 caracteres.':'No se pudo cambiar. Pide otro enlace.'; }); };
+    }).catch(bad);
+  } else bad();
+})();
+</script></body></html>

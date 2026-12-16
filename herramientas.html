@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Mis herramientas — Ayre Lab</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .area{min-height:100vh;background:#F7FAF2;padding:7rem 1rem 4rem;color:#0A0A09}
+  .a-card{max-width:560px;margin:0 auto;background:#fff;border-radius:18px;padding:2rem;border:1px solid #CBD8B6;box-shadow:0 8px 28px rgba(5,39,11,.06)}
+  .a-wide{max-width:900px}
+  .a-card h1{font-size:1.9rem;margin:.2rem 0 .6rem;color:#2F5C1A}
+  .a-card .sub{color:#33362F;margin:0 0 1.2rem}
+  .a-tabs{display:flex;gap:.4rem;margin:0 0 1.2rem}
+  .a-tabs button{flex:1;padding:.7rem;border:1px solid #cdd8bb;background:#fff;border-radius:10px;font:600 .95rem inherit;cursor:pointer;color:var(--moss)}
+  .a-tabs button.on{background:var(--moss);color:#fff;border-color:var(--moss)}
+  .a-card label{display:block;font-size:.74rem;text-transform:uppercase;letter-spacing:.05em;font-weight:600;color:var(--moss);margin:.9rem 0 .3rem}
+  .a-card input{width:100%;padding:.75rem .85rem;border:1px solid #cdd8bb;border-radius:10px;font:inherit}
+  .a-btn{display:inline-block;margin-top:1rem;background:var(--moss);color:#fff;border:0;border-radius:10px;padding:.85rem 1.3rem;font:600 .95rem inherit;cursor:pointer;text-decoration:none}
+  .a-btn.block{display:block;width:100%;text-align:center}
+  .a-btn.ghost{background:#fff;color:var(--moss);border:1px solid var(--moss)}
+  .a-link{background:none;border:0;color:var(--moss);text-decoration:underline;font:600 .88rem inherit;cursor:pointer;padding:.6rem 0 0}
+  .a-err{color:#b3261e;font-size:.9rem;min-height:1.2em;margin:.7rem 0 0}
+  .a-ok{color:var(--moss);font-weight:600;font-size:.95rem;margin:.7rem 0 0}
+  .a-top{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1.4rem}
+  .a-top p{margin:0;color:#4b5b4e;font-size:.9rem}
+  .res-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1rem;margin:1rem 0 2rem}
+  .res{border-radius:14px;padding:1.3rem;border:1px solid #d9e3c7;background:#f7faf1;display:flex;flex-direction:column;gap:.5rem}
+  .res.on{background:var(--forest);border-color:var(--forest);color:#fff}
+  .res h3{margin:0;font-size:1.1rem}
+  .res p{margin:0;font-size:.9rem;opacity:.85}
+  .res .st{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+  .res.on h3{color:#fff}
+  .res.on .st{color:var(--leaf)} .res:not(.on) .st{color:#8a8f86}
+  .res.on .a-btn{background:var(--leaf);color:var(--forest);margin-top:auto}
+  .res:not(.on){opacity:.75}
+  .redeem{background:#fff;border:2px dashed var(--leaf);border-radius:16px;padding:1.4rem}
+  .redeem h2{margin:0 0 .3rem;font-size:1.2rem;color:var(--forest)}
+  .redeem .row{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.6rem}
+  .redeem input{flex:1;min-width:200px;padding:.8rem;border:1px solid #cdd8bb;border-radius:10px;font:600 1rem monospace;text-transform:uppercase;letter-spacing:.06em}
+  .redeem .a-btn{margin-top:0}
+  .res{background:#fff;border-color:#CBD8B6;color:#0A0A09}
+  .res:not(.on){opacity:1}
+  .res:not(.on) h3{color:#2F5C1A}
+  .res:not(.on) p{color:#0A0A09;opacity:1}
+  .res:not(.on) .st{color:#33362F}
+  .res.on p{color:#fff;opacity:.95}
+  .redeem h2{color:#2F5C1A}
+  .redeem p{color:#33362F!important}
+  .a-top p,.a-card .sub{color:#33362F}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap">
+    <a href="index.html" class="logo"><img src="logo.png" alt="Productos Ayre"></a>
+    <button class="nav-toggle" aria-label="Abrir menú" onclick="document.querySelector('nav.main').classList.toggle('open')">☰</button>
+    <nav class="main">
+      <a href="index.html">Inicio</a>
+      <a href="sobre-nosotros.html">Sobre nosotros</a>
+      <a href="ayre-lab.html" aria-current="page">Ayre Lab</a>
+      <a href="tienda.html" class="accent">Tienda</a>
+      <a href="contacto.html">Contacto</a>
+    </nav>
+  </div>
+</header>
+
+<main class="area">
+  <div class="a-card a-wide" id="sWait"><p class="sub" style="margin:0">Cargando tus herramientas…</p></div>
+
+  <div class="a-card a-wide" id="sHome" hidden>
+    <div class="a-top">
+      <div><p class="eyebrow">Ayre Lab</p><h1 style="margin:.1rem 0">Mis herramientas</h1></div>
+      <div style="text-align:right"><p id="hMail"></p><a class="a-link" href="mi-ayre-lab.html" style="display:inline-block">← Volver a mi área</a></div>
+    </div>
+    <p class="a-ok" id="planInfo" style="margin:0 0 .5rem"></p>
+    <div class="res-grid" id="toolGrid"></div>
+    <div class="redeem">
+      <h2>¿Quieres desbloquear más?</h2>
+      <p style="margin:0;color:#4b5b4e;font-size:.92rem">Activa un código nuevo en <a href="mi-ayre-lab.html" style="color:var(--moss);font-weight:600">mi área</a> y las herramientas de tu plan se encienden aquí.</p>
+    </div>
+  </div>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+(function(){
+  var firebaseConfig = {
+    apiKey: "AIzaSyBTOz3z6VmuVw7GpK3D7E4Rc7h9qwOJ758",
+    authDomain: "escalamiento-lote.firebaseapp.com",
+    projectId: "escalamiento-lote",
+    storageBucket: "escalamiento-lote.firebasestorage.app",
+    messagingSenderId: "229008216300",
+    appId: "1:229008216300:web:8aeaa5abdca64450bb15c9"
+  };
+
+  /* ===== Lista de herramientas: agrega aquí cada una. needs = códigos (ids) que la desbloquean ===== */
+  var TOOLS = [
+    { title:'Escala tu fórmula', desc:'Escala cualquier fórmula al tamaño de lote que necesites, calcula el porcentaje de cada insumo y guarda tus escalamientos.', href:'escalamiento-lote.html', cta:'Abrir herramienta', needs:['herramientas','club'] },
+    { title:'Ficha de formulación', desc:'Arma tu fórmula por fases, revisa la dosificación de cada ingrediente, guarda tus versiones e imprime la ficha en PDF.', href:'formulacion.html', cta:'Abrir herramienta', needs:['herramientas','club'] }
+  ];
+
+  var $ = function(id){ return document.getElementById(id); };
+  firebase.initializeApp(firebaseConfig);
+  var auth = firebase.auth(), db = firebase.firestore();
+  var owned = {};
+
+  function fmt(d){ return d.toLocaleDateString('es',{day:'numeric',month:'long',year:'numeric'}); }
+  function state(ids){
+    var active=false, forever=false, exp=null, last=null, now=new Date();
+    ids.forEach(function(i){
+      var o=owned[i]; if(!o) return;
+      if(!o.exp){ active=true; forever=true; return; }
+      if(o.exp>now){ active=true; if(!exp||o.exp>exp) exp=o.exp; }
+      else if(!last||o.exp>last) last=o.exp;
+    });
+    return {on:active, exp:forever?null:exp, last:last};
+  }
+
+  function render(){
+    var g=$('toolGrid'); g.innerHTML='';
+    var any=null;
+    TOOLS.forEach(function(t){
+      var S=state(t.needs); if(S.on&&!any) any=S;
+      var d=document.createElement('div'); d.className='res'+(S.on?' on':'');
+      var st=document.createElement('span'); st.className='st'; st.textContent=S.on?'Activada':(S.last?'Vencida':'Bloqueada');
+      var h=document.createElement('h3'); h.textContent=t.title;
+      var p=document.createElement('p'); p.textContent=(S.on&&!t.href&&t.soon)?t.soon:t.desc;
+      d.appendChild(st); d.appendChild(h); d.appendChild(p);
+      if(S.on&&t.href){ var a=document.createElement('a'); a.className='a-btn'; a.href=t.href; a.textContent=t.cta; d.appendChild(a); }
+      if(!S.on){
+        var q=document.createElement('p'); q.style.fontWeight='600';
+        q.textContent=S.last?('Venció el '+fmt(S.last)+'. Activa un código para renovar.'):'Se activa con el código de tu plan.';
+        d.appendChild(q);
+        var b=document.createElement('a'); b.className='a-btn ghost'; b.href='mi-ayre-lab.html'; b.textContent='Activar un código'; d.appendChild(b);
+      }
+      g.appendChild(d);
+    });
+    var pi=$('planInfo');
+    if(any&&any.exp){ var left=Math.ceil((any.exp-new Date())/86400000); pi.textContent='Tu plan está activo hasta el '+fmt(any.exp)+(left<=5?' (te quedan '+left+' día'+(left===1?'':'s')+')':'')+'.'; }
+    else pi.textContent='';
+  }
+
+  auth.onAuthStateChanged(function(u){
+    if(!u || !u.emailVerified){ location.replace('mi-ayre-lab.html'); return; }
+    $('hMail').textContent=u.email; $('sWait').hidden=true; $('sHome').hidden=false; render();
+    db.collection('enrollments').where('email','==',(u.email||'').toLowerCase()).get().then(function(s){
+      s.forEach(function(d){ var e=d.data().expiresAt; owned[d.data().courseId]={exp:e&&e.toDate?e.toDate():null}; });
+      render();
+    }).catch(function(){ $('planInfo').textContent='No pudimos cargar tus accesos. Recarga la página.'; });
+  });
+})();
+</script>
+</body>
+</html>

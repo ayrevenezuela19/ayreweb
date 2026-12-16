@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Productos Ayre — Química verde, naturaleza y bienestar</title>
+<link rel="stylesheet" href="style.css">
+<meta name="ayre-intro" content="1">
+<script src="motion.js"></script>
+</head>
+<body>
+<div class="backdrop"></div>
+<div id="app">
+
+<header class="site over-hero" id="siteHeader">
+  <div class="wrap">
+    <a href="index.html" class="logo">
+      <img src="logo.png" alt="Productos Ayre">
+    </a>
+    <button class="nav-toggle" aria-label="Abrir menú" onclick="document.querySelector('nav.main').classList.toggle('open')">☰</button>
+    <nav class="main">
+      <a href="index.html" aria-current="page">Inicio</a>
+      <a href="sobre-nosotros.html">Sobre nosotros</a>
+      <a href="ayre-lab.html">Ayre Lab</a>
+      <a href="tienda.html" class="accent">Tienda</a>
+      <a href="contacto.html">Contacto</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <section class="hero-full is-lab" id="inicio" aria-label="De la química a lo natural">
+    <div class="scene scene-lab"><img src="images/hero-laboratorio.jpg" alt="Mesa de laboratorio con instrumental real y luz natural"></div>
+    <div class="scene scene-cos"><img src="images/hero-cosmeticos.jpg" alt="Cosméticos naturales formulados por Ayre"></div>
+    <div class="hero-shade"></div>
+    <div class="hero-flash" id="heroFlash"></div>
+    <div class="hero-fx" id="heroFx" aria-hidden="true"></div>
+
+    <div class="hero-copy">
+      <div class="copy copy-lab">
+        <h1>Cosmética natural y formación en química verde</h1>
+        <p class="lede">Instrumentos, medidas y fórmulas. En Productos Ayre llevamos la ingeniería química y la química verde a tu día a día, con explicaciones claras.</p>
+        <div class="hero-actions">
+          <a href="ayre-lab.html" class="button">Conocer Ayre Lab</a>
+          <a href="tienda.html" class="button ghost-light">Ver tienda</a>
+        </div>
+      </div>
+      <div class="copy copy-cos" aria-hidden="true">
+        <h1 data-nosplit>Cosmética natural formulada con ingeniería química</h1>
+        <p class="lede">Productos terminados, cursos y asesorías 1:1 para quien quiere empezar a formular o profesionalizarse.</p>
+        <div class="hero-actions">
+          <a href="tienda.html" class="button" tabindex="-1">Explorar la tienda</a>
+          <a href="ayre-lab.html" class="button ghost-light" tabindex="-1">Conocer Ayre Lab</a>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="transform-btn" id="transformBtn" aria-pressed="false">
+      <span class="tb-thumb" aria-hidden="true"><img src="images/hero-cosmeticos.jpg" alt=""></span>
+      <span class="tb-text">
+        <small class="tb-kicker">De la química a tu piel</small>
+        <b class="tb-label" data-lab="Ver cosméticos reales" data-cos="Volver al laboratorio">Ver cosméticos reales</b>
+      </span>
+      <svg class="tb-arrow" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </button>
+
+    <a href="#quienes" class="scroll-cue" aria-label="Seguir bajando"><span></span></a>
+  </section>
+
+  <section class="quienes tone-white" id="quienes">
+    <div class="wrap">
+      <div class="quienes-head">
+        <h2>Quiénes somos</h2>
+        <p>Desarrollamos productos naturales con criterio de ingeniería química y enseñamos a formular a quienes quieren usar la química verde, como oficio o en casa.</p>
+      </div>
+
+      <div class="journey">
+        <a href="ayre-lab.html#club" class="j-card">
+          <img src="images/beaker-morado.png" alt="">
+                    <div class="j-text"><h3>Entiendes la ciencia</h3><p>Qué hace cada ingrediente y por qué funciona.</p></div>
+        </a>
+        <a href="ayre-lab.html#bootcamp" class="j-card">
+          <img src="images/formulacion-crema.png" alt="">
+                    <div class="j-text"><h3>Formulas con criterio</h3><p>Club, bootcamp y asesorías para crear sin ensayo y error.</p></div>
+        </a>
+        <a href="tienda.html" class="j-card">
+          <img src="images/serum-gotero.png" alt="">
+                    <div class="j-text"><h3>Creas productos naturales</h3><p>Del laboratorio a tu piel, con la lista de ingredientes a la vista.</p></div>
+        </a>
+      </div>
+      <p class="quienes-cta"><a href="sobre-nosotros.html" class="link-arrow">Ver misión y valores</a></p>
+    </div>
+  </section>
+
+  <section class="band band-forest">
+    <div class="band-text align-start">
+      <div>
+        <h2>Club, bootcamp y ebooks en Ayre Lab</h2>
+        <p>Todo el contenido educativo (club, cursos y ebooks) está en Ayre Lab.</p>
+        <a href="ayre-lab.html" class="link-arrow">Conocer Ayre Lab</a>
+      </div>
+    </div>
+    <div class="band-media">
+      <img src="images/formulacion-crema.png" alt="Formulación en proceso, Productos Ayre">
+    </div>
+  </section>
+
+  <section class="tone-sky">
+    <div class="wrap">
+      <div class="offer">
+        <div>
+          <span class="tag">Membresía mensual</span>
+          <h3>Club de Química Natural</h3>
+          <p class="cadence">Nuevo tema cada mes, sin repetición</p>
+        </div>
+        <div>
+          <p>Aprende la ciencia real detrás de la cosmética natural. Entiende ingredientes, fórmulas y cómo funcionan en la piel. Es para ti si quieres dejar de copiar recetas y empezar a formular con criterio.</p>
+          <a href="ayre-lab.html#club" class="button ghost">Ver el club</a>
+        </div>
+      </div>
+
+      <div class="offer">
+        <div>
+          <span class="tag">Edición anual · agosto</span>
+          <h3>Bootcamp de Formulación en Ecocosmética</h3>
+        </div>
+        <div>
+          <p>Empieza desde cero y aprende a formular paso a paso. Crea productos reales con bases sólidas. Es para ti si quieres crear desde tu propia idea.</p>
+          <a href="ayre-lab.html#bootcamp" class="button ghost">Ver el bootcamp</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band band-leaf">
+    <div class="band-media">
+      <img src="images/tulipanes-jabon.png" alt="Jabones artesanales en forma de tulipán, Productos Ayre">
+    </div>
+    <div class="band-text align-end">
+      <div>
+        <h2>Cosméticos, materia prima e insumos</h2>
+        <p>Productos formulados con propósito y materia prima para quienes ya formulan por su cuenta.</p>
+        <a href="tienda.html" class="link-arrow">Explorar la tienda</a>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="grid-3">
+        <div class="item">
+          <img src="images/serum-gotero.png" alt="Cosmética natural, Productos Ayre" class="circle-photo">
+          <h3>Cosmética natural</h3><p>Productos terminados, formulados con propósito.</p>
+        </div>
+        <div class="item">
+          <img src="images/formulacion-crema.png" alt="Materia prima, Productos Ayre" class="circle-photo">
+          <h3>Materia prima</h3><p>Insumos de calidad para tus propias formulaciones.</p>
+        </div>
+        <div class="item">
+          <img src="images/papeleria.png" alt="Hogar y detalles, Productos Ayre" class="circle-photo">
+          <h3>Hogar y detalles</h3><p>Alimentos, papelería y piezas para el día a día.</p>
+        </div>
+      </div>
+      <div style="margin-top:2.5rem; display:flex; justify-content:center;"><a href="tienda.html" class="button">Explorar la tienda</a></div>
+    </div>
+  </section>
+
+  <section class="cta-band tone-forest">
+    <div class="wrap">
+      <div>
+        <h2>Elige entre club, bootcamp y asesoría</h2>
+        <p>Cuéntanos qué quieres lograr y te decimos cuál te conviene.</p>
+      </div>
+      <a href="contacto.html" class="button">Escribir por WhatsApp</a>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <p>© 2026 Productos Ayre. Química verde y bienestar.</p>
+    <div class="foot-links">
+      <a href="sobre-nosotros.html">Sobre nosotros</a>
+      <a href="ayre-lab.html">Ayre Lab</a>
+      <a href="tienda.html" class="accent">Tienda</a>
+      <a href="contacto.html">Contacto</a>
+    </div>
+  </div>
+</footer>
+</div>
+
+
+
+<script>
+  /* Hero: laboratorio → cosméticos reales + encabezado integrado con la imagen */
+  (function(){
+    var hero = document.getElementById('inicio');
+    var btn = document.getElementById('transformBtn');
+    var header = document.getElementById('siteHeader');
+    if (!hero || !btn) return;
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var label = btn.querySelector('.tb-label');
+    var fx = document.getElementById('heroFx');
+    var flash = document.getElementById('heroFlash');
+    var cos = false;
+
+    function origin(){
+      var h = hero.getBoundingClientRect(), b = btn.getBoundingClientRect();
+      hero.style.setProperty('--cx', (b.left - h.left + 34) + 'px');
+      hero.style.setProperty('--cy', (b.top - h.top + b.height / 2) + 'px');
+    }
+    origin(); window.addEventListener('resize', origin);
+
+    function burst(){
+      if (reduce) return;
+      var b = btn.getBoundingClientRect(), h = hero.getBoundingClientRect();
+      var colors = ['#FFFFFF','#8AB640','#46C6E5','#FFF3C4','#F2C9D3'];
+      for (var i = 0; i < 40; i++){
+        var p = document.createElement('i'), s = 4 + Math.random() * 9;
+        p.style.cssText = 'position:absolute;left:' + (b.left - h.left + 34) + 'px;top:' + (b.top - h.top + b.height/2) + 'px;width:' + s + 'px;height:' + s + 'px;border-radius:50%;background:' + colors[i % colors.length] + ';opacity:0;pointer-events:none';
+        fx.appendChild(p);
+        var ang = Math.random() * Math.PI * 2, d = 120 + Math.random() * 420;
+        var a = p.animate([
+          { transform: 'translate(0,0) scale(.3)', opacity: 0 },
+          { opacity: .95, offset: .15 },
+          { transform: 'translate(' + (Math.cos(ang) * d) + 'px,' + (Math.sin(ang) * d) + 'px) scale(1)', opacity: 0 }
+        ], { duration: 1000 + Math.random() * 900, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' });
+        a.onfinish = (function(el){ return function(){ el.remove(); }; })(p);
+      }
+      flash.animate([{ opacity: 0 }, { opacity: .85, offset: .3 }, { opacity: 0 }], { duration: 1300, easing: 'ease-out' });
+    }
+
+    btn.addEventListener('click', function(){
+      origin();
+      cos = !cos;
+      hero.classList.toggle('is-cos', cos);
+      hero.classList.toggle('is-lab', !cos);
+      btn.setAttribute('aria-pressed', cos ? 'true' : 'false');
+      btn.classList.add('used');
+      label.textContent = cos ? label.getAttribute('data-cos') : label.getAttribute('data-lab');
+      hero.querySelector('.copy-lab').setAttribute('aria-hidden', cos ? 'true' : 'false');
+      hero.querySelector('.copy-cos').setAttribute('aria-hidden', cos ? 'false' : 'true');
+      hero.querySelectorAll('.copy-cos a').forEach(function(a){ a.tabIndex = cos ? 0 : -1; });
+      hero.querySelectorAll('.copy-lab a').forEach(function(a){ a.tabIndex = cos ? -1 : 0; });
+      burst();
+    });
+
+    /* el encabezado flota sobre la imagen y se vuelve sólido al bajar */
+    function onScroll(){
+      header.classList.toggle('solid', window.scrollY > hero.offsetHeight - 120);
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  })();
+</script>
+
+</body>
+</html>

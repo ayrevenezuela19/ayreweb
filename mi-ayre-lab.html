@@ -285,7 +285,7 @@
     if(!em){ $('authErr').textContent='Escribe tu correo arriba y vuelve a pulsar.'; return; }
     auth.sendPasswordResetEmail(em).then(function(){ $('authOk').textContent='Te enviamos un correo para cambiar tu contraseña.'; }).catch(function(e){ $('authErr').textContent=nice(e); });
   };
-  $('vDone').onclick = function(){ auth.currentUser.reload().then(function(){ route(auth.currentUser); }); };
+  $('vDone').onclick = function(){ auth.currentUser.reload().then(function(){ return auth.currentUser.getIdToken(true); }).then(function(){ route(auth.currentUser); }); };
   $('vResend').onclick = function(){ enviarVerif(auth.currentUser).then(function(){ $('vMsg').textContent='Correo reenviado.'; }).catch(function(e){ $('vMsg').textContent=nice(e); }); };
   $('vOut').onclick = $('hOut').onclick = function(){ auth.signOut(); };
 
@@ -531,11 +531,12 @@
     var batch = db.batch();
     batch.set(db.collection('solicitudes').doc(id), Object.assign({ uid: u.uid, email: (u.email || '').toLowerCase(), planId: p.acceso, planName: p.nombre, nombre: nom, datos: datos, referencia: ref, status: 'pendiente', createdAt: ts }, p.club ? { clubId: p.club.id } : {}));
     batch.set(db.collection('comprobantes').doc(id), { uid: u.uid, img: imagenLista, createdAt: ts });
-    batch.commit().then(function(){
+    /* Refresca el permiso de la sesión (si confirmó el correo hace poco, el permiso viejo todavía dice 'no confirmado'). */
+    u.reload().then(function(){ return u.getIdToken(true); }).then(function(){ return batch.commit(); }).then(function(){
       ok.textContent = 'Pago registrado. Falta un paso: envíanos el reporte por WhatsApp.'; armarWhatsApp(p, ref, datos, nom); document.querySelector('details.redeem').open = true;
       $('ref').value = ''; $('cap').value = ''; ['dNom','dApe','dTel','dCed','dFec','dEst','dAge','dCod','dDir'].forEach(function(i){ $(i).value = ''; }); imagenLista = null; $('capPrev').hidden = true; $('dropTxt').textContent = 'Toca aquí para elegir la captura';
       plan = null; pintarPlanes(); pintarPago(); return cargarSolicitudes();
-    }).catch(function(e){ err.textContent = 'No se pudo enviar: ' + ((e && e.message) || 'error desconocido'); })
+    }).catch(function(e){ err.textContent = (e && /permission/i.test(e.message || '')) ? 'No se pudo enviar: falta un permiso. Cierra sesión, vuelve a entrar e inténtalo otra vez. Si sigue igual, avísanos por WhatsApp.' : 'No se pudo enviar: ' + ((e && e.message) || 'error desconocido'); })
     .then(function(){ b.disabled = false; });
   };
 

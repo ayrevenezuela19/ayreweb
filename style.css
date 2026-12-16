@@ -1284,3 +1284,19 @@ section.dive, section.hero-full{ padding: 0; }
 .shop-head{box-sizing:border-box;padding-left:1rem;padding-right:1rem;overflow:hidden}
 .shop-head h1{font-size:clamp(1.35rem,5.6vw,2.8rem);max-width:100%;overflow-wrap:anywhere;hyphens:auto}
 @media(max-width:700px){.shop-head h1{font-size:clamp(1.35rem,6vw,1.9rem)}}
+
+/* Tienda: la etiqueta de cada objeto sale debajo, nunca detrás del título */
+.hs::after{top:calc(100% + 10px);transform:translate(-50%,-6px);font-size:.95rem;padding:.45rem 1rem;box-shadow:0 6px 18px rgba(0,0,0,.35);z-index:6}
+.hs:hover::after,.hs:focus-visible::after{transform:translate(-50%,0)}
+.hs:hover,.hs:focus-visible{z-index:6}
+
+/* Emprendedores aliados */
+.aliados{background:#fff;padding:4.5rem 0}
+.aliados h2{text-align:center;margin:0 0 2.2rem}
+.aliados-fila{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2rem 3.5rem}
+.aliado{display:flex;align-items:center;justify-content:center;height:150px;min-width:140px;transition:transform .25s ease}
+.aliado img{display:block;height:100%;width:auto;max-width:260px;object-fit:contain;transition:transform .25s ease}
+a.aliado:hover,.aliado:hover{transform:translateY(-2px)}
+.aliado:hover img{transform:scale(1.03)}
+.aliado:nth-child(2) img{height:90px}
+@media(max-width:700px){.aliados{padding:3rem 0}.aliado{height:110px}.aliado:nth-child(2) img{height:70px}.aliados-fila{gap:1.5rem 2rem}}

@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tienda — Productos Ayre</title>
+<link rel="stylesheet" href="style.css?v=20261115b">
+<script src="motion.js?v=20261115b"></script>
+</head>
+<body>
+
+<header class="site over-hero" id="siteHeader">
+  <div class="wrap">
+    <a href="index.html" class="logo">
+      <img src="logo.png" alt="Productos Ayre">
+    </a>
+    <button class="nav-toggle" aria-label="Abrir menú" onclick="document.querySelector('nav.main').classList.toggle('open')">☰</button>
+    <nav class="main">
+      <a href="index.html">Inicio</a>
+      <a href="sobre-nosotros.html">Sobre nosotros</a>
+      <a href="ayre-lab.html">Ayre Lab</a>
+      <a href="tienda.html" aria-current="page" class="accent">Tienda</a>
+      <a href="contacto.html">Contacto</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <section class="shop-scene" id="shopScene" aria-label="Elige una categoría tocando un objeto">
+    <div class="wrap shop-head">
+      <h1>Tienda de cosmética natural y materia prima</h1>
+    </div>
+    <div class="shop-stage" id="shopStage">
+      <svg class="shop-svg" viewBox="0 0 1600 760" preserveAspectRatio="xMidYMax meet" role="group" aria-label="Estante de la tienda Ayre">
+        <defs>
+          <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a6a3f"/><stop offset="1" stop-color="#7d5230"/></linearGradient>
+          <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3F7EA"/><stop offset="1" stop-color="#E7EEDB"/></linearGradient>
+          <pattern id="tiles" width="34" height="10" patternUnits="userSpaceOnUse"><rect width="34" height="10" fill="none"/><rect x="0" y="0" width="1.6" height="10" fill="#d5dfc4"/></pattern>
+          <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6"/></filter>
+        </defs>
+        <!-- pared -->
+        <rect width="1600" height="570" fill="url(#wall)"/>
+        <rect width="1600" height="570" fill="url(#tiles)"/>
+        <!-- estantes superiores (decorativos) -->
+        <g class="deco">
+          <rect x="0" y="40" width="500" height="190" fill="#6b4526"/>
+          <rect x="10" y="48" width="480" height="172" fill="#8a5c34"/>
+          <rect x="0" y="222" width="500" height="14" fill="url(#wood)"/>
+          <rect x="1100" y="40" width="500" height="190" fill="#6b4526"/>
+          <rect x="1110" y="48" width="480" height="172" fill="#8a5c34"/>
+          <rect x="1100" y="222" width="500" height="14" fill="url(#wood)"/>
+          <!-- frascos y libros izquierda -->
+          <rect x="40" y="130" width="70" height="92" rx="10" fill="#E7EEDB"/><rect x="48" y="112" width="54" height="20" rx="5" fill="#2F5C1A"/>
+          <rect x="130" y="100" width="56" height="122" rx="10" fill="#46C6E5" opacity=".85"/><rect x="138" y="84" width="40" height="18" rx="4" fill="#123A5E"/>
+          <rect x="210" y="150" width="90" height="72" rx="12" fill="#f3ebdd"/><rect x="216" y="136" width="78" height="16" rx="5" fill="#8AB640"/>
+          <rect x="330" y="92" width="26" height="130" fill="#123A5E"/><rect x="358" y="104" width="24" height="118" fill="#8AB640"/><rect x="384" y="86" width="28" height="136" fill="#E7EEDB"/><rect x="414" y="110" width="22" height="112" fill="#29789E"/><rect x="438" y="96" width="30" height="126" fill="#2F5C1A"/>
+          <!-- derecha -->
+          <rect x="1140" y="104" width="84" height="118" rx="14" fill="#c98a4b"/><rect x="1150" y="86" width="64" height="20" rx="5" fill="#05270B"/>
+          <rect x="1250" y="146" width="100" height="76" rx="12" fill="#E7EEDB"/><rect x="1258" y="130" width="84" height="18" rx="5" fill="#46C6E5"/>
+          <rect x="1380" y="120" width="60" height="102" rx="10" fill="#8AB640" opacity=".9"/><rect x="1388" y="104" width="44" height="18" rx="4" fill="#05270B"/>
+          <g fill="#2F5C1A"><path d="M1480 222c-6-60 6-96 30-120 4 40-6 86-30 120z"/><path d="M1480 222c20-44 46-66 80-74-6 40-36 66-80 74z" fill="#8AB640"/></g>
+        </g>
+        <!-- placa central -->
+        <g class="plaque">
+          <rect x="545" y="40" width="510" height="190" fill="#EFE7D8"/>
+          <rect x="545" y="222" width="510" height="8" fill="#d8ccb5"/>
+          <text x="800" y="116" text-anchor="middle" class="pl-title">Cosmética, ingredientes</text>
+          <text x="800" y="158" text-anchor="middle" class="pl-title">y todo para formular.</text>
+          <text x="800" y="196" text-anchor="middle" class="pl-sub">Pasa el cursor por los objetos</text>
+        </g>
+        <!-- encimera -->
+        <rect x="0" y="560" width="1600" height="26" fill="#f6f1e6"/>
+        <rect x="0" y="586" width="1600" height="174" fill="url(#wood)"/>
+        <g fill="#2b1a0c" opacity=".55"><rect x="640" y="650" width="90" height="14" rx="7"/><rect x="870" y="650" width="90" height="14" rx="7"/></g>
+        <path d="M0 586H1600" stroke="#5e3d21" stroke-width="3"/>
+        <path d="M800 586V760M400 586V760M1200 586V760" stroke="#5e3d21" stroke-width="3" opacity=".6"/>
+
+        <!-- 01 Cosmética natural -->
+        <g class="obj" data-cat="1" data-label="Cosmética natural" transform="translate(140 560)" tabindex="0" role="link" aria-label="Cosmética natural">
+          <ellipse class="shadow" cx="0" cy="4" rx="95" ry="9"/>
+          <g class="body">
+            <rect x="26" y="-190" width="54" height="190" rx="12" fill="#2F5C1A"/><rect x="34" y="-212" width="38" height="26" rx="6" fill="#05270B"/>
+            <rect x="-70" y="-96" width="116" height="96" rx="14" fill="#F3EBDD"/>
+            <rect x="-76" y="-126" width="128" height="34" rx="8" fill="#8AB640"/>
+            <path d="M-12 -58c0-16 12-22 24-24-2 16-10 24-24 24z" fill="#2F5C1A"/><rect x="-40" y="-34" width="60" height="5" rx="2.5" fill="#cfc4ae"/>
+          </g>
+        </g>
+        <!-- 02 Alimentos -->
+        <g class="obj" data-cat="2" data-label="Alimentos" transform="translate(360 560)" tabindex="0" role="link" aria-label="Alimentos">
+          <ellipse class="shadow" cx="0" cy="4" rx="105" ry="9"/>
+          <g class="body">
+            <path d="M-100 -70c0 56 40 70 100 70s100-14 100-70z" fill="#4a3426"/>
+            <circle cx="-48" cy="-84" r="34" fill="#d2412e"/><circle cx="10" cy="-96" r="36" fill="#e8892f"/><circle cx="62" cy="-80" r="32" fill="#8AB640"/><circle cx="-6" cy="-70" r="28" fill="#c8312a"/>
+            <path d="M10 -130c4-14 14-20 24-20-2 14-10 22-24 20z" fill="#2F5C1A"/>
+          </g>
+        </g>
+        <!-- 03 Hogar -->
+        <g class="obj" data-cat="3" data-label="Hogar" transform="translate(580 560)" tabindex="0" role="link" aria-label="Hogar">
+          <ellipse class="shadow" cx="0" cy="4" rx="85" ry="9"/>
+          <g class="body">
+            <rect x="-48" y="-160" width="96" height="160" rx="22" fill="#46C6E5" opacity=".92"/>
+            <rect x="-40" y="-78" width="80" height="70" rx="14" fill="#fff" opacity=".35"/>
+            <rect x="-22" y="-188" width="44" height="30" fill="#29789E"/>
+            <path d="M-26 -190h58c8 0 12 6 12 12v8h-34l-14-4z" fill="#123A5E"/>
+            <path d="M0 -124c10 14 16 24 16 34a16 16 0 0 1-32 0c0-10 6-20 16-34z" fill="#fff" opacity=".8"/>
+            <rect x="52" y="-34" width="64" height="34" rx="8" fill="#f2cf4b"/><rect x="52" y="-14" width="64" height="14" rx="6" fill="#8AB640"/>
+          </g>
+        </g>
+        <!-- 04 Materia prima -->
+        <g class="obj" data-cat="4" data-href="https://ayrevenezuela19.github.io/cotizador/" data-label="Materia prima" transform="translate(800 560)" tabindex="0" role="link" aria-label="Materia prima">
+          <ellipse class="shadow" cx="0" cy="4" rx="95" ry="9"/>
+          <g class="body">
+            <path d="M-26 -200h52v70l64 118c6 12-2 12-12 12h-156c-10 0-18 0-12-12l64-118z" fill="#ffffff" opacity=".6" stroke="#29789E" stroke-width="5" stroke-linejoin="round"/>
+            <path d="M-60 -48l-22 36c-4 8 0 12 8 12h148c8 0 12-4 8-12l-22-36c-30 10-90 10-120 0z" fill="#8AB640"/>
+            <circle cx="-14" cy="-24" r="7" fill="#E7EEDB" opacity=".8"/><circle cx="20" cy="-34" r="5" fill="#E7EEDB" opacity=".8"/>
+            <rect x="-32" y="-210" width="64" height="12" rx="4" fill="#123A5E"/>
+          </g>
+        </g>
+        <!-- 05 Insumos -->
+        <g class="obj" data-cat="5" data-href="https://ayrevenezuela19.github.io/cotizador/" data-label="Insumos" transform="translate(1020 560)" tabindex="0" role="link" aria-label="Insumos">
+          <ellipse class="shadow" cx="0" cy="4" rx="105" ry="9"/>
+          <g class="body">
+            <rect x="-96" y="-104" width="56" height="104" rx="10" fill="#b8651f"/><rect x="-84" y="-128" width="32" height="26" fill="#05270B"/><path d="M-80-128c0-18 8-26 12-26s12 8 12 26z" fill="#e9dcc4"/>
+            <rect x="-32" y="-150" width="64" height="150" rx="12" fill="#c97a2b"/><rect x="-18" y="-182" width="36" height="34" fill="#05270B"/><path d="M-14-182c0-24 6-34 14-34s14 10 14 34z" fill="#e9dcc4"/><rect x="-22" y="-96" width="44" height="40" rx="4" fill="#F3EBDD"/>
+            <rect x="42" y="-84" width="52" height="84" rx="10" fill="#9c5517"/><rect x="52" y="-106" width="32" height="24" fill="#05270B"/><path d="M56-106c0-16 6-24 12-24s12 8 12 24z" fill="#e9dcc4"/>
+          </g>
+        </g>
+        <!-- 06 Papelería -->
+        <g class="obj" data-cat="6" data-label="Papelería" transform="translate(1240 560)" tabindex="0" role="link" aria-label="Papelería">
+          <ellipse class="shadow" cx="0" cy="4" rx="105" ry="9"/>
+          <g class="body">
+            <rect x="-104" y="-34" width="150" height="34" rx="5" fill="#123A5E"/>
+            <rect x="-96" y="-66" width="138" height="34" rx="5" fill="#8AB640"/>
+            <rect x="-88" y="-98" width="124" height="34" rx="5" fill="#E7EEDB" stroke="#cfd9bd" stroke-width="2"/>
+            <rect x="-70" y="-84" width="60" height="5" rx="2.5" fill="#46C6E5"/>
+            <rect x="56" y="-96" width="52" height="96" rx="8" fill="#29789E"/>
+            <rect x="60" y="-170" width="8" height="78" fill="#f2cf4b"/><rect x="74" y="-150" width="8" height="60" fill="#d2412e"/><rect x="88" y="-182" width="8" height="90" fill="#8AB640"/>
+          </g>
+        </g>
+        <!-- 07 Detalles -->
+        <g class="obj" data-cat="7" data-label="Detalles" transform="translate(1460 560)" tabindex="0" role="link" aria-label="Detalles">
+          <ellipse class="shadow" cx="0" cy="4" rx="90" ry="9"/>
+          <g class="body">
+            <rect x="-76" y="-110" width="152" height="110" rx="8" fill="#F3EBDD" stroke="#cdbf9f" stroke-width="2"/>
+            <rect x="-84" y="-134" width="168" height="34" rx="8" fill="#46C6E5"/>
+            <rect x="-14" y="-134" width="28" height="134" fill="#2F5C1A"/>
+            <path d="M0 -134c-30-34-62-26-54-8 6 14 36 14 54 8zM0 -134c30-34 62-26 54-8-6 14-36 14-54 8z" fill="#8AB640"/>
+          </g>
+        </g>
+        <!-- etiqueta flotante -->
+        <g class="tag" id="shopTag" opacity="0" pointer-events="none">
+          <rect x="-90" y="-20" width="180" height="40" rx="20" fill="#05270B"/>
+          <text x="0" y="6" text-anchor="middle" id="shopTagText">Categoría</text>
+        </g>
+      </svg>
+    </div>
+    <div class="shop-photo" id="shopPhoto" hidden>
+      <div class="shop-photo-in" id="shopPhotoIn">
+      <img src="images/tienda-estante.jpg" alt="Estante con los productos de Ayre" id="shopPhotoImg">
+      <button class="hs" data-cat="1" data-label="Cosmética natural" style="left:2%;top:43%;width:14%;height:30%" aria-label="Cosmética natural"><i></i></button><button class="hs" data-cat="2" data-label="Alimentos" style="left:17%;top:46%;width:16%;height:28%" aria-label="Alimentos"><i></i></button><button class="hs" data-cat="3" data-label="Hogar" style="left:33.5%;top:38%;width:12.5%;height:33%" aria-label="Hogar"><i></i></button><button class="hs" data-cat="4" data-href="https://ayrevenezuela19.github.io/cotizador/" data-label="Materia prima" style="left:46.5%;top:44%;width:11%;height:27%" aria-label="Materia prima"><i></i></button><button class="hs" data-cat="5" data-href="https://ayrevenezuela19.github.io/cotizador/" data-label="Insumos" style="left:58.5%;top:46%;width:8.5%;height:26%" aria-label="Insumos"><i></i></button><button class="hs" data-cat="6" data-label="Papelería" style="left:68.5%;top:48%;width:14%;height:24%" aria-label="Papelería"><i></i></button><button class="hs" data-cat="7" data-label="Detalles" style="left:85%;top:46%;width:12%;height:26%" aria-label="Detalles"><i></i></button>
+      </div>
+    </div>
+    <p class="shop-hint">En el celular, toca el objeto que te interese.</p>
+    <div class="shop-wipe" id="shopWipe" aria-hidden="true"></div>
+  </section>
+
+  <section class="tile-grid" id="categorias">
+    <div class="tile tone-forest" id="cat-1">
+      <h3>Cosmética natural</h3>
+      <p>Cremas, geles y cuidado facial y corporal formulados por Ayre.</p>
+      <a class="button" href="https://wa.link/o1hj0s" target="_blank" rel="noopener">Preguntar por WhatsApp</a>
+    </div>
+    <div class="tile tone-leaf" id="cat-2">
+      <h3>Alimentos</h3>
+      <p>Alimentos que selecciona Ayre para tu día a día.</p>
+      <a class="button" href="https://wa.link/o1hj0s" target="_blank" rel="noopener">Preguntar por WhatsApp</a>
+    </div>
+    <div class="tile tone-sky" id="cat-3">
+      <h3>Hogar</h3>
+      <p>Limpiadores y productos naturales para la casa.</p>
+      <a class="button" href="https://wa.link/o1hj0s" target="_blank" rel="noopener">Preguntar por WhatsApp</a>
+    </div>
+    <div class="tile tone-navy" id="cat-4">
+      <h3>Materia prima</h3>
+      <p>Activos, aceites y bases para formular tus propios productos.</p>
+      <a class="button" href="https://ayrevenezuela19.github.io/cotizador/" target="_blank" rel="noopener">Ver y cotizar</a>
+    </div>
+    <div class="tile tone-mint" id="cat-5">
+      <h3>Insumos</h3>
+      <p>Envases, utensilios y materiales para formular. También los cotizas junto con la materia prima.</p>
+      <a class="button" href="https://ayrevenezuela19.github.io/cotizador/" target="_blank" rel="noopener">Ver y cotizar</a>
+    </div>
+    <div class="tile tone-blue" id="cat-6">
+      <h3>Papelería</h3>
+      <p>Etiquetas, cuadernos y papel para tu taller.</p>
+      <a class="button" href="https://wa.link/o1hj0s" target="_blank" rel="noopener">Preguntar por WhatsApp</a>
+    </div>
+    <div class="tile tone-leaf" id="cat-7">
+      <h3>Detalles</h3>
+      <p>Piezas pequeñas para regalar.</p>
+      <a class="button" href="https://wa.link/o1hj0s" target="_blank" rel="noopener">Preguntar por WhatsApp</a>
+    </div>
+  </section>
+
+  <section class="cta-band tone-forest">
+    <div class="wrap">
+      <div>
+        <h2>Pregunta por un producto</h2>
+        <p>Escríbenos y te ayudamos a encontrarlo.</p>
+      </div>
+      <a href="contacto.html" class="button">Contactar</a>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <p>© 2026 Productos Ayre. Química verde y bienestar.</p>
+    <div class="foot-links">
+      <a href="sobre-nosotros.html">Sobre nosotros</a>
+      <a href="ayre-lab.html">Ayre Lab</a>
+      <a href="tienda.html" class="accent">Tienda</a>
+      <a href="contacto.html">Contacto</a>
+    </div>
+  </div>
+</footer>
+
+
+<script>
+(function(){
+  var scene=document.getElementById('shopScene'); if(!scene) return;
+  var objs=scene.querySelectorAll('.obj'), tag=document.getElementById('shopTag'), tt=document.getElementById('shopTagText'), wipe=document.getElementById('shopWipe'), svg=scene.querySelector('.shop-svg');
+  function pt(o){var t=o.getAttribute('transform').match(/translate\(([\d.]+)\s+([\d.]+)\)/);return {x:+t[1],y:+t[2]-300};}
+  function show(o){var p=pt(o);tt.textContent=o.dataset.label;tag.setAttribute('transform','translate('+p.x+' '+p.y+')');tag.setAttribute('opacity','1');}
+  function hide(){tag.setAttribute('opacity','0');}
+  function go(o){
+    if(o.dataset.href){window.open(o.dataset.href,'_blank','noopener');return;}
+    if(scene.classList.contains('going')) return;
+    var target=document.getElementById('cat-'+o.dataset.cat); if(!target) return;
+    scene.classList.add('going'); o.classList.add('picked');
+    var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setTimeout(function(){
+      target.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});
+      document.querySelectorAll('.tile.flash').forEach(function(t){t.classList.remove('flash')});
+      setTimeout(function(){target.classList.add('flash');},reduce?0:500);
+      setTimeout(function(){scene.classList.remove('going');o.classList.remove('picked');},900);
+    },reduce?0:520);
+  }
+  objs.forEach(function(o){
+    o.addEventListener('mouseenter',function(){show(o)});
+    o.addEventListener('focus',function(){show(o)});
+    o.addEventListener('mouseleave',hide);
+    o.addEventListener('blur',hide);
+    o.addEventListener('click',function(){go(o)});
+    o.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go(o);}});
+  });
+})();
+</script>
+
+<script>
+(function(){
+  var img=document.getElementById('shopPhotoImg'),ph=document.getElementById('shopPhoto'),st=document.getElementById('shopStage'),sc=document.getElementById('shopScene');
+  if(!img) return;
+  var inn=document.getElementById('shopPhotoIn'),asp=1.78;
+  function fit(){var w=sc.clientWidth,mob=w<700,H=Math.min(innerHeight,w/asp);if(mob)H=Math.max(innerHeight*.78,420);
+    var iw=Math.max(w,H*asp);ph.style.height=H+'px';inn.style.width=iw+'px';inn.style.left=mob?'50%':'0';inn.style.transform=mob?'translateX(-50%)':'none';}
+  function on(){ph.hidden=false;st.style.display='none';sc.classList.add('photo-mode');fit();}
+  addEventListener('resize',fit);
+  var t=new Image();t.onload=function(){asp=t.naturalWidth/t.naturalHeight;on();};t.src=img.getAttribute('src');
+  ph.querySelectorAll('.hs').forEach(function(b){
+    b.addEventListener('click',function(){
+      if(b.dataset.href){window.open(b.dataset.href,'_blank','noopener');return;}
+      if(sc.classList.contains('going'))return;
+      var tg=document.getElementById('cat-'+b.dataset.cat);if(!tg)return;
+      sc.classList.add('going');b.classList.add('picked');
+      var r=matchMedia('(prefers-reduced-motion: reduce)').matches;
+      setTimeout(function(){tg.scrollIntoView({behavior:r?'auto':'smooth',block:'center'});
+        document.querySelectorAll('.tile.flash').forEach(function(x){x.classList.remove('flash')});
+        setTimeout(function(){tg.classList.add('flash')},r?0:500);
+        setTimeout(function(){sc.classList.remove('going');b.classList.remove('picked')},900);},r?0:520);
+    });
+  });
+  /* Calibrar: abre tienda.html?calibrar y toca la foto para ver x/y en % */
+  if(/calibrar/.test(location.search)){
+    var o=document.createElement('div');o.style.cssText='position:fixed;left:10px;bottom:10px;z-index:99;background:#05270B;color:#fff;padding:.6rem .9rem;border-radius:8px;font:14px sans-serif';o.textContent='Toca la esquina superior izquierda y luego la inferior derecha de un objeto';document.body.appendChild(o);
+    var pts=[];ph.addEventListener('click',function(e){var r=ph.getBoundingClientRect();pts.push([((e.clientX-r.left)/r.width*100).toFixed(1),((e.clientY-r.top)/r.height*100).toFixed(1)]);
+      if(pts.length%2==0){var a=pts[pts.length-2],b=pts[pts.length-1];o.textContent='left:'+a[0]+'%; top:'+a[1]+'%; width:'+(b[0]-a[0]).toFixed(1)+'%; height:'+(b[1]-a[1]).toFixed(1)+'%';}
+      else o.textContent='Ahora la esquina inferior derecha';},true);
+    ph.querySelectorAll('.hs').forEach(function(b){b.style.pointerEvents='none';b.style.outline='2px dashed #8AB640';});
+  }
+})();
+</script>
+<script>(function(){var h=document.getElementById("siteHeader"),sc=document.getElementById("shopScene");function f(){h.classList.toggle("solid",window.scrollY>sc.offsetHeight-120)}f();addEventListener("scroll",f,{passive:true});})();</script>
+</body>
+</html>

@@ -148,10 +148,9 @@
     var code = newCode(), course = $('course').value, note = $('note').value.trim();
     db.collection('codes').doc(code).set({ courseId: course, used: false, note: note, days: Math.max(0, parseInt($('days').value, 10) || 0), createdAt: firebase.firestore.FieldValue.serverTimestamp() })
     .then(function(){
-      var page = course === 'jabones-glicerina' ? 'cursos.html' : 'escalamiento-lote.html';
-      var url = location.href.replace(/[^\/]*$/, '') + page;
+      var url = location.href.replace(/[?#].*$/, '').replace(/[^\/]*$/, '') + 'mi-ayre-lab.html';
       $('codeOut').textContent = code;
-      $('msgOut').value = '¡Gracias por tu pago! Tu código de activación es ' + code + '.\n\n1) Entra a ' + url + '\n2) Crea tu cuenta con tu correo y confírmalo.\n3) Escribe el código donde dice "Activar mi acceso".\n\nEl código sirve una sola vez. Cualquier duda, escríbeme.';
+      $('msgOut').value = '¡Gracias por tu pago! Tu código de activación es ' + code + '.\n\n1) Entra a Mi Ayre Lab: ' + url + '\n2) Inicia sesión con tu cuenta. Si todavía no la tienes, regístrate y confirma tu correo.\n3) Abre "Ya tengo mi código de activación", escribe el código y pulsa Activar.\n\nEl código sirve una sola vez. Cualquier duda, escríbeme.';
       $('result').hidden = false; $('note').value = ''; loadList();
     }).catch(function(e){ $('genErr').textContent = 'No se pudo crear: ' + e.message; })
     .then(function(){ $('genBtn').disabled = false; });

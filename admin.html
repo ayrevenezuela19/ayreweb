@@ -40,6 +40,7 @@
   <p style="margin:.9rem 0 0"><a href="#" id="forgot" style="color:var(--moss);font-weight:600">¿Olvidaste tu contraseña?</a></p>
   <p class="err" id="loginErr"></p>
   <p class="ok" id="loginOk"></p>
+  <p id="loginOut" hidden><a href="#" id="loginOutLink" style="color:var(--moss);font-weight:600">Cerrar la sesión actual</a></p>
 </div>
 
 <div id="panel" hidden>
@@ -112,17 +113,21 @@
       .catch(function(err){ $('loginErr').textContent = 'No se pudo enviar el correo: ' + err.message; });
   };
   $('outBtn').onclick = function(){ auth.signOut(); };
+  $('loginOutLink').onclick = function(e){ e.preventDefault(); auth.signOut(); $('loginErr').textContent = ''; };
 
+  /* El panel NO cierra la sesión por su cuenta: la sesión se comparte con Mi Ayre Lab y cerrarla aquí sacaba a la persona de allá. */
   auth.onAuthStateChanged(function(u){
     var ok = u && u.emailVerified && (u.email || '').toLowerCase() === ADMIN;
     $('loginCard').hidden = !!ok; $('panel').hidden = !ok;
     if (u && !ok){
       var esAdmin = (u.email || '').toLowerCase() === ADMIN;
       if (esAdmin && !u.emailVerified){
-        u.sendEmailVerification().then(function(){ $('loginErr').textContent = 'Tu correo todavía no está confirmado. Te enviamos un correo de confirmación: ábrelo y vuelve a entrar.'; }).catch(function(){ $('loginErr').textContent = 'Tu correo todavía no está confirmado. Pide el correo de confirmación desde Mi Ayre Lab.'; }).then(function(){ auth.signOut(); });
-      } else { $('loginErr').textContent = 'Esta cuenta no tiene permiso para crear códigos.'; auth.signOut(); }
-    }
+        u.sendEmailVerification().then(function(){ $('loginErr').textContent = 'Tu correo todavía no está confirmado. Te enviamos un correo de confirmación: ábrelo y vuelve a entrar.'; }).catch(function(){ $('loginErr').textContent = 'Tu correo todavía no está confirmado. Pide el correo de confirmación desde Mi Ayre Lab.'; });
+      } else { $('loginErr').textContent = 'Esta cuenta no es la administradora. Para entrar aquí usa ' + ADMIN + ' (puedes cerrar la sesión actual abajo).'; }
+      $('loginOut').hidden = false;
+    } else { $('loginOut').hidden = true; }
     if (ok) u.getIdToken(true).then(function(){ loadList(); loadSol(); });
+  });
   });
 
   function newCode(){

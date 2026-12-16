@@ -51,6 +51,18 @@
     <p class="err" id="aulasErr"></p>
   </div>
   <div class="card" style="max-width:760px">
+    <h1>Inscritas y descargas</h1>
+    <p class="used">Baja la información en un archivo que abre Excel. Se actualiza cada vez que lo descargas.</p>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin:.6rem 0">
+      <button id="dlIns" style="margin:0">Descargar inscritas (Excel)</button>
+      <button id="dlPer" class="ghost" style="margin:0">Descargar todas las registradas</button>
+      <button id="dlVer" class="ghost" style="margin:0">Ver tabla aquí</button>
+    </div>
+    <p class="used" id="dlEst"></p>
+    <div id="insTabla" style="overflow:auto;max-height:420px"></div>
+    <p class="err" id="dlErr"></p>
+  </div>
+  <div class="card" style="max-width:760px">
     <h1>Solicitudes de pago</h1>
     <p id="solVacio" class="used">No hay solicitudes pendientes.</p>
     <div id="solLista"></div>
@@ -221,6 +233,65 @@
       return b.commit();
     });
   }
+
+
+  /* ---- Inscritas y descargas ---- */
+  function fx(t){ if (!t) return ''; var d = t.toDate ? t.toDate() : new Date(t); if (isNaN(d)) return ''; return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear(); }
+  function csv(cols, rows){
+    function q(v){ v = v == null ? '' : String(v); if (/^="[^"]*"$/.test(v)) return v; return /[";\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+    return '\ufeff' + [cols.map(function(c){ return q(c.t); }).join(';')].concat(rows.map(function(r){ return cols.map(function(c){ return q(r[c.k]); }).join(';'); })).join('\r\n');
+  }
+  function bajar(nombre, texto){
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([texto], { type: 'text/csv;charset=utf-8' }));
+    a.download = nombre; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  function txt(v){ return v ? '="' + String(v).replace(/"/g, '') + '"' : ''; }
+  var COLS_INS = [
+    {k:'nombre',t:'Nombre'},{k:'apellido',t:'Apellido'},{k:'email',t:'Correo'},{k:'telefono',t:'Teléfono'},{k:'cedula',t:'Cédula'},
+    {k:'plan',t:'Plan'},{k:'club',t:'Club'},{k:'estado_sol',t:'Estado del pago'},{k:'referencia',t:'Referencia'},{k:'fechaPago',t:'Fecha del pago'},
+    {k:'accesoHasta',t:'Acceso hasta'},{k:'fechaNac',t:'Fecha de nacimiento'},{k:'estado',t:'Estado (región)'},{k:'agencia',t:'Agencia de envío'},{k:'codAgencia',t:'Código de agencia'},{k:'direccion',t:'Dirección'}
+  ];
+  var COLS_PER = [
+    {k:'nombre',t:'Nombre'},{k:'apellido',t:'Apellido'},{k:'email',t:'Correo'},{k:'telefono',t:'Teléfono'},{k:'cedula',t:'Cédula'},
+    {k:'fechaNac',t:'Fecha de nacimiento'},{k:'estado',t:'Estado (región)'},{k:'agencia',t:'Agencia de envío'},{k:'codAgencia',t:'Código de agencia'},{k:'direccion',t:'Dirección'}
+  ];
+  function traer(){
+    return Promise.all([db.collection('perfiles').get(), db.collection('solicitudes').get(), db.collection('enrollments').get()]).then(function(r){
+      var per = {}, acc = {};
+      r[0].forEach(function(d){ var x = d.data(); per[d.id] = x; });
+      r[2].forEach(function(d){ var x = d.data(); acc[(x.email || '').toLowerCase() + '__' + x.courseId] = x.expiresAt ? fx(x.expiresAt) : 'Sin vencimiento'; });
+      var perRows = Object.keys(per).map(function(id){ var p = per[id]; return { nombre:p.nombre, apellido:p.apellido, email:p.email, telefono:txt(p.telefono), cedula:p.cedula, fechaNac:p.fechaNacimiento, estado:p.estado, agencia:p.agencia, codAgencia:txt(p.codigoAgencia), direccion:p.direccion }; })
+        .sort(function(a, b){ return (a.nombre || '').localeCompare(b.nombre || ''); });
+      var insRows = r[1].docs.map(function(d){
+        var x = d.data(), p = per[x.uid] || {}, dt = x.datos || {}, c = x.clubId ? window.AYRE_CLUB_POR_ID(x.clubId) : null;
+        return { _t: x.createdAt ? x.createdAt.seconds : 0,
+          nombre: p.nombre || dt.nombre || x.nombre || '', apellido: p.apellido || dt.apellido || '', email: x.email,
+          telefono: txt(dt.telefono || p.telefono), cedula: dt.cedula || p.cedula || '',
+          plan: x.planName || x.planId, club: c ? c.mes + ' ' + c.anio + ': ' + c.nombre : '',
+          estado_sol: ({pendiente:'En revisión', aprobada:'Aprobada', rechazada:'Rechazada'})[x.status] || x.status,
+          referencia: x.referencia, fechaPago: fx(x.createdAt), accesoHasta: x.status === 'aprobada' ? (acc[(x.email || '').toLowerCase() + '__' + (x.clubId || x.planId)] || '') : '',
+          fechaNac: dt.fechaNacimiento || p.fechaNacimiento || '', estado: dt.estado || p.estado || '', agencia: dt.agencia || p.agencia || '',
+          codAgencia: txt(dt.codigoAgencia || p.codigoAgencia), direccion: dt.direccion || p.direccion || '' };
+      }).sort(function(a, b){ return b._t - a._t; });
+      return { per: perRows, ins: insRows };
+    });
+  }
+  function hoy(){ var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function accion(btn, fn){
+    btn.onclick = function(){
+      $('dlErr').textContent = ''; $('dlEst').textContent = 'Preparando…'; btn.disabled = true;
+      traer().then(fn).catch(function(e){ $('dlEst').textContent = ''; $('dlErr').textContent = 'No se pudo: ' + e.message; }).then(function(){ btn.disabled = false; });
+    };
+  }
+  accion($('dlIns'), function(d){ bajar('inscritas-ayre-' + hoy() + '.csv', csv(COLS_INS, d.ins)); $('dlEst').textContent = d.ins.length + ' pagos descargados.'; });
+  accion($('dlPer'), function(d){ bajar('registradas-ayre-' + hoy() + '.csv', csv(COLS_PER, d.per)); $('dlEst').textContent = d.per.length + ' personas descargadas.'; });
+  accion($('dlVer'), function(d){
+    var t = document.createElement('table'), h = '<thead><tr>' + ['Nombre','Correo','Teléfono','Plan / Club','Pago','Acceso hasta'].map(function(x){ return '<th>' + x + '</th>'; }).join('') + '</tr></thead><tbody>';
+    var esc = function(v){ return String(v == null ? '' : v).replace(/[&<>"]/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]; }).replace(/^="|"$/g, ''); };
+    d.ins.forEach(function(r){ h += '<tr><td>' + esc(r.nombre + ' ' + r.apellido) + '</td><td>' + esc(r.email) + '</td><td>' + esc(r.telefono) + '</td><td>' + esc(r.club || r.plan) + '</td><td>' + esc(r.estado_sol) + '</td><td>' + esc(r.accesoHasta) + '</td></tr>'; });
+    t.innerHTML = h + '</tbody>'; var box = $('insTabla'); box.innerHTML = ''; box.appendChild(t);
+    $('dlEst').textContent = d.ins.length ? d.ins.length + ' pagos.' : 'Todavía no hay pagos registrados.';
+  });
 
   function loadList(){
     db.collection('codes').orderBy('createdAt', 'desc').limit(30).get().then(function(snap){

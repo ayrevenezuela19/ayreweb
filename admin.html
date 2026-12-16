@@ -127,8 +127,7 @@
       $('loginOut').hidden = false;
     } else { $('loginOut').hidden = true; }
     if (ok) u.getIdToken(true).then(function(){ loadList(); loadSol(); });
-  });
-  });
+  });;
 
   function newCode(){
     var A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', b = new Uint32Array(8), s = '';

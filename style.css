@@ -1300,3 +1300,11 @@ a.aliado:hover,.aliado:hover{transform:translateY(-2px)}
 .aliado:hover img{transform:scale(1.03)}
 .aliado:nth-child(2) img{height:90px}
 @media(max-width:700px){.aliados{padding:3rem 0}.aliado{height:110px}.aliado:nth-child(2) img{height:70px}.aliados-fila{gap:1.5rem 2rem}}
+
+/* Catálogo en la tienda */
+.catalogo-band .wrap{ justify-content: flex-start; gap: 2.5rem; flex-wrap: nowrap; }
+.catalogo-cover{ flex: none; width: 180px; border-radius: 10px; overflow: hidden; box-shadow: 0 14px 30px rgba(0,0,0,.25); transform: rotate(-3deg); transition: transform .2s; }
+.catalogo-cover:hover{ transform: rotate(0deg) scale(1.03); }
+.catalogo-cover img{ display: block; width: 100%; height: auto; }
+.catalogo-actions{ display: flex; gap: .8rem; flex-wrap: wrap; margin-top: 1.2rem; }
+@media (max-width: 760px){ .catalogo-band .wrap{ flex-direction: column; align-items: flex-start; flex-wrap: wrap; } .catalogo-cover{ width: 150px; } }

@@ -1301,10 +1301,12 @@ a.aliado:hover,.aliado:hover{transform:translateY(-2px)}
 .aliado:nth-child(2) img{height:90px}
 @media(max-width:700px){.aliados{padding:3rem 0}.aliado{height:110px}.aliado:nth-child(2) img{height:70px}.aliados-fila{gap:1.5rem 2rem}}
 
-/* Catálogo en la tienda */
-.catalogo-band .wrap{ justify-content: flex-start; gap: 2.5rem; flex-wrap: nowrap; }
-.catalogo-cover{ flex: none; width: 180px; border-radius: 10px; overflow: hidden; box-shadow: 0 14px 30px rgba(0,0,0,.25); transform: rotate(-3deg); transition: transform .2s; }
-.catalogo-cover:hover{ transform: rotate(0deg) scale(1.03); }
-.catalogo-cover img{ display: block; width: 100%; height: auto; }
-.catalogo-actions{ display: flex; gap: .8rem; flex-wrap: wrap; margin-top: 1.2rem; }
-@media (max-width: 760px){ .catalogo-band .wrap{ flex-direction: column; align-items: flex-start; flex-wrap: wrap; } .catalogo-cover{ width: 150px; } }
+/* Catálogo en la tienda: banner pequeño */
+.cat-banner{ display: flex; align-items: center; gap: 1rem; max-width: 760px; margin: 1.5rem auto; padding: .7rem 1rem; background: var(--panel, #F3F6EE); border: 1.5px solid var(--leaf); border-radius: 14px; text-decoration: none; color: var(--forest); transition: transform .15s, box-shadow .15s; }
+.cat-banner:hover{ transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,.1); }
+.cat-banner img{ width: 46px; height: 61px; object-fit: cover; border-radius: 5px; flex: none; box-shadow: 0 3px 8px rgba(0,0,0,.18); }
+.cat-banner-text{ display: flex; flex-direction: column; line-height: 1.3; flex: 1; }
+.cat-banner-text b{ font-size: 1rem; }
+.cat-banner-text span{ font-size: .85rem; opacity: .8; }
+.cat-banner-btn{ flex: none; background: var(--forest); color: var(--paper); border-radius: 999px; padding: .5em 1.1em; font-size: .85rem; font-weight: 700; }
+@media (max-width: 760px){ .cat-banner{ margin: 1rem; } .cat-banner-btn{ padding: .45em .8em; font-size: .78rem; } }

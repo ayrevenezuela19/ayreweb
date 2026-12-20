@@ -57,6 +57,7 @@
       <button id="dlIns" style="margin:0">Descargar inscritas (Excel)</button>
       <button id="dlPer" class="ghost" style="margin:0">Descargar todas las registradas</button>
       <button id="dlVer" class="ghost" style="margin:0">Ver tabla aquí</button>
+      <button id="syncClubs" class="ghost" style="margin:0">Reparar accesos de Clubs</button>
     </div>
     <p class="used" id="dlEst"></p>
     <div id="insTabla" style="overflow:auto;max-height:420px"></div>
@@ -292,6 +293,23 @@
     t.innerHTML = h + '</tbody>'; var box = $('insTabla'); box.innerHTML = ''; box.appendChild(t);
     $('dlEst').textContent = d.ins.length ? d.ins.length + ' pagos.' : 'Todavía no hay pagos registrados.';
   });
+
+
+  /* Revisa los pagos aprobados y crea el acceso al aula de cada Club si falta (pagos aprobados antes de que existieran las aulas). */
+  $('syncClubs').onclick = function(){
+    var btn = this; btn.disabled = true; $('dlErr').textContent = ''; $('dlEst').textContent = 'Revisando…';
+    db.collection('solicitudes').where('status', '==', 'aprobada').get().then(function(snap){
+      var b = db.batch(), n = 0, ts = firebase.firestore.FieldValue.serverTimestamp();
+      snap.forEach(function(d){
+        var x = d.data(); if (!x.clubId) return;
+        var c = window.AYRE_CLUB_POR_ID(x.clubId); if (!c) return;
+        var email = (x.email || '').toLowerCase();
+        b.set(db.collection('enrollments').doc(email + '__' + x.clubId), { email: email, courseId: x.clubId, code: 'pago-movil', createdAt: ts, expiresAt: c.fin }, { merge: true }); n++;
+      });
+      if (!n){ $('dlEst').textContent = 'No hay pagos de Club aprobados para reparar.'; return; }
+      return b.commit().then(function(){ $('dlEst').textContent = 'Listo: se revisaron ' + n + ' pago(s) de Club. Pídeles recargar Mi Ayre Lab.'; });
+    }).catch(function(e){ $('dlEst').textContent = ''; $('dlErr').textContent = 'No se pudo: ' + e.message; }).then(function(){ btn.disabled = false; });
+  };
 
   function loadList(){
     db.collection('codes').orderBy('createdAt', 'desc').limit(30).get().then(function(snap){

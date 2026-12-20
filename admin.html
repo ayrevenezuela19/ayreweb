@@ -45,6 +45,13 @@
 
 <div id="panel" hidden>
   <div class="card" style="max-width:760px">
+    <h1>Dinámica de Navidad · La fórmula del Club</h1>
+    <p class="used">Quién registró su ingrediente en <a href="formula-navidad.html" target="_blank">formula-navidad.html</a>. Al abrir este panel se publica el avance en la página. Cada una que aparece aquí se lleva su regalito.</p>
+    <div id="navLista">Cargando…</div>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin:.6rem 0"><button id="navPub" class="ghost" style="margin:0">Actualizar avance</button></div>
+    <p class="err" id="navErr"></p>
+  </div>
+  <div class="card" style="max-width:760px">
     <h1>Aulas de Telegram</h1>
     <p class="used">Pega el enlace de invitación de cada Club (empieza con https://t.me/). Solo lo ven quienes tienen ese Club activo.</p>
     <div id="aulasLista"></div>
@@ -160,7 +167,7 @@
       } else { $('loginErr').textContent = 'Esta cuenta no es la administradora. Para entrar aquí usa ' + ADMIN + ' (puedes cerrar la sesión actual abajo).'; }
       $('loginOut').hidden = false;
     } else { $('loginOut').hidden = true; }
-    if (ok) u.getIdToken(true).then(function(){ loadList(); loadSol(); loadAulas(); loadClase(); });
+    if (ok) u.getIdToken(true).then(function(){ loadList(); loadSol(); loadAulas(); loadClase(); loadNavidad(); });
   });;
 
   function newCode(){
@@ -363,6 +370,27 @@
     }).catch(function(e){ $('renErr').textContent = 'No se pudo: ' + e.message; }).then(function(){ btn.disabled = false; });
   };
 
+
+  /* ---- Dinámica de Navidad: lee perfiles con formulaNavidad y publica el avance en clase/formulaNavidad ---- */
+  function loadNavidad(){
+    $('navErr').textContent = '';
+    db.collection('perfiles').get().then(function(r){
+      var filas = [], mapa = {};
+      r.forEach(function(d){ var x = d.data(), f = x.formulaNavidad; if (!f || !f.ingrediente) return;
+        var nom = ((x.nombre || '') + ' ' + (x.apellido || '')).trim() || f.nombre || x.email;
+        filas.push({ ing: f.ingrediente, nom: nom, tel: x.telefono || '', email: x.email || '', t: f.fecha && f.fecha.seconds ? f.fecha.seconds : 0 });
+        if (!mapa[f.ingrediente]) mapa[f.ingrediente] = f.nombre || (x.nombre || '').trim();
+      });
+      filas.sort(function(a, b){ return a.t - b.t; });
+      var esc = function(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+      $('navLista').innerHTML = filas.length ? '<p><b>' + filas.length + '</b> registradas · ' + Object.keys(mapa).length + ' de 20 ingredientes</p><table style="width:100%;border-collapse:collapse;font-size:.9rem">' +
+        '<tr><th style="text-align:left">Ingrediente</th><th style="text-align:left">Nombre</th><th style="text-align:left">Teléfono</th><th style="text-align:left">Correo</th></tr>' +
+        filas.map(function(f){ return '<tr><td><b>' + esc(f.ing) + '</b></td><td>' + esc(f.nom) + '</td><td>' + esc(f.tel) + '</td><td>' + esc(f.email) + '</td></tr>'; }).join('') + '</table>'
+        : '<p class="used">Todavía nadie ha registrado su ingrediente.</p>';
+      return db.collection('clase').doc('formulaNavidad').set({ ingredientes: mapa, actualizado: firebase.firestore.FieldValue.serverTimestamp() });
+    }).catch(function(e){ $('navErr').textContent = 'No se pudo leer o publicar: ' + e.message; });
+  }
+  $('navPub').onclick = loadNavidad;
   /* ---- Clase de la membresía ---- */
   function loadClase(){ db.collection('clase').doc('actual').get().then(function(d){
     if (!d.exists){ $('clEst').textContent = 'Todavía no hay clase guardada.'; return; } $('clEst').textContent = 'Clase guardada.'; var x = d.data(); $('clTit').value = x.titulo || ''; $('clUrl').value = x.url || '';

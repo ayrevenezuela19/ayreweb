@@ -298,6 +298,7 @@
   function route(u){
     if(!u){ show('auth'); return; }
     if(!u.emailVerified){ $('vMail').textContent=u.email; show('verify'); return; }
+    try{ var vv=sessionStorage.getItem('ayre-volver'); if(vv && /^[a-z0-9-]+\.html$/.test(vv)){ sessionStorage.removeItem('ayre-volver'); location.href=vv; return; } }catch(e){}
     $('hMail').textContent=u.email; show('home'); load();
     $('ayreBanner').hidden = false; if (window.montarBanner && !jardinListo){ jardinListo = true; window.montarBanner($('ayreBanner')); }
   }

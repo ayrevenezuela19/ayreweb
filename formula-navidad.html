@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>La fórmula de la Navidad — Club de Química Natural · Productos Ayre</title>
+<meta name="description" content="Dinámica de Navidad del Club de Química Natural: registra el ingrediente de tu tarjeta y completemos juntas la fórmula del Club.">
+<link rel="stylesheet" href="style.css">
+<style>
+  :root{--rv:#7a1220;--red:#a8323e;--pk:#f3d6dc;--gold:#c9a24a;--cr:#fbf6ef}
+  .nv{min-height:100vh;background:var(--cr);padding:7rem 1rem 4rem}
+  .nv-wrap{max-width:900px;margin:0 auto}
+  .nv-hero{text-align:center;margin-bottom:1.6rem}
+  .nv-hero .ey{font:700 .78rem/1 inherit;letter-spacing:.16em;text-transform:uppercase;color:var(--moss)}
+  .nv-hero h1{font-size:clamp(2rem,6vw,3.2rem);color:var(--rv);margin:.4rem 0 .5rem;line-height:1.05}
+  .nv-hero h1 em{color:var(--red)}
+  .nv-hero p{max-width:620px;margin:0 auto;color:#4a3b3d}
+  .nv-card{background:#fff;border-radius:18px;padding:1.6rem;box-shadow:0 10px 36px rgba(122,18,32,.08);margin-bottom:1.4rem;border:1px solid #f0e2e4}
+  .nv-card h2{margin:0 0 .4rem;color:var(--rv);font-size:1.3rem}
+  .nv-card p{margin:.2rem 0;color:#4a3b3d}
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.8rem;margin-top:.8rem}
+  .step{background:var(--cr);border-radius:12px;padding:.9rem}
+  .step b{display:block;color:var(--rv);font-size:1.6rem;line-height:1}
+  .step span{font-size:.9rem;color:#4a3b3d}
+  .btn{display:inline-block;margin-top:1rem;background:var(--rv);color:#fff;border:0;border-radius:10px;padding:.85rem 1.3rem;font:600 .95rem inherit;cursor:pointer;text-decoration:none}
+  .btn:disabled{opacity:.5;cursor:default}
+  .btn.ghost{background:#fff;color:var(--rv);border:1px solid var(--rv)}
+  .ings{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.55rem;margin-top:1rem}
+  .ing{border:1.5px solid #ead2d6;background:#fff;border-radius:12px;padding:.7rem .5rem;text-align:center;cursor:pointer;font:600 .95rem inherit;color:var(--rv);transition:.15s}
+  .ing:hover{border-color:var(--red)}
+  .ing.sel{background:var(--rv);color:#fff;border-color:var(--rv)}
+  .ing small{display:block;font-weight:400;font-size:.72rem;color:#8a6f73;margin-top:.15rem}
+  .ing.sel small{color:var(--pk)}
+  .board{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.6rem;margin-top:1rem}
+  .slot{border-radius:14px;padding:.8rem .6rem;text-align:center;border:1.5px dashed #e2c9cd;color:#b69ca0;background:#fff}
+  .slot svg{width:34px;height:34px;display:block;margin:0 auto .3rem}
+  .slot b{display:block;font-size:.95rem}
+  .slot small{display:block;font-size:.75rem;min-height:1em}
+  .slot.on{border:1.5px solid var(--gold);background:linear-gradient(180deg,#fff,#fdf3e1);color:var(--rv)}
+  .slot.on small{color:var(--moss)}
+  .bar{height:12px;border-radius:99px;background:#f1e4e6;overflow:hidden;margin:.6rem 0 .2rem}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--gold));width:0;transition:width .6s}
+  .ok{color:var(--moss);font-weight:600;margin-top:.8rem}
+  .err{color:#b3261e;font-size:.92rem;min-height:1.2em;margin-top:.6rem}
+  .done{background:var(--rv);color:#fff}
+  .done h2,.done p{color:#fff}
+  .gift{font-size:2rem}
+</style>
+</head>
+<body>
+<header class="site" id="siteHeader">
+  <div class="wrap">
+    <a href="index.html" class="logo"><img src="logo.png" alt="Productos Ayre"></a>
+    <button class="nav-toggle" aria-label="Abrir menú" onclick="document.querySelector('nav.main').classList.toggle('open')">☰</button>
+    <nav class="main">
+      <a href="index.html">Inicio</a>
+      <a href="ayre-lab.html">Ayre Lab</a>
+      <a href="mi-ayre-lab.html">Mi Ayre Lab</a>
+      <a href="tienda.html" class="accent">Tienda</a>
+    </nav>
+  </div>
+</header>
+
+<main class="nv"><div class="nv-wrap">
+  <div class="nv-hero">
+    <div class="ey">Club de Química Natural · Dinámica de Navidad</div>
+    <h1>La fórmula de la <em>Navidad</em></h1>
+    <p>En tu envío llegó una tarjetica con un ingrediente especial. Regístralo aquí antes del <b>31 de diciembre</b> y entre todas completamos la fórmula del Club. Cada una que registre su ingrediente se lleva un regalito.</p>
+  </div>
+
+  <div class="nv-card">
+    <h2>¿Cómo participo?</h2>
+    <div class="steps">
+      <div class="step"><b>1</b><span>Busca el sticker de tu tarjeta: ese es tu ingrediente.</span></div>
+      <div class="step"><b>2</b><span>Entra o crea tu cuenta gratis en Mi Ayre Lab.</span></div>
+      <div class="step"><b>3</b><span>Elige tu ingrediente aquí abajo y guárdalo.</span></div>
+      <div class="step"><b>4</b><span>Mira cómo se completa la fórmula del Club.</span></div>
+    </div>
+  </div>
+
+  <div class="nv-card" id="cOut" hidden>
+    <h2>Entra para registrar tu ingrediente</h2>
+    <p>Usamos tu cuenta de Mi Ayre Lab, así sabemos quién eres y a quién le toca el regalito. Si todavía no tienes cuenta, créala: es gratis y ahí también encuentras material y la programación de los Clubs 2027.</p>
+    <a class="btn" id="goLogin" href="mi-ayre-lab.html">Entrar o crear mi cuenta</a>
+  </div>
+
+  <div class="nv-card" id="cVerify" hidden>
+    <h2>Confirma tu correo</h2>
+    <p>Te enviamos un correo de confirmación a <b id="vMail"></b>. Ábrelo, confírmalo y vuelve a esta página.</p>
+    <a class="btn ghost" href="mi-ayre-lab.html">Ir a Mi Ayre Lab</a>
+  </div>
+
+  <div class="nv-card" id="cForm" hidden>
+    <h2 id="hola">¡Hola!</h2>
+    <p>¿Qué ingrediente te tocó en tu tarjeta?</p>
+    <div class="ings" id="ings"></div>
+    <button class="btn" id="save" disabled>Guardar mi ingrediente</button>
+    <p class="err" id="err"></p>
+  </div>
+
+  <div class="nv-card done" id="cDone" hidden>
+    <div class="gift">🎁</div>
+    <h2>¡Listo! Tu ingrediente es <span id="miIng"></span></h2>
+    <p>Ya eres parte de la fórmula de la Navidad del Club. Tu regalito te lo hacemos llegar en el próximo envío. ¿Te equivocaste? <a href="#" id="cambiar" style="color:var(--pk)">Cambiar mi ingrediente</a></p>
+  </div>
+
+  <div class="nv-card" id="cClosed" hidden>
+    <h2>La dinámica cerró el 31 de diciembre</h2>
+    <p>¡Gracias por participar! Aquí abajo puedes ver cómo quedó la fórmula del Club.</p>
+  </div>
+
+  <div class="nv-card">
+    <h2>La fórmula del Club</h2>
+    <p id="prog">Cargando…</p>
+    <div class="bar"><i id="barI"></i></div>
+    <div class="board" id="board"></div>
+  </div>
+
+  <p style="text-align:center;color:#6b5a5d;font-size:.9rem">¿Dudas? Escríbenos por WhatsApp al <a href="https://wa.me/584247535665" style="color:var(--rv)">+58 424 753 5665</a>.</p>
+</div></main>
+
+<footer class="site"><div class="wrap"><p>© 2026 Productos Ayre. Química verde y bienestar.</p></div></footer>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+(function(){
+  var firebaseConfig = {
+    apiKey: "AIzaSyBTOz3z6VmuVw7GpK3D7E4Rc7h9qwOJ758",
+    authDomain: "escalamiento-lote.firebaseapp.com",
+    projectId: "escalamiento-lote",
+    storageBucket: "escalamiento-lote.firebasestorage.app",
+    messagingSenderId: "229008216300",
+    appId: "1:229008216300:web:8aeaa5abdca64450bb15c9"
+  };
+  firebase.initializeApp(firebaseConfig);
+  var auth = firebase.auth(), db = firebase.firestore();
+  var $ = function(i){ return document.getElementById(i); };
+  /* Los 20 ingredientes de los stickers de la tarjeta, con su instrumento. */
+  var ING = [['Amor','bal'],['Paz','erl'],['Alegría','tube'],['Felicidad','beaker'],['Gratitud','erl'],['Calma','bal'],['Esperanza','tube'],['Abundancia','beaker'],
+             ['Salud','bal'],['Ternura','erl'],['Ilusión','tube'],['Unión','beaker'],['Creatividad','bal'],['Armonía','erl'],['Valentía','tube'],['Generosidad','beaker'],
+             ['Bienestar','bal'],['Luz','erl'],['Confianza','tube'],['Magia','beaker']];
+  var CIERRE = new Date(2027, 0, 1, 0, 0, 0); /* hasta el 31 de diciembre de 2026 a medianoche */
+  var cerrado = new Date() >= CIERRE;
+  var ICO = {
+    bal:'<circle cx="16" cy="21" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 4h6M14 4v9M18 4v9" stroke="currentColor" stroke-width="2" fill="none"/>',
+    erl:'<path d="M12 4h8M13 4v8L6 27h20L19 12V4" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/>',
+    tube:'<path d="M12 3h8M13 3v22a3 3 0 0 0 6 0V3" stroke="currentColor" stroke-width="2" fill="none"/>',
+    beaker:'<path d="M8 5h16M9 5v20a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V5" stroke="currentColor" stroke-width="2" fill="none"/>'
+  };
+  var elegido = null, miActual = null;
+
+  function pintarOpciones(){
+    $('ings').innerHTML = ING.map(function(x){ return '<button type="button" class="ing' + (elegido === x[0] ? ' sel' : '') + '" data-i="' + x[0] + '">' + x[0] + '</button>'; }).join('');
+    Array.prototype.forEach.call(document.querySelectorAll('.ing'), function(b){
+      b.onclick = function(){ elegido = this.getAttribute('data-i'); $('save').disabled = false; pintarOpciones(); };
+    });
+  }
+  function pintarTablero(mapa){
+    mapa = mapa || {};
+    var n = 0;
+    $('board').innerHTML = ING.map(function(x){
+      var quien = mapa[x[0]]; if (quien) n++;
+      return '<div class="slot' + (quien ? ' on' : '') + '"><svg viewBox="0 0 32 32">' + ICO[x[1]] + '</svg><b>' + x[0] + '</b><small>' + (quien ? '✓ ' + esc(quien) : 'por registrar') + '</small></div>';
+    }).join('');
+    $('prog').textContent = n + ' de ' + ING.length + ' ingredientes registrados' + (n === ING.length ? ' · ¡Fórmula completa! 🎄' : '');
+    $('barI').style.width = (100 * n / ING.length) + '%';
+  }
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function cargarTablero(){
+    /* El avance lo publica el panel de administración en clase/formulaNavidad. */
+    db.collection('clase').doc('formulaNavidad').get().then(function(d){
+      var m = d.exists ? (d.data().ingredientes || {}) : {};
+      if (miActual && !m[miActual.ingrediente]) m[miActual.ingrediente] = miActual.nombre || 'Tú';
+      pintarTablero(m);
+    }).catch(function(){
+      var m = {}; if (miActual) m[miActual.ingrediente] = miActual.nombre || 'Tú';
+      pintarTablero(m);
+    });
+  }
+  function mostrar(id){ ['cOut','cVerify','cForm','cDone','cClosed'].forEach(function(k){ $(k).hidden = k !== id; }); }
+
+  $('goLogin').onclick = function(){ try{ sessionStorage.setItem('ayre-volver', 'formula-navidad.html'); }catch(e){} };
+
+  auth.onAuthStateChanged(function(u){
+    if (!u){ mostrar(cerrado ? 'cClosed' : 'cOut'); miActual = null; cargarTablero(); return; }
+    if (!u.emailVerified){ $('vMail').textContent = u.email; mostrar('cVerify'); cargarTablero(); return; }
+    db.collection('perfiles').doc(u.uid).get().then(function(d){
+      var p = d.exists ? d.data() : {};
+      var nombre = ((p.nombre || '') + ' ' + ((p.apellido || '').charAt(0) ? (p.apellido || '').charAt(0) + '.' : '')).trim() || (u.displayName || '').split(' ')[0] || '';
+      $('hola').textContent = nombre ? '¡Hola, ' + (p.nombre || nombre) + '!' : '¡Hola!';
+      if (p.formulaNavidad && p.formulaNavidad.ingrediente){
+        miActual = { ingrediente: p.formulaNavidad.ingrediente, nombre: nombre };
+        $('miIng').textContent = p.formulaNavidad.ingrediente; mostrar('cDone');
+        if (cerrado) $('cambiar').parentNode.lastChild.textContent = '';
+      } else { mostrar(cerrado ? 'cClosed' : 'cForm'); }
+      pintarOpciones(); cargarTablero();
+      $('save').onclick = function(){
+        if (!elegido || cerrado) return;
+        var b = this; b.disabled = true; $('err').textContent = '';
+        db.collection('perfiles').doc(u.uid).set({ uid: u.uid, email: (u.email || '').toLowerCase(),
+          formulaNavidad: { ingrediente: elegido, nombre: nombre, fecha: firebase.firestore.FieldValue.serverTimestamp() } }, { merge: true })
+        .then(function(){ miActual = { ingrediente: elegido, nombre: nombre }; $('miIng').textContent = elegido; mostrar('cDone'); cargarTablero(); })
+        .catch(function(e){ $('err').textContent = 'No se pudo guardar: ' + ((e && e.message) || 'error') + '. Escríbenos por WhatsApp y lo registramos por ti.'; b.disabled = false; });
+      };
+    }).catch(function(){ mostrar('cForm'); pintarOpciones(); cargarTablero(); });
+  });
+  $('cambiar').onclick = function(e){ e.preventDefault(); if (cerrado) return; elegido = miActual ? miActual.ingrediente : null; $('save').disabled = !elegido; pintarOpciones(); mostrar('cForm'); };
+  pintarTablero({});
+})();
+</script>
+</body>
+</html>

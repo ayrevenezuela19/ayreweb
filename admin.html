@@ -160,7 +160,7 @@
       } else { $('loginErr').textContent = 'Esta cuenta no es la administradora. Para entrar aquí usa ' + ADMIN + ' (puedes cerrar la sesión actual abajo).'; }
       $('loginOut').hidden = false;
     } else { $('loginOut').hidden = true; }
-    if (ok) u.getIdToken(true).then(function(){ loadList(); loadSol(); loadAulas(); });
+    if (ok) u.getIdToken(true).then(function(){ loadList(); loadSol(); loadAulas(); loadClase(); });
   });;
 
   function newCode(){
@@ -364,10 +364,10 @@
   };
 
   /* ---- Clase de la membresía ---- */
-  db.collection('clase').doc('actual').get().then(function(d){
-    if (!d.exists) return; var x = d.data(); $('clTit').value = x.titulo || ''; $('clUrl').value = x.url || '';
+  function loadClase(){ db.collection('clase').doc('actual').get().then(function(d){
+    if (!d.exists){ $('clEst').textContent = 'Todavía no hay clase guardada.'; return; } $('clEst').textContent = 'Clase guardada.'; var x = d.data(); $('clTit').value = x.titulo || ''; $('clUrl').value = x.url || '';
     if (x.cuando && x.cuando.toDate){ var c = x.cuando.toDate(), z = function(n){ return ('0' + n).slice(-2); }; $('clCuando').value = c.getFullYear() + '-' + z(c.getMonth() + 1) + '-' + z(c.getDate()) + 'T' + z(c.getHours()) + ':' + z(c.getMinutes()); }
-  }).catch(function(){});
+  }).catch(function(e){ $('clEst').textContent = 'No se pudo leer: ' + e.message; }); }
   $('clSave').onclick = function(){
     var u = $('clUrl').value.trim(), st = $('clEst'); st.textContent = ''; st.style.color = '';
     if (!$('clTit').value.trim() || !$('clCuando').value){ st.textContent = 'Escribe el título y la fecha.'; st.style.color = '#b3261e'; return; }

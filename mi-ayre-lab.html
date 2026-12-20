@@ -138,6 +138,11 @@
       <div style="text-align:right"><p id="hMail"></p><button class="a-link" id="hOut" type="button" style="padding-top:.2rem">Cerrar sesión</button></div>
     </div>
 
+    <a id="navBox" href="formula-navidad.html" hidden style="display:none;align-items:center;gap:1rem;margin:1rem 0;padding:1rem 1.2rem;border-radius:14px;background:#7a1220;color:#fff;text-decoration:none;box-shadow:0 6px 20px rgba(122,18,32,.25)">
+      <span style="font-size:1.8rem;line-height:1">🎄</span>
+      <span style="flex:1"><b style="display:block;font-size:1.05rem">La fórmula de la Navidad</b><span id="navTxt" style="font-size:.9rem;opacity:.9">Registra el ingrediente de tu tarjeta antes del 31 de diciembre y llévate un regalito.</span></span>
+      <span id="navBtn" style="background:#fff;color:#7a1220;border-radius:10px;padding:.6rem 1rem;font-weight:700;white-space:nowrap">Registrar</span>
+    </a>
     <div id="claseBox" class="aula" hidden style="margin:1rem 0">
       <b id="claseTit"></b><small id="claseCuando"></small>
       <a class="a-btn" id="claseBtn" target="_blank" rel="noopener" hidden>Entrar a la clase</a>
@@ -299,7 +304,7 @@
     if(!u){ show('auth'); return; }
     if(!u.emailVerified){ $('vMail').textContent=u.email; show('verify'); return; }
     try{ var vv=sessionStorage.getItem('ayre-volver'); if(vv && /^[a-z0-9-]+\.html$/.test(vv)){ sessionStorage.removeItem('ayre-volver'); location.href=vv; return; } }catch(e){}
-    $('hMail').textContent=u.email; show('home'); load();
+    $('hMail').textContent=u.email; show('home'); load(); pintarNavidad();
     $('ayreBanner').hidden = false; if (window.montarBanner && !jardinListo){ jardinListo = true; window.montarBanner($('ayreBanner')); }
   }
   function preseleccion(){
@@ -391,6 +396,15 @@
         else { a.textContent = 'El aula se abre pronto'; a.style.opacity = '.6'; a.style.pointerEvents = 'none'; }
       }).catch(function(){ a.textContent = 'No pudimos cargar el aula. Recarga la página.'; a.style.opacity = '.6'; a.style.pointerEvents = 'none'; });
     });
+  }
+  function pintarNavidad(){
+    var nb=$('navBox'); if(!nb) return;
+    if (new Date() >= new Date(2027,0,1)){ nb.hidden=true; nb.style.display='none'; return; }
+    nb.hidden=false; nb.style.display='flex';
+    db.collection('perfiles').doc(auth.currentUser.uid).get().then(function(d){
+      var f = d.exists && d.data().formulaNavidad;
+      if (f && f.ingrediente){ $('navTxt').textContent='Ya registraste tu ingrediente: '+f.ingrediente+'. Mira cómo va la fórmula del Club.'; $('navBtn').textContent='Ver la fórmula'; }
+    }).catch(function(){});
   }
   function load(){
     cargarPerfil();

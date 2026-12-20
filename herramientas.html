@@ -164,7 +164,7 @@
       if(c.getTime()+3600000<ahora.getTime()){ $('claseCuando').textContent='La próxima clase se publicará pronto.'; $('claseBtn').hidden=true; return; }
       $('claseCuando').textContent=c.toLocaleString('es',{weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit'});
       if(x.url&&/^https:\/\//.test(x.url)){ $('claseBtn').href=x.url; $('claseBtn').hidden=false; } else $('claseBtn').hidden=true;
-    }).catch(function(){});
+    }).catch(function(e){ $('claseBox').hidden=false; $('claseTit').textContent='No pudimos cargar la clase'; $('claseCuando').textContent='Detalle: '+((e&&e.message)||'error'); $('claseBtn').hidden=true; });
   }
 
   auth.onAuthStateChanged(function(u){

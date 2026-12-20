@@ -138,6 +138,11 @@
       <div style="text-align:right"><p id="hMail"></p><button class="a-link" id="hOut" type="button" style="padding-top:.2rem">Cerrar sesión</button></div>
     </div>
 
+    <div id="claseBox" class="aula" hidden style="margin:1rem 0">
+      <b id="claseTit"></b><small id="claseCuando"></small>
+      <a class="a-btn" id="claseBtn" target="_blank" rel="noopener" hidden>Entrar a la clase</a>
+    </div>
+
     <div id="aulaBox" hidden>
       <h2 style="margin:1rem 0 .6rem;font-size:1.25rem;color:var(--moss)">Mis Clubs</h2>
       <div class="aulas" id="aulaList"></div>
@@ -235,7 +240,7 @@
   /* ===== PLANES Y DATOS DE PAGO: edita aquí =====
      precio: lo que se muestra en la tarjeta (déjalo '' si no quieres mostrarlo).
      dias: cuánto dura el acceso al aprobar el pago. */
-  var HERRAMIENTAS = { clave:'herramientas', acceso:'herramientas', nombre:'Solo herramientas', incluye:'Escala tu fórmula y Ficha de formulación, sin Club. Dura 30 días.', precio:'$5', dias:30 };
+  var HERRAMIENTAS = { clave:'herramientas', acceso:'herramientas', nombre:'Solo herramientas', incluye:'Escala tu fórmula y Ficha de formulación, sin Club, más la clase en vivo de la membresía. Vence el día 15 de cada mes.', precio:'$5', dias:30 };
   var PAGO_MOVIL = { banco:'Banesco, Bancamiga o Banco de Venezuela', telefono:'0424-7535665', cedula:'19287022', titular:'' };   /* ← completa estos datos para que se muestren a quien se inscribe */
   var WHATSAPP = 'https://wa.link/o1hj0s';
   var WHATSAPP_NUM = '584247535665';   /* ← tu número de WhatsApp con código de país, solo dígitos. Ej: 584141234567 */
@@ -358,6 +363,17 @@
     }).catch(function(e){ err.textContent='No se pudo guardar: '+((e&&e.message)||'error'); }).then(function(){ b.disabled=false; });
   };
   /* Aulas de Telegram: una por cada Club activo del que la persona es miembro. El enlace vive en Firestore (aulas/<id del club>), no en el código. */
+  function pintarClase(){
+    var ahora = new Date(), ok = ['herramientas','club'].some(function(k){ var o = owned[k]; return o && (!o.exp || o.exp > ahora); });
+    $('claseBox').hidden = true; if (!ok) return;
+    db.collection('clase').doc('actual').get().then(function(d){
+      if (!d.exists) return; var x = d.data(), c = x.cuando && x.cuando.toDate ? x.cuando.toDate() : null; if (!c) return;
+      $('claseBox').hidden = false; $('claseTit').textContent = 'Clase en vivo de la membresía: ' + (x.titulo || '');
+      if (c.getTime() + 3600000 < ahora.getTime()){ $('claseCuando').textContent = 'La próxima clase se publicará pronto.'; $('claseBtn').hidden = true; return; }
+      $('claseCuando').textContent = c.toLocaleString('es', { weekday:'long', day:'numeric', month:'long', hour:'numeric', minute:'2-digit' }) + ' · 30 minutos';
+      if (x.url && /^https:\/\//.test(x.url)){ $('claseBtn').href = x.url; $('claseBtn').hidden = false; } else $('claseBtn').hidden = true;
+    }).catch(function(){});
+  }
   function pintarAulas(){
     var ahora = new Date(), ids = Object.keys(owned).filter(function(k){ return /^club-\d{4}-\d{2}$/.test(k) && (!owned[k].exp || owned[k].exp > ahora); });
     var box = $('aulaList'); box.innerHTML = ''; $('aulaBox').hidden = !ids.length;
@@ -380,7 +396,7 @@
     owned={}; render(); setTimeout(preseleccion,300); pintarPlanes(); pintarPago(); cargarSolicitudes();
     var email=(auth.currentUser.email||'').toLowerCase();
     db.collection('enrollments').where('email','==',email).get().then(function(s){
-      s.forEach(function(d){ var e=d.data().expiresAt; owned[d.data().courseId]={exp:e&&e.toDate?e.toDate():null}; }); render(); pintarPlanes(); pintarAulas();
+      s.forEach(function(d){ var e=d.data().expiresAt; owned[d.data().courseId]={exp:e&&e.toDate?e.toDate():null}; }); render(); pintarPlanes(); pintarAulas(); pintarClase();
     }).catch(function(){ $('rErr').textContent='No pudimos cargar tus accesos. Recarga la página.'; });
   }
 

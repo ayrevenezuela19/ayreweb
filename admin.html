@@ -64,6 +64,21 @@
     <p class="err" id="dlErr"></p>
   </div>
   <div class="card" style="max-width:760px">
+    <h1>Renovaciones</h1>
+    <p class="used">Membresía de herramientas: quién vence el 15 y a quién avisar. Úsalo el día 5 de cada mes.</p>
+    <button id="renBtn" style="margin:.4rem 0">Ver quién debe renovar</button>
+    <div id="renLista"></div>
+    <p class="err" id="renErr"></p>
+  </div>
+  <div class="card" style="max-width:760px">
+    <h1>Clase de la membresía</h1>
+    <p class="used">La ven solo quienes tienen la membresía o un Club activo.</p>
+    <label for="clTit">Título</label><input id="clTit" placeholder="Ej: Clase en vivo: formulación de sérums">
+    <label for="clCuando">Fecha y hora</label><input id="clCuando" type="datetime-local">
+    <label for="clUrl">Enlace de la clase (Meet, Zoom...)</label><input id="clUrl" placeholder="https://...">
+    <button id="clSave">Guardar clase</button> <small class="used" id="clEst"></small>
+  </div>
+  <div class="card" style="max-width:760px">
     <h1>Solicitudes de pago</h1>
     <p id="solVacio" class="used">No hay solicitudes pendientes.</p>
     <div id="solLista"></div>
@@ -218,14 +233,21 @@
       });
     }).catch(function(e){ $('solErr').textContent = 'No se pudieron cargar: ' + e.message; });
   }
-  /* Aprueba: crea o extiende el acceso y marca la solicitud. Club: hasta el fin de ese club. Herramientas: +30 días. */
+  /* Herramientas vence siempre un día 15. Renovación: el 15 siguiente al vencimiento. Persona nueva o vencida: el próximo 15, y si faltan menos de 10 días, el siguiente. */
+  function proximo15(base, nueva){
+    var d = new Date(base.getFullYear(), base.getMonth(), 15);
+    if (d <= base) d = new Date(base.getFullYear(), base.getMonth() + 1, 15);
+    if (nueva && (d - base) < 10 * 86400000) d = new Date(d.getFullYear(), d.getMonth() + 1, 15);
+    return d;
+  }
+  /* Aprueba: crea o extiende el acceso y marca la solicitud. Club: hasta el fin de ese club. Herramientas: hasta el día 15 (renovación: el 15 siguiente). */
   function aprobar(id, x){
     var email = (x.email || '').toLowerCase(), eref = db.collection('enrollments').doc(email + '__' + x.planId), ts = firebase.firestore.FieldValue.serverTimestamp();
     return eref.get().then(function(es){
       var now = new Date(), cur = es.exists && es.data().expiresAt && es.data().expiresAt.toDate ? es.data().expiresAt.toDate() : null, exp;
       if (es.exists && !es.data().expiresAt) exp = null;
       else if (x.clubId){ var c = window.AYRE_CLUB_POR_ID(x.clubId); exp = c ? c.fin : new Date(now.getTime() + 30 * 86400000); if (cur && cur > exp) exp = cur; }
-      else { var base = cur && cur > now ? cur : now; exp = new Date(base.getTime() + 30 * 86400000); }
+      else { exp = proximo15(cur && cur > now ? cur : now, !(cur && cur > now)); }
       var b = db.batch();
       if (es.exists) b.update(eref, { code: 'pago-movil', expiresAt: exp });
       else b.set(eref, { email: email, courseId: x.planId, code: 'pago-movil', createdAt: ts, expiresAt: exp });
@@ -309,6 +331,49 @@
       if (!n){ $('dlEst').textContent = 'No hay pagos de Club aprobados para reparar.'; return; }
       return b.commit().then(function(){ $('dlEst').textContent = 'Listo: se revisaron ' + n + ' pago(s) de Club. Pídeles recargar Mi Ayre Lab.'; });
     }).catch(function(e){ $('dlEst').textContent = ''; $('dlErr').textContent = 'No se pudo: ' + e.message; }).then(function(){ btn.disabled = false; });
+  };
+
+
+  /* ---- Renovaciones ---- */
+  function tel58(t){ var n = String(t || '').replace(/\D/g, ''); if (n.indexOf('58') === 0) return n; return n ? '58' + n.replace(/^0/, '') : ''; }
+  $('renBtn').onclick = function(){
+    var box = $('renLista'); box.innerHTML = ''; $('renErr').textContent = ''; this.disabled = true; var btn = this;
+    Promise.all([db.collection('enrollments').where('courseId', '==', 'herramientas').get(), db.collection('perfiles').get()]).then(function(r){
+      var per = {}; r[1].forEach(function(d){ var x = d.data(); if (x.email) per[x.email.toLowerCase()] = x; });
+      var ahora = new Date(), lim = new Date(ahora.getTime() + 20 * 86400000), hace = new Date(ahora.getTime() - 30 * 86400000);
+      var lista = r[0].docs.map(function(d){ return d.data(); }).filter(function(x){ var e = x.expiresAt && x.expiresAt.toDate && x.expiresAt.toDate(); return e && e <= lim && e >= hace; })
+        .sort(function(a, b){ return a.expiresAt.seconds - b.expiresAt.seconds; });
+      if (!lista.length){ box.innerHTML = '<p class="used">Nadie vence en estos días.</p>'; return; }
+      var url = location.href.replace(/[?#].*$/, '').replace(/[^\/]*$/, '') + 'mi-ayre-lab.html';
+      lista.forEach(function(x){
+        var p = per[(x.email || '').toLowerCase()] || {}, e = x.expiresAt.toDate(), vencida = e < ahora, f = fx(e);
+        var nom = p.nombre || (x.email || '').split('@')[0];
+        var msg = vencida
+          ? 'Hola ' + nom + ', tu membresía de Ayre Lab venció el ' + f + '. Puedes renovarla en Mi Ayre Lab: ' + url
+          : 'Hola ' + nom + ', te recordamos que tu membresía de Ayre Lab vence el ' + f + '. Tienes hasta ese día para renovarla y no perder tu acceso ni la clase del mes. Renueva en Mi Ayre Lab: ' + url;
+        var row = document.createElement('div'); row.style.cssText = 'display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin:.7rem 0;padding:.6rem;border:1px solid #d9e3c8;border-radius:10px';
+        var t = document.createElement('div'); t.style.flex = '1 1 200px';
+        t.innerHTML = '<b></b><br><small class="used"></small>'; t.firstChild.textContent = (p.nombre ? p.nombre + ' ' + (p.apellido || '') : x.email);
+        t.lastChild.textContent = (vencida ? 'Venció el ' : 'Vence el ') + f + ' · ' + x.email; row.appendChild(t);
+        var n = tel58(p.telefono);
+        if (n){ var w = document.createElement('a'); w.href = 'https://wa.me/' + n + '?text=' + encodeURIComponent(msg); w.target = '_blank'; w.rel = 'noopener'; w.textContent = 'WhatsApp'; w.style.cssText = 'font-weight:600;color:var(--moss)'; row.appendChild(w); }
+        var m = document.createElement('a'); m.href = 'mailto:' + x.email + '?subject=' + encodeURIComponent('Renueva tu membresía de Ayre Lab') + '&body=' + encodeURIComponent(msg); m.textContent = 'Correo'; m.style.cssText = 'font-weight:600;color:var(--moss)'; row.appendChild(m);
+        box.appendChild(row);
+      });
+    }).catch(function(e){ $('renErr').textContent = 'No se pudo: ' + e.message; }).then(function(){ btn.disabled = false; });
+  };
+
+  /* ---- Clase de la membresía ---- */
+  db.collection('clase').doc('actual').get().then(function(d){
+    if (!d.exists) return; var x = d.data(); $('clTit').value = x.titulo || ''; $('clUrl').value = x.url || '';
+    if (x.cuando && x.cuando.toDate){ var c = x.cuando.toDate(), z = function(n){ return ('0' + n).slice(-2); }; $('clCuando').value = c.getFullYear() + '-' + z(c.getMonth() + 1) + '-' + z(c.getDate()) + 'T' + z(c.getHours()) + ':' + z(c.getMinutes()); }
+  }).catch(function(){});
+  $('clSave').onclick = function(){
+    var u = $('clUrl').value.trim(), st = $('clEst'); st.textContent = ''; st.style.color = '';
+    if (!$('clTit').value.trim() || !$('clCuando').value){ st.textContent = 'Escribe el título y la fecha.'; st.style.color = '#b3261e'; return; }
+    if (u && !/^https:\/\//.test(u)){ st.textContent = 'El enlace debe empezar con https://'; st.style.color = '#b3261e'; return; }
+    db.collection('clase').doc('actual').set({ titulo: $('clTit').value.trim(), cuando: firebase.firestore.Timestamp.fromDate(new Date($('clCuando').value)), url: u, updatedAt: firebase.firestore.FieldValue.serverTimestamp() })
+      .then(function(){ st.textContent = 'Guardada.'; }).catch(function(e){ st.textContent = e.message; st.style.color = '#b3261e'; });
   };
 
   function loadList(){

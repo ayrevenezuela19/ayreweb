@@ -2,6 +2,9 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script>if(location.protocol==='http:'&&!/^(localhost|127\.|\[::1\])/.test(location.hostname))location.replace('https:'+location.href.substring(5));</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Cursos — Ayre Lab</title>
 <link rel="stylesheet" href="style.css">
@@ -206,7 +209,7 @@
       'auth/weak-password': 'La contraseña debe tener al menos 6 caracteres.',
       'auth/invalid-credential': 'Correo o contraseña incorrectos.'
     };
-    return map[err.code] || 'Ocurrió un error: ' + err.message;
+    return map[err.code] || 'Algo salió mal. Inténtalo de nuevo.';
   }
 
   document.getElementById('authForm').addEventListener('submit', function(e){
@@ -325,7 +328,7 @@
               var btn = this, msg = card.querySelector('.code-msg');
               msg.textContent = ''; btn.disabled = true;
               redeemCode(card.querySelector('.code-in').value).then(function(){ renderCourses(userEmail); })
-                .catch(function(e){ btn.disabled = false; msg.textContent = e && e.message ? e.message : 'No se pudo activar el código.'; });
+                .catch(function(e){ btn.disabled = false; msg.textContent = (e && e.message && !e.code && !/firebase|insufficient|permission|https?:/i.test(e.message)) ? e.message : 'No se pudo activar el código. Revisa que esté bien escrito.'; });
             });
           }
         })

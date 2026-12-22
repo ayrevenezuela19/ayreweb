@@ -2,6 +2,9 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script>if(location.protocol==='http:'&&!/^(localhost|127\.|\[::1\])/.test(location.hostname))location.replace('https:'+location.href.substring(5));</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Ficha de Formulación — Ayre Lab</title>
@@ -700,7 +703,7 @@
     if (!state.meta.codigo.trim()){ estado('Escribe el código de preparación para guardar la ficha.', true); $('mCodigo').focus(); return; }
     if (!col){ estado('El guardado no está disponible todavía. Recarga la página.', true); return; }
     guardarDoc().then(function(){ estado('Ficha ' + codigoCorto() + ' guardada.', false); })
-      .catch(function(err){ estado('No se pudo guardar: ' + (err && err.message ? err.message : 'error desconocido'), true); });
+      .catch(function(err){ estado('No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.', true); });
   }
 
   function cargar(d){
@@ -746,7 +749,7 @@
           return;
         }
         if (!col) return;
-        col.doc(doc.id).delete().catch(function(err){ estado('No se pudo eliminar: ' + (err && err.message ? err.message : 'error desconocido'), true); });
+        col.doc(doc.id).delete().catch(function(err){ estado('No se pudo eliminar. Inténtalo de nuevo.', true); });
       });
       cont.appendChild(div);
     });

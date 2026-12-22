@@ -2,6 +2,9 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script>if(location.protocol==='http:'&&!/^(localhost|127\.|\[::1\])/.test(location.hostname))location.replace('https:'+location.href.substring(5));</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>La fórmula de la Navidad — Club de Química Natural · Productos Ayre</title>
 <meta name="description" content="Dinámica de Navidad del Club de Química Natural: registra el ingrediente de tu tarjeta y completemos juntas la fórmula del Club.">
@@ -202,7 +205,7 @@
         db.collection('perfiles').doc(u.uid).set({ uid: u.uid, email: (u.email || '').toLowerCase(),
           formulaNavidad: { ingrediente: elegido, nombre: nombre, fecha: firebase.firestore.FieldValue.serverTimestamp() } }, { merge: true })
         .then(function(){ miActual = { ingrediente: elegido, nombre: nombre }; $('miIng').textContent = elegido; mostrar('cDone'); cargarTablero(); })
-        .catch(function(e){ $('err').textContent = 'No se pudo guardar: ' + ((e && e.message) || 'error') + '. Escríbenos por WhatsApp y lo registramos por ti.'; b.disabled = false; });
+        .catch(function(e){ $('err').textContent = 'No se pudo guardar. Escríbenos por WhatsApp y lo registramos por ti.'; b.disabled = false; });
       };
     }).catch(function(){ mostrar('cForm'); pintarOpciones(); cargarTablero(); });
   });

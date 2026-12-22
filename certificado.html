@@ -1,5 +1,8 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex">
+<html lang="es"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script>if(location.protocol==='http:'&&!/^(localhost|127\.|\[::1\])/.test(location.hostname))location.replace('https:'+location.href.substring(5));</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex">
 <title>Certificado — Productos Ayre</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
@@ -62,6 +65,7 @@
     firebase.firestore().collection('solicitudes').doc(id).get().then(function(s){
       if(!s.exists){msg('No encontramos ese certificado.');return}
       var x=s.data(), c=x.clubId&&window.AYRE_CLUB_POR_ID(x.clubId);
+      if(x.uid!==u.uid&&(u.email||'').toLowerCase()!=='ayre.venezuela19@gmail.com'){msg('Este certificado no está disponible.');return}
       if(x.status!=='aprobada'||!c){msg('Este certificado no está disponible.');return}
       if(new Date()<c.fin){msg('Tu certificado estará listo el '+fmt(c.fin)+', cuando termine el Club.');return}
       $('cNom').textContent=x.nombre||u.email;

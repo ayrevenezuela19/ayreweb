@@ -2,6 +2,9 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script>if(location.protocol==='http:'&&!/^(localhost|127\.|\[::1\])/.test(location.hostname))location.replace('https:'+location.href.substring(5));</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Códigos de activación — Productos Ayre</title>
@@ -46,7 +49,7 @@
 <div id="panel" hidden>
   <div class="card" style="max-width:760px">
     <h1>Dinámica de Navidad · La fórmula del Club</h1>
-    <p class="used">Quién registró su ingrediente en <a href="formula-navidad.html" target="_blank">formula-navidad.html</a>. Al abrir este panel se publica el avance en la página. Cada una que aparece aquí recibe de regalo el ebook nuevo.</p>
+    <p class="used">Quién registró su ingrediente en <a href="formula-navidad.html" target="_blank" rel="noopener">formula-navidad.html</a>. Al abrir este panel se publica el avance en la página. Cada una que aparece aquí recibe de regalo el ebook nuevo.</p>
     <div id="navLista">Cargando…</div>
     <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin:.6rem 0"><button id="navPub" class="ghost" style="margin:0">Actualizar avance</button></div>
     <p class="err" id="navErr"></p>
@@ -65,6 +68,7 @@
       <button id="dlPer" class="ghost" style="margin:0">Descargar todas las registradas</button>
       <button id="dlVer" class="ghost" style="margin:0">Ver tabla aquí</button>
       <button id="syncClubs" class="ghost" style="margin:0">Reparar accesos de Clubs</button>
+      <button id="dlResp" class="ghost" style="margin:0">Descargar respaldo completo (JSON)</button>
     </div>
     <p class="used" id="dlEst"></p>
     <div id="insTabla" style="overflow:auto;max-height:420px"></div>
@@ -141,9 +145,15 @@
   firebase.initializeApp(firebaseConfig);
   var auth = firebase.auth(), db = firebase.firestore();
 
+  var fallos = 0, hasta = 0;
   $('loginBtn').onclick = function(){
     $('loginErr').textContent = '';
-    auth.signInWithEmailAndPassword($('em').value.trim(), $('pw').value).catch(function(e){ $('loginErr').textContent = 'No se pudo entrar: ' + e.message; });
+    if (Date.now() < hasta){ $('loginErr').textContent = 'Demasiados intentos. Espera ' + Math.ceil((hasta - Date.now()) / 1000) + ' segundos.'; return; }
+    auth.signInWithEmailAndPassword($('em').value.trim(), $('pw').value).then(function(){ fallos = 0; }).catch(function(e){
+      var c = (e && e.code) || '';
+      if (/wrong-password|invalid-credential|user-not-found/.test(c)){ fallos++; if (fallos >= 5){ hasta = Date.now() + 60000; fallos = 0; } }
+      $('loginErr').textContent = /too-many/.test(c) ? 'Demasiados intentos. Espera unos minutos.' : /wrong-password|invalid-credential|user-not-found|invalid-email/.test(c) ? 'Correo o contraseña incorrectos.' : 'No se pudo entrar. Inténtalo de nuevo.';
+    });
   };
   $('forgot').onclick = function(e){
     e.preventDefault(); $('loginErr').textContent = ''; $('loginOk').textContent = '';
@@ -151,7 +161,7 @@
     if (!em){ $('loginErr').textContent = 'Escribe tu correo arriba y vuelve a pulsar este enlace.'; return; }
     var cfg = /^https?:$/.test(location.protocol) ? { url: location.href.replace(/[^\/]*([?#].*)?$/, '') + 'mi-ayre-lab.html' } : undefined;
     auth.sendPasswordResetEmail(em, cfg).then(function(){ $('loginOk').textContent = 'Te enviamos un correo para cambiar la contraseña. Revisa también el spam.'; })
-      .catch(function(err){ $('loginErr').textContent = 'No se pudo enviar el correo: ' + err.message; });
+      .catch(function(err){ $('loginErr').textContent = 'No se pudo enviar el correo. Revisa que esté bien escrito e inténtalo de nuevo.'; });
   };
   $('outBtn').onclick = function(){ auth.signOut(); };
   $('loginOutLink').onclick = function(e){ e.preventDefault(); auth.signOut(); $('loginErr').textContent = ''; };
@@ -219,8 +229,9 @@
       snap.docs.sort(function(a, b){ return (a.data().createdAt ? a.data().createdAt.seconds : 0) - (b.data().createdAt ? b.data().createdAt.seconds : 0); }).forEach(function(d){
         var x = d.data(), el = document.createElement('div'); el.className = 'sol';
         var img = document.createElement('img'); img.alt = 'Comprobante'; el.appendChild(img);
-        img.onclick = function(){ window.open(img.src); };
-        db.collection('comprobantes').doc(d.id).get().then(function(c){ if (c.exists) img.src = c.data().img; });
+        /* Solo se muestra si de verdad es una imagen JPG/PNG: cualquier otro texto se ignora (evita código escondido en la "captura"). */
+        img.onclick = function(){ if (!/^data:image\/(jpeg|png);base64,[A-Za-z0-9+\/=]+$/.test(img.src)) return; var o = document.createElement('div'); o.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:99;cursor:zoom-out;padding:1rem'; var im = document.createElement('img'); im.alt = 'Comprobante ampliado'; im.src = img.src; im.style.cssText = 'max-width:100%;max-height:100%;background:#fff'; o.appendChild(im); o.onclick = function(){ o.remove(); }; document.body.appendChild(o); };
+        db.collection('comprobantes').doc(d.id).get().then(function(c){ var v = c.exists && c.data().img; if (typeof v === 'string' && /^data:image\/(jpeg|png);base64,[A-Za-z0-9+\/=]+$/.test(v)) img.src = v; });
         var r = document.createElement('div');
         var t = document.createElement('b'); t.textContent = x.planName || x.planId; r.appendChild(t);
         var dt = x.datos || {};
@@ -272,7 +283,7 @@
     return '\ufeff' + [cols.map(function(c){ return q(c.t); }).join(';')].concat(rows.map(function(r){ return cols.map(function(c){ return q(r[c.k]); }).join(';'); })).join('\r\n');
   }
   function bajar(nombre, texto){
-    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([texto], { type: 'text/csv;charset=utf-8' }));
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([texto], { type: /\.json$/.test(nombre) ? 'application/json' : 'text/csv;charset=utf-8' }));
     a.download = nombre; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
   function txt(v){ return v ? '="' + String(v).replace(/"/g, '') + '"' : ''; }
@@ -323,6 +334,18 @@
     $('dlEst').textContent = d.ins.length ? d.ins.length + ' pagos.' : 'Todavía no hay pagos registrados.';
   });
 
+
+  /* Respaldo fuera de Firebase: baja todo (sin las capturas, que pesan mucho) a un archivo que guardas en tu Drive o tu computadora. */
+  $('dlResp').onclick = function(){
+    var btn = this; btn.disabled = true; $('dlErr').textContent = ''; $('dlEst').textContent = 'Preparando el respaldo…';
+    var cols = ['perfiles', 'solicitudes', 'enrollments', 'codes', 'aulas', 'clase'], out = { generado: new Date().toISOString(), colecciones: {} };
+    Promise.all(cols.map(function(n){ return db.collection(n).get().then(function(s){
+      out.colecciones[n] = s.docs.map(function(d){ return { id: d.id, datos: JSON.parse(JSON.stringify(d.data(), function(k, v){ return v && typeof v === 'object' && typeof v.seconds === 'number' && 'nanoseconds' in v ? { _fecha: new Date(v.seconds * 1000).toISOString() } : v; })) }; });
+    }); })).then(function(){
+      bajar('respaldo-ayre-' + hoy() + '.json', JSON.stringify(out, null, 1));
+      $('dlEst').textContent = 'Respaldo descargado (' + cols.map(function(n){ return n + ': ' + out.colecciones[n].length; }).join(', ') + '). Guárdalo en un lugar seguro: tiene datos personales.';
+    }).catch(function(e){ $('dlEst').textContent = ''; $('dlErr').textContent = 'No se pudo hacer el respaldo.'; }).then(function(){ btn.disabled = false; });
+  };
 
   /* Revisa los pagos aprobados y crea el acceso al aula de cada Club si falta (pagos aprobados antes de que existieran las aulas). */
   $('syncClubs').onclick = function(){

@@ -2,6 +2,9 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script>if(location.protocol==='http:'&&!/^(localhost|127\.|\[::1\])/.test(location.hostname))location.replace('https:'+location.href.substring(5));</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
 <title>Mi Ayre Lab — Productos Ayre</title>
@@ -110,6 +113,7 @@
       <label for="rNom">Nombre</label><input type="text" id="rNom" autocomplete="given-name" maxlength="40">
       <label for="rApe">Apellido</label><input type="text" id="rApe" autocomplete="family-name" maxlength="40">
       <label for="rTel">Teléfono</label><input type="text" id="rTel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="0414-0000000">
+      <div aria-hidden="true" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden"><label for="rWeb">No llenes este campo</label><input type="text" id="rWeb" tabindex="-1" autocomplete="off"></div>
     </div>
     <label for="em">Correo</label><input type="email" id="em" autocomplete="email">
     <label for="pw">Contraseña</label><input type="password" id="pw" autocomplete="current-password" minlength="6">
@@ -260,11 +264,14 @@
     var c = e && e.code || '';
     if (/user-not-found|wrong-password|invalid-credential/.test(c)) return 'Correo o contraseña incorrectos.';
     if (/email-already-in-use/.test(c)) return 'Ese correo ya tiene cuenta. Inicia sesión.';
-    if (/weak-password/.test(c)) return 'La contraseña debe tener al menos 6 caracteres.';
+    if (/weak-password/.test(c)) return 'La contraseña debe tener al menos 10 caracteres.';
     if (/invalid-email/.test(c)) return 'Ese correo no es válido.';
     if (/too-many/.test(c)) return 'Demasiados intentos. Espera un momento.';
-    return (e && e.message) || 'Algo salió mal.';
+    if (/network/.test(c)) return 'Sin conexión. Revisa tu internet e inténtalo otra vez.';
+    return 'Algo salió mal. Inténtalo de nuevo.';
   }
+  /* Muestra el mensaje solo si lo escribimos nosotros; los errores internos de Firebase no se enseñan. */
+  function seguro(e, def){ return (e && e.message && !e.code && !/firebase|insufficient|permission|https?:/i.test(e.message)) ? e.message : def; }
 
   $('tabIn').onclick = function(){ mode='in'; $('upExtra').hidden=true; $('authTitle').textContent='Entra a Ayre Lab'; $('authSub').textContent='Entra con tu cuenta para ver lo que tienes activado o para inscribirte en un Club.'; $('tabIn').className='on'; $('tabUp').className=''; $('goBtn').textContent='Entrar'; $('authErr').textContent=''; };
   $('tabUp').onclick = function(){ mode='up'; $('upExtra').hidden=false; $('authTitle').textContent='Regístrate en Ayre Lab'; $('authSub').textContent='Crea tu cuenta, confirma tu correo y elige tu Club.'; $('tabUp').className='on'; $('tabIn').className=''; $('goBtn').textContent='Registrarme'; $('authErr').textContent=''; };
@@ -272,11 +279,17 @@
   /* El enlace del correo vuelve a la web solo si se abre desde http(s); desde un archivo local Firebase lo rechaza. */
   var ACCION = /^https?:$/.test(location.protocol) ? { url: location.href.replace(/[^\/]*([?#].*)?$/, '') + 'mi-ayre-lab.html' } : null;
   function enviarVerif(u){ return ACCION ? u.sendEmailVerification(ACCION) : u.sendEmailVerification(); }
+  /* Freno de intentos: tras 5 fallos seguidos el botón espera 60 s (Firebase además bloquea por su cuenta). */
+  var fallos = 0, hasta = 0, tUp = 0;
+  $('tabUp').addEventListener('click', function(){ tUp = Date.now(); });
   $('goBtn').onclick = function(){
     $('authErr').textContent=''; $('authOk').textContent='';
     var em=$('em').value.trim(), pw=$('pw').value, p;
+    if (Date.now() < hasta){ $('authErr').textContent='Demasiados intentos. Espera '+Math.ceil((hasta-Date.now())/1000)+' segundos.'; return; }
     if (mode==='in'){ p = auth.signInWithEmailAndPassword(em,pw); }
     else {
+      if ($('rWeb').value || (Date.now()-tUp) < 4000){ $('authErr').textContent='Un momento: revisa tus datos y vuelve a pulsar.'; return; }
+      if (pw.length < 10){ $('authErr').textContent='La contraseña debe tener al menos 10 caracteres. Mejor una frase larga.'; return; }
       var nom=$('rNom').value.trim(), ape=$('rApe').value.trim(), tel=$('rTel').value.trim();
       if (nom.length<2 || ape.length<2){ $('authErr').textContent='Escribe tu nombre y tu apellido.'; return; }
       if (tel.replace(/\D/g,'').length<10){ $('authErr').textContent='Escribe tu teléfono completo.'; return; }
@@ -288,7 +301,10 @@
         ]).then(function(){ return enviarVerif(u); });
       });
     }
-    p.catch(function(e){ $('authErr').textContent = nice(e); });
+    p.then(function(){ fallos = 0; }).catch(function(e){
+      if (mode==='in' && /wrong-password|invalid-credential|user-not-found/.test(e && e.code || '')){ fallos++; if (fallos >= 5){ hasta = Date.now() + 60000; fallos = 0; } }
+      $('authErr').textContent = nice(e);
+    });
   };
   $('forgot').onclick = function(){
     var em=$('em').value.trim(); $('authErr').textContent=''; $('authOk').textContent='';
@@ -366,7 +382,7 @@
       Object.keys(CAMPOS).forEach(function(k){ $(CAMPOS[k][1]).value=data[k]; });
       u.updateProfile({displayName:data.nombre+' '+data.apellido}).catch(function(){});
       ok.textContent='Perfil guardado.';
-    }).catch(function(e){ err.textContent='No se pudo guardar: '+((e&&e.message)||'error'); }).then(function(){ b.disabled=false; });
+    }).catch(function(e){ err.textContent='No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.'; }).then(function(){ b.disabled=false; });
   };
   /* Aulas de Telegram: una por cada Club activo del que la persona es miembro. El enlace vive en Firestore (aulas/<id del club>), no en el código. */
   function pintarClase(){
@@ -535,7 +551,7 @@
     var f = this.files && this.files[0]; if (!f) { $('dropTxt').textContent = 'Toca aquí para elegir la captura'; return; }
     $('dropTxt').textContent = 'Preparando la imagen…';
     comprimir(f).then(function(d){ imagenLista = d; $('capPrev').src = d; $('capPrev').hidden = false; $('dropTxt').textContent = 'Captura lista. Toca para cambiarla.'; })
-      .catch(function(e){ $('dropTxt').textContent = 'Toca aquí para elegir la captura'; $('payErr').textContent = e.message; });
+      .catch(function(e){ $('dropTxt').textContent = 'Toca aquí para elegir la captura'; $('payErr').textContent = seguro(e,'No pudimos leer esa imagen. Usa otra captura.'); });
   };
   $('sendPay').onclick = function(){
     var b = this, err = $('payErr'), ok = $('payOk'); err.textContent = ''; ok.textContent = '';
@@ -567,7 +583,7 @@
       ok.textContent = 'Pago registrado. Falta un paso: envíanos el reporte por WhatsApp.'; armarWhatsApp(p, ref, datos, nom); document.querySelector('details.redeem').open = true;
       $('ref').value = ''; $('cap').value = ''; ['dNom','dApe','dTel','dCed','dFec','dEst','dAge','dCod','dDir'].forEach(function(i){ $(i).value = ''; }); imagenLista = null; $('capPrev').hidden = true; $('dropTxt').textContent = 'Toca aquí para elegir la captura';
       plan = null; pintarPlanes(); pintarPago(); return cargarSolicitudes();
-    }).catch(function(e){ err.textContent = (e && /permission/i.test(e.message || '')) ? 'No se pudo enviar: falta un permiso. Cierra sesión, vuelve a entrar e inténtalo otra vez. Si sigue igual, avísanos por WhatsApp.' : 'No se pudo enviar: ' + ((e && e.message) || 'error desconocido'); })
+    }).catch(function(e){ err.textContent = (e && /permission/i.test(e.message || '')) ? 'No se pudo enviar: falta un permiso. Cierra sesión, vuelve a entrar e inténtalo otra vez. Si sigue igual, avísanos por WhatsApp.' : 'No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.'; })
     .then(function(){ b.disabled = false; });
   };
 
@@ -610,7 +626,7 @@
     redeem($('code').value).then(function(id){
       var r=CATALOG.filter(function(x){return x.id===id;})[0];
       $('rOk').textContent='¡Listo! Se activó: '+(r?r.title:id)+'.'; $('code').value=''; load();
-    }).catch(function(e){ $('rErr').textContent=e&&e.message?e.message:'No se pudo activar.'; })
+    }).catch(function(e){ $('rErr').textContent=seguro(e,'No se pudo activar. Revisa el código e inténtalo de nuevo.'); })
     .then(function(){ b.disabled=false; });
   };
 })();

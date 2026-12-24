@@ -48,6 +48,13 @@
   .done{background:var(--rv);color:#fff}
   .done h2,.done p{color:#fff}
   .gift{font-size:2rem}
+  .regalo{display:flex;gap:1.4rem;align-items:center;margin-top:1.2rem;padding:1.2rem;border-radius:16px;background:#fff7f0;border:2px solid #d4a64a;color:#3a2a2c;text-align:left}
+  .regalo p{color:#3a2a2c}
+  .regalo h3{color:#7a1220}
+  .regalo img{width:150px;border-radius:10px;box-shadow:0 8px 22px rgba(0,0,0,.15);flex:0 0 auto}
+  .regalo h3{margin:.3rem 0 .5rem;font-size:1.25rem}
+  .regalo .ey{font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:.8rem;color:var(--rv)}
+  @media(max-width:560px){.regalo{flex-direction:column;text-align:center}.regalo img{width:170px}}
 </style>
 </head>
 <body>
@@ -68,7 +75,7 @@
   <div class="nv-hero">
     <div class="ey">Club de Química Natural · Dinámica de Navidad</div>
     <h1>La fórmula de la <em>Navidad</em></h1>
-    <p>En tu envío llegó una tarjetica con un ingrediente especial. Regístralo aquí antes del <b>31 de diciembre</b> y entre todas completamos la fórmula del Club. Cada una que registre su ingrediente se lleva de regalo <b>un ebook nuevo</b> que estamos preparando.</p>
+    <p>En tu envío llegó una tarjetica con un ingrediente especial. Regístralo aquí antes del <b>31 de diciembre</b> y entre todas completamos la fórmula del Club. Cada una que registre su ingrediente se lleva de regalo nuestro ebook nuevo: <b>Glosario de Química Cosmética Natural</b>, con 200 términos y 11 fórmulas para calcular.</p>
   </div>
 
   <div class="nv-card">
@@ -83,7 +90,7 @@
 
   <div class="nv-card" id="cOut" hidden>
     <h2>Entra para registrar tu ingrediente</h2>
-    <p>Usamos tu cuenta de Mi Ayre Lab, así sabemos quién eres y a quién le enviamos su ebook de regalo. Si todavía no tienes cuenta, créala: es gratis y ahí también encuentras material y la programación de los Clubs 2027.</p>
+    <p>Usamos tu cuenta de Mi Ayre Lab, así sabemos quién eres y te damos tu ebook de regalo apenas guardes tu ingrediente. Si todavía no tienes cuenta, créala: es gratis y ahí también encuentras material y la programación de los Clubs 2027.</p>
     <a class="btn" id="goLogin" href="mi-ayre-lab.html">Entrar o crear mi cuenta</a>
   </div>
 
@@ -102,9 +109,17 @@
   </div>
 
   <div class="nv-card done" id="cDone" hidden>
-    <div class="gift">📖</div>
     <h2>¡Listo! Tu ingrediente es <span id="miIng"></span></h2>
-    <p>Ya eres parte de la fórmula de la Navidad del Club. Tu regalo es <b>un ebook nuevo de Ayre</b> que estamos preparando: te avisamos cuando esté listo y te llega a tu cuenta. ¿Te equivocaste? <a href="#" id="cambiar" style="color:var(--pk)">Cambiar mi ingrediente</a></p>
+    <p>Ya eres parte de la fórmula de la Navidad del Club. ¿Te equivocaste? <a href="#" id="cambiar" style="color:var(--pk)">Cambiar mi ingrediente</a></p>
+    <div class="regalo">
+      <img src="images/ebooks/glosario-portada.jpg" alt="Portada del Glosario de Química Cosmética Natural">
+      <div>
+        <div class="ey">🎁 Este es tu regalo</div>
+        <h3>Glosario de Química Cosmética Natural</h3>
+        <p>Gracias por ser parte del Club. Este ebook es tu regalo de Navidad: 200 términos explicados con ejemplos y 11 fórmulas para calcular, para que lo tengas siempre a mano en tu mesa de trabajo.</p>
+        <a class="btn" href="ebooks/Glosario_Quimica_Cosmetica_Natural_Ayre.pdf" download>Descargar mi regalo</a>
+      </div>
+    </div>
   </div>
 
   <div class="nv-card" id="cClosed" hidden>

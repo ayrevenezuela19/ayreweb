@@ -52,6 +52,7 @@
     <p class="used">Quién registró su ingrediente en <a href="formula-navidad.html" target="_blank" rel="noopener">formula-navidad.html</a>. Al abrir este panel se publica el avance en la página. Cada una que aparece aquí recibe de regalo el Glosario. En la página, cada ingrediente registrado se va colgando como una esfera en el árbol. Cuando quieras cerrar la dinámica, usa «Completar el árbol con Ayre»: los ingredientes que nadie registró se cuelgan a nombre de Productos Ayre y se enciende la estrella.</p>
     <div id="navLista">Cargando…</div>
     <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin:.6rem 0"><button id="navPub" class="ghost" style="margin:0">Actualizar avance</button><button id="navFill" class="ghost" style="margin:0">Completar el árbol con Ayre</button><button id="navUnfill" class="ghost" style="margin:0" hidden>Deshacer el completado</button></div>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin:.6rem 0"><button id="navImgH" style="margin:0">Descargar árbol para historia</button><button id="navImgP" class="ghost" style="margin:0">Descargar árbol para post</button></div>
     <p class="err" id="navErr"></p>
   </div>
   <div class="card" style="max-width:760px">
@@ -415,11 +416,68 @@
         : '<p class="used">Todavía nadie ha registrado su ingrediente.</p>';
       var faltan = NAV_ING.filter(function(i){ return !mapa[i]; });
       if (navCompletar) faltan.forEach(function(i){ mapa[i] = 'Productos Ayre'; });
+      navMapa = mapa;
       $('navFill').hidden = !!navCompletar; $('navUnfill').hidden = !navCompletar;
       $('navLista').insertAdjacentHTML('afterbegin', navCompletar ? '<p class="ok">Árbol completado: ' + (faltan.length ? faltan.join(', ') + ' van a nombre de Productos Ayre.' : 'todas registraron su ingrediente.') + '</p>' : (faltan.length ? '<p class="used">Faltan ' + faltan.length + ': ' + faltan.join(', ') + '.</p>' : ''));
       return db.collection('clase').doc('formulaNavidad').set({ ingredientes: mapa, completarAyre: !!navCompletar, actualizado: firebase.firestore.FieldValue.serverTimestamp() });
     }).catch(function(e){ $('navErr').textContent = 'No se pudo leer o publicar: ' + e.message; });
   }
+  var NAV_ING2 = [['Amor','bal'],['Paz','erl'],['Alegría','tube'],['Felicidad','beaker'],['Gratitud','erl'],['Calma','bal'],['Esperanza','tube'],['Abundancia','beaker'],
+             ['Salud','bal'],['Ternura','erl'],['Ilusión','tube'],['Unión','beaker'],['Creatividad','bal'],['Armonía','erl'],['Valentía','tube'],['Generosidad','beaker'],
+             ['Bienestar','bal'],['Luz','erl'],['Confianza','tube'],['Magia','beaker']];
+  var NAV_ICO = {
+    bal:'<circle cx="16" cy="21" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 4h6M14 4v9M18 4v9" stroke="currentColor" stroke-width="2" fill="none"/>',
+    erl:'<path d="M12 4h8M13 4v8L6 27h20L19 12V4" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/>',
+    tube:'<path d="M12 3h8M13 3v22a3 3 0 0 0 6 0V3" stroke="currentColor" stroke-width="2" fill="none"/>',
+    beaker:'<path d="M8 5h16M9 5v20a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V5" stroke="currentColor" stroke-width="2" fill="none"/>'
+  };
+  var navMapa = null;
+  function navArte(mapa, H){
+    var W = 1080, n = NAV_ING2.filter(function(x){ return mapa[x[0]]; }).length, full = n === NAV_ING2.length, falta = NAV_ING2.length - n;
+    var filas = [2,3,4,5,6], k = 0, ox = 230, top = 70, base = 430, out = '', luces = '';
+    var tonos = ['#a8323e','#c9a24a','#C2185B','#7a1220','#d98a3a'];
+    var hw = function(y){ return 200 * (y - top) / (base - top); };
+    for (var i = 0; i < 26; i++){ var ly = 110 + (i * 37) % 300, lx = ox + (((i * 53) % 100) / 100 - .5) * 1.7 * hw(ly); luces += '<circle cx="' + lx.toFixed(1) + '" cy="' + ly + '" r="2.8" fill="#fff3c4"/>'; }
+    filas.forEach(function(c, r){
+      var y = 135 + r * 64, sp = hw(y) * 1.6 / Math.max(1, c - 1);
+      for (var j = 0; j < c; j++){
+        var x = ox - hw(y) * .8 + j * sp, it = NAV_ING2[k], on = !!mapa[it[0]], col = tonos[k % tonos.length];
+        out += (on ? '<circle cx="' + x.toFixed(1) + '" cy="' + y + '" r="19" fill="' + col + '" stroke="#fff" stroke-width="2.5"/><circle cx="' + (x - 6).toFixed(1) + '" cy="' + (y - 7) + '" r="4" fill="#fff" opacity=".45"/>'
+                   : '<circle cx="' + x.toFixed(1) + '" cy="' + y + '" r="19" fill="#ffffff22" stroke="#ffffffaa" stroke-width="1.6" stroke-dasharray="4 3"/>') +
+          '<g transform="translate(' + (x - 9.6).toFixed(1) + ',' + (y - 9.6) + ') scale(.6)" color="' + (on ? '#fff' : '#ffffffcc') + '" style="color:' + (on ? '#fff' : '#ffffffcc') + '">' + NAV_ICO[it[1]] + '</g>' +
+          '<text x="' + x.toFixed(1) + '" y="' + (y + 32) + '" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="8.6" font-weight="700" fill="' + (on ? '#fff' : '#ffffff99') + '">' + it[0] + '</text>';
+        k++;
+      }
+    });
+    var arbol = '<polygon points="230,58 75,222 385,222" fill="#2f6b3a"/><polygon points="230,118 45,332 415,332" fill="#28603a"/><polygon points="230,188 15,452 445,452" fill="#1F4733"/>' +
+      '<rect x="212" y="452" width="36" height="34" rx="4" fill="#7a4a2a"/>' + (full ? luces : '') + out +
+      '<path d="M230 20l9.4 19 21 3-15.2 14.8 3.6 20.9L230 68l-18.8 9.7 3.6-20.9L199.6 42l21-3z" fill="' + (full ? '#f5c84c' : '#e9dcc0') + '" stroke="' + (full ? '#c9a24a' : '#cdbd9c') + '" stroke-width="2"/>';
+    var story = H > 1500, tw = story ? 980 : 760, th = tw * 500 / 460, ty = story ? 400 : 250, tx = (W - tw) / 2;
+    var nieve = ''; for (var q = 0; q < 60; q++){ nieve += '<circle cx="' + ((q * 191) % W) + '" cy="' + ((q * 337) % H) + '" r="' + (3 + q % 4) + '" fill="' + (q % 3 ? '#ffffff' : '#e9c46a') + '" opacity=".35"/>'; }
+    var big = full ? '¡Fórmula completa!' : (falta === 1 ? '¡Falta 1 ingrediente!' : 'Faltan ' + falta + ' ingredientes'), by = ty + th + (story ? 120 : 75);
+    var sub = full ? 'Gracias por crear juntas esta Navidad' : 'Registra el tuyo en Mi Ayre Lab antes del 31 de diciembre';
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '">' +
+      '<defs><radialGradient id="g" cx="50%" cy="45%" r="65%"><stop offset="0" stop-color="#a8323e"/><stop offset="1" stop-color="#5c0d18"/></radialGradient></defs>' +
+      '<rect width="' + W + '" height="' + H + '" fill="url(#g)"/>' + nieve +
+      '<text x="540" y="' + (story ? 200 : 105) + '" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="30" font-weight="700" letter-spacing="8" fill="#e9c46a">CLUB DE QUÍMICA NATURAL</text>' +
+      '<text x="540" y="' + (story ? 300 : 190) + '" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="' + (story ? 92 : 76) + '" fill="#fff">La fórmula de la Navidad</text>' +
+      '<svg x="' + tx + '" y="' + ty + '" width="' + tw + '" height="' + th.toFixed(0) + '" viewBox="0 0 460 500">' + arbol + '</svg>' +
+      '<text x="540" y="' + by + '" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="' + (story ? 96 : 76) + '" fill="#e9c46a">' + big + '</text>' +
+      '<text x="540" y="' + (by + (story ? 80 : 60)) + '" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="' + (story ? 38 : 32) + '" fill="#fff">' + sub + '</text>' +
+      '<text x="540" y="' + (by + (story ? 140 : 108)) + '" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="' + (story ? 34 : 28) + '" font-weight="700" fill="#fff" opacity=".9">' + n + ' de 20 registrados · @productos_ayre</text></svg>';
+  }
+  function navDescargar(H){
+    if (!navMapa){ $('navErr').textContent = 'Primero pulsa «Actualizar avance».'; return; }
+    var img = new Image(), url = URL.createObjectURL(new Blob([navArte(navMapa, H)], {type:'image/svg+xml'}));
+    img.onload = function(){
+      var c = document.createElement('canvas'); c.width = 1080; c.height = H; c.getContext('2d').drawImage(img, 0, 0); URL.revokeObjectURL(url);
+      c.toBlob(function(b){ var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'arbol-formula-navidad-' + (H > 1500 ? 'historia' : 'post') + '.png'; document.body.appendChild(a); a.click(); a.remove(); }, 'image/png');
+    };
+    img.onerror = function(){ $('navErr').textContent = 'No se pudo generar la imagen.'; };
+    img.src = url;
+  }
+  $('navImgH').onclick = function(){ navDescargar(1920); };
+  $('navImgP').onclick = function(){ navDescargar(1350); };
   $('navPub').onclick = loadNavidad;
   $('navFill').onclick = function(){ if (!confirm('¿Completar los ingredientes que faltan a nombre de Productos Ayre?')) return; navCompletar = true; loadNavidad(); };
   $('navUnfill').onclick = function(){ navCompletar = false; loadNavidad(); };

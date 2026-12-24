@@ -1310,3 +1310,6 @@ a.aliado:hover,.aliado:hover{transform:translateY(-2px)}
 .cat-banner-text span{ font-size: .85rem; opacity: .8; }
 .cat-banner-btn{ flex: none; background: var(--forest); color: var(--paper); border-radius: 999px; padding: .5em 1.1em; font-size: .85rem; font-weight: 700; }
 @media (max-width: 760px){ .cat-banner{ margin: 1rem; } .cat-banner-btn{ padding: .45em .8em; font-size: .78rem; } }
+
+.eb-banner{ background:#FFF6DA; border-color:#D99A1E; }
+.eb-banner .cat-banner-btn{ background:#2F5C1A; }

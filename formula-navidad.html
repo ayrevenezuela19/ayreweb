@@ -41,6 +41,16 @@
   .slot small{display:block;font-size:.75rem;min-height:1em}
   .slot.on{border:1.5px solid var(--gold);background:linear-gradient(180deg,#fff,#fdf3e1);color:var(--rv)}
   .slot.on small{color:var(--moss)}
+  .tree{position:relative;max-width:480px;margin:.4rem auto .6rem}
+  .tree svg{width:100%;height:auto;display:block;overflow:visible}
+  .tree .orn{transition:transform .5s}
+  .tree .orn.on{animation:pop .6s ease-out both}
+  .tree .full .star{animation:glow 1.6s ease-in-out infinite alternate}
+  .tree .full .lt{animation:tw 1.2s ease-in-out infinite alternate}
+  .tree .msg{text-align:center;font-weight:700;color:var(--rv);font-size:1.15rem;margin-top:.3rem}
+  @keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+  @keyframes glow{from{filter:drop-shadow(0 0 2px #f5d77a)}to{filter:drop-shadow(0 0 14px #f5d77a)}}
+  @keyframes tw{from{opacity:.35}to{opacity:1}}
   .bar{height:12px;border-radius:99px;background:#f1e4e6;overflow:hidden;margin:.6rem 0 .2rem}
   .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--gold));width:0;transition:width .6s}
   .ok{color:var(--moss);font-weight:600;margin-top:.8rem}
@@ -129,6 +139,7 @@
 
   <div class="nv-card">
     <h2>La fórmula del Club</h2>
+    <div class="tree" id="tree"></div>
     <p id="prog">Cargando…</p>
     <div class="bar"><i id="barI"></i></div>
     <div class="board" id="board"></div>
@@ -182,8 +193,35 @@
       var quien = mapa[x[0]]; if (quien) n++;
       return '<div class="slot' + (quien ? ' on' : '') + '"><svg viewBox="0 0 32 32">' + ICO[x[1]] + '</svg><b>' + x[0] + '</b><small>' + (quien ? '✓ ' + esc(quien) : 'por registrar') + '</small></div>';
     }).join('');
-    $('prog').textContent = n + ' de ' + ING.length + ' ingredientes registrados' + (n === ING.length ? ' · ¡Fórmula completa! 🎄' : '');
+    $('prog').textContent = n + ' de ' + ING.length + ' ingredientes registrados' + '';
     $('barI').style.width = (100 * n / ING.length) + '%';
+    pintarArbol(mapa, n);
+  }
+  function pintarArbol(mapa, n){
+    var filas = [2,3,4,5,6], k = 0, ox = 230, top = 70, base = 430, out = '';
+    var tonos = ['#a8323e','#c9a24a','#C2185B','#7a1220','#d98a3a'];
+    var hw = function(y){ return 200 * (y - top) / (base - top); };
+    var luces = '';
+    for (var i = 0; i < 26; i++){ var ly = 110 + (i * 37) % 300, lx = ox + (((i * 53) % 100) / 100 - .5) * 1.7 * hw(ly);
+      luces += '<circle class="lt" cx="' + lx.toFixed(1) + '" cy="' + ly + '" r="2.6" fill="#fff3c4" style="animation-delay:' + (i % 7) * .17 + 's"/>'; }
+    filas.forEach(function(c, r){
+      var y = 135 + r * 64, sp = hw(y) * 1.6 / Math.max(1, c - 1);
+      for (var j = 0; j < c; j++){
+        var x = c === 1 ? ox : ox - hw(y) * .8 + j * sp, it = ING[k], on = !!mapa[it[0]], col = tonos[k % tonos.length];
+        out += '<g class="orn' + (on ? ' on' : '') + '" style="transform-origin:' + x.toFixed(1) + 'px ' + y + 'px;animation-delay:' + (k * .05) + 's"><title>' + it[0] + (on ? ' · ' + esc(mapa[it[0]]) : ' · por registrar') + '</title>' +
+          (on ? '<circle cx="' + x.toFixed(1) + '" cy="' + y + '" r="19" fill="' + col + '" stroke="#fff" stroke-width="2.5"/><circle cx="' + (x - 6).toFixed(1) + '" cy="' + (y - 7) + '" r="4" fill="#fff" opacity=".45"/>'
+              : '<circle cx="' + x.toFixed(1) + '" cy="' + y + '" r="19" fill="#ffffff22" stroke="#ffffffaa" stroke-width="1.6" stroke-dasharray="4 3"/>') +
+          '<g transform="translate(' + (x - 9.6).toFixed(1) + ',' + (y - 9.6) + ') scale(.6)" style="color:' + (on ? '#fff' : '#ffffffcc') + '">' + ICO[it[1]] + '</g>' +
+          '<text x="' + x.toFixed(1) + '" y="' + (y + 32) + '" text-anchor="middle" font-size="8.6" font-weight="700" fill="' + (on ? '#fff' : '#ffffff99') + '">' + it[0] + '</text></g>';
+        k++;
+      }
+    });
+    var full = n === ING.length;
+    var svg = '<svg viewBox="0 0 460 500" class="' + (full ? 'full' : '') + '">' +
+      '<polygon points="230,58 75,222 385,222" fill="#2f6b3a"/><polygon points="230,118 45,332 415,332" fill="#28603a"/><polygon points="230,188 15,452 445,452" fill="#1F4733"/>' +
+      '<rect x="212" y="452" width="36" height="34" rx="4" fill="#7a4a2a"/>' + (full ? luces : '') + out +
+      '<path class="star" d="M230 20l9.4 19 21 3-15.2 14.8 3.6 20.9L230 68l-18.8 9.7 3.6-20.9L199.6 42l21-3z" fill="' + (full ? '#f5c84c' : '#e9dcc0') + '" stroke="' + (full ? '#c9a24a' : '#cdbd9c') + '" stroke-width="2"/></svg>';
+    $('tree').innerHTML = svg + (full ? '<div class="msg">¡Fórmula completa! Gracias por crear juntas esta Navidad 🎄</div>' : '');
   }
   function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function cargarTablero(){

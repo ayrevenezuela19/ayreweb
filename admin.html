@@ -49,9 +49,9 @@
 <div id="panel" hidden>
   <div class="card" style="max-width:760px">
     <h1>Dinámica de Navidad · La fórmula del Club</h1>
-    <p class="used">Quién registró su ingrediente en <a href="formula-navidad.html" target="_blank" rel="noopener">formula-navidad.html</a>. Al abrir este panel se publica el avance en la página. Cada una que aparece aquí recibe de regalo el ebook nuevo.</p>
+    <p class="used">Quién registró su ingrediente en <a href="formula-navidad.html" target="_blank" rel="noopener">formula-navidad.html</a>. Al abrir este panel se publica el avance en la página. Cada una que aparece aquí recibe de regalo el Glosario. En la página, cada ingrediente registrado se va colgando como una esfera en el árbol. Cuando quieras cerrar la dinámica, usa «Completar el árbol con Ayre»: los ingredientes que nadie registró se cuelgan a nombre de Productos Ayre y se enciende la estrella.</p>
     <div id="navLista">Cargando…</div>
-    <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin:.6rem 0"><button id="navPub" class="ghost" style="margin:0">Actualizar avance</button></div>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin:.6rem 0"><button id="navPub" class="ghost" style="margin:0">Actualizar avance</button><button id="navFill" class="ghost" style="margin:0">Completar el árbol con Ayre</button><button id="navUnfill" class="ghost" style="margin:0" hidden>Deshacer el completado</button></div>
     <p class="err" id="navErr"></p>
   </div>
   <div class="card" style="max-width:760px">
@@ -395,9 +395,12 @@
 
 
   /* ---- Dinámica de Navidad: lee perfiles con formulaNavidad y publica el avance en clase/formulaNavidad ---- */
+  var NAV_ING = ['Amor','Paz','Alegría','Felicidad','Gratitud','Calma','Esperanza','Abundancia','Salud','Ternura','Ilusión','Unión','Creatividad','Armonía','Valentía','Generosidad','Bienestar','Luz','Confianza','Magia'];
+  var navCompletar = null;
   function loadNavidad(){
     $('navErr').textContent = '';
-    db.collection('perfiles').get().then(function(r){
+    var cfg = navCompletar === null ? db.collection('clase').doc('formulaNavidad').get().then(function(d){ navCompletar = !!(d.exists && d.data().completarAyre); }).catch(function(){ navCompletar = false; }) : Promise.resolve();
+    cfg.then(function(){ return db.collection('perfiles').get(); }).then(function(r){
       var filas = [], mapa = {};
       r.forEach(function(d){ var x = d.data(), f = x.formulaNavidad; if (!f || !f.ingrediente) return;
         var nom = ((x.nombre || '') + ' ' + (x.apellido || '')).trim() || f.nombre || x.email;
@@ -410,10 +413,16 @@
         '<tr><th style="text-align:left">Ingrediente</th><th style="text-align:left">Nombre</th><th style="text-align:left">Teléfono</th><th style="text-align:left">Correo</th></tr>' +
         filas.map(function(f){ return '<tr><td><b>' + esc(f.ing) + '</b></td><td>' + esc(f.nom) + '</td><td>' + esc(f.tel) + '</td><td>' + esc(f.email) + '</td></tr>'; }).join('') + '</table>'
         : '<p class="used">Todavía nadie ha registrado su ingrediente.</p>';
-      return db.collection('clase').doc('formulaNavidad').set({ ingredientes: mapa, actualizado: firebase.firestore.FieldValue.serverTimestamp() });
+      var faltan = NAV_ING.filter(function(i){ return !mapa[i]; });
+      if (navCompletar) faltan.forEach(function(i){ mapa[i] = 'Productos Ayre'; });
+      $('navFill').hidden = !!navCompletar; $('navUnfill').hidden = !navCompletar;
+      $('navLista').insertAdjacentHTML('afterbegin', navCompletar ? '<p class="ok">Árbol completado: ' + (faltan.length ? faltan.join(', ') + ' van a nombre de Productos Ayre.' : 'todas registraron su ingrediente.') + '</p>' : (faltan.length ? '<p class="used">Faltan ' + faltan.length + ': ' + faltan.join(', ') + '.</p>' : ''));
+      return db.collection('clase').doc('formulaNavidad').set({ ingredientes: mapa, completarAyre: !!navCompletar, actualizado: firebase.firestore.FieldValue.serverTimestamp() });
     }).catch(function(e){ $('navErr').textContent = 'No se pudo leer o publicar: ' + e.message; });
   }
   $('navPub').onclick = loadNavidad;
+  $('navFill').onclick = function(){ if (!confirm('¿Completar los ingredientes que faltan a nombre de Productos Ayre?')) return; navCompletar = true; loadNavidad(); };
+  $('navUnfill').onclick = function(){ navCompletar = false; loadNavidad(); };
   /* ---- Clase de la membresía ---- */
   function loadClase(){ db.collection('clase').doc('actual').get().then(function(d){
     if (!d.exists){ $('clEst').textContent = 'Todavía no hay clase guardada.'; return; } $('clEst').textContent = 'Clase guardada.'; var x = d.data(); $('clTit').value = x.titulo || ''; $('clUrl').value = x.url || '';

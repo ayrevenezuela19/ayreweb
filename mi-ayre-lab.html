@@ -152,6 +152,11 @@
       <a class="a-btn" id="claseBtn" target="_blank" rel="noopener" hidden>Entrar a la clase</a>
     </div>
 
+    <div id="ebookBox" hidden>
+      <h2 style="margin:1rem 0 .6rem;font-size:1.25rem;color:var(--moss)">Mis ebooks</h2>
+      <div class="aulas" id="ebookList"></div>
+    </div>
+
     <div id="aulaBox" hidden>
       <h2 style="margin:1rem 0 .6rem;font-size:1.25rem;color:var(--moss)">Mis Clubs</h2>
       <div class="aulas" id="aulaList"></div>
@@ -250,6 +255,13 @@
      precio: lo que se muestra en la tarjeta (déjalo '' si no quieres mostrarlo).
      dias: cuánto dura el acceso al aprobar el pago. */
   var HERRAMIENTAS = { clave:'herramientas', acceso:'herramientas', nombre:'Solo herramientas', incluye:'Escala tu fórmula y Ficha de formulación, sin Club, más la clase en vivo de la membresía. Vence el día 15 de cada mes.', precio:'$5', dias:30 };
+  /* Kits del ebook Emprende: al aprobar el pago se descargan solo los PDF del kit elegido. Sin vencimiento. */
+  var KITS = [
+    { clave:'ebook-esencial', acceso:'ebook-esencial', nombre:'Ebook Emprende · Kit Esencial', incluye:'El ebook Emprende en Cosmética Natural. Lo descargas aquí apenas aprobamos tu pago.', precio:'$25', ebooks:['emprende'] },
+    { clave:'ebook-plus', acceso:'ebook-plus', nombre:'Ebook Emprende · Kit Plus', incluye:'El ebook Emprende y el Glosario de Química Cosmética Natural. Los descargas aquí apenas aprobamos tu pago.', precio:'$30', ebooks:['emprende','glosario'] },
+    { clave:'ebook-completo', acceso:'ebook-completo', nombre:'Ebook Emprende · Kit Completo', incluye:'El ebook Emprende, el Glosario y el ebook Activos en Cosmética. Los descargas aquí apenas aprobamos tu pago.', precio:'$40', ebooks:['emprende','glosario','activos'] }
+  ];
+  var EBOOKS = { emprende:'Ebook Emprende en Cosmética Natural', glosario:'Glosario de Química Cosmética Natural', activos:'Ebook Activos en Cosmética' };
   var PAGO_MOVIL = { banco:'Banesco, Bancamiga o Banco de Venezuela', telefono:'0424-7535665', cedula:'19287022', titular:'' };   /* ← completa estos datos para que se muestren a quien se inscribe */
   var WHATSAPP = 'https://wa.link/o1hj0s';
   var WHATSAPP_NUM = '584247535665';   /* ← tu número de WhatsApp con código de país, solo dígitos. Ej: 584141234567 */
@@ -329,6 +341,7 @@
     var o={}; try{ o=JSON.parse(raw); }catch(e){}
     if(o.r==='herramientas') plan='herramientas';
     else if(o.club && planDe(o.club)) plan=o.club;
+    else if(o.r && /^ebook-/.test(o.r) && planDe(o.r)) plan=o.r;
     pintarPlanes(); pintarPago();
     setTimeout(function(){ var el=$('payBox'); if(el && el.scrollIntoView) el.scrollIntoView({behavior:'smooth',block:'start'}); },400);
   }
@@ -413,6 +426,24 @@
       }).catch(function(){ a.textContent = 'No pudimos cargar el aula. Recarga la página.'; a.style.opacity = '.6'; a.style.pointerEvents = 'none'; });
     });
   }
+  /* Mis ebooks: muestra solo los PDF de los kits comprados. El enlace vive en Firestore (descargas/<ebook>), protegido por las reglas. */
+  function pintarEbooks(){
+    var lista = [];
+    KITS.forEach(function(k){ if (owned[k.acceso]) k.ebooks.forEach(function(e){ if (lista.indexOf(e) < 0) lista.push(e); }); });
+    var box = $('ebookList'); box.innerHTML = ''; $('ebookBox').hidden = !lista.length;
+    lista.forEach(function(id){
+      var card = document.createElement('div'); card.className = 'aula';
+      var t = document.createElement('b'); t.textContent = EBOOKS[id]; card.appendChild(t);
+      var sm = document.createElement('small'); sm.textContent = 'Tuyo para siempre. Descárgalo las veces que quieras.'; card.appendChild(sm);
+      var a = document.createElement('a'); a.className = 'a-btn'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Cargando…'; card.appendChild(a);
+      box.appendChild(card);
+      db.collection('descargas').doc(id).get().then(function(d){
+        var u = d.exists && d.data().url;
+        if (u && /^https:\/\//.test(u)){ a.href = u; a.textContent = 'Descargar PDF'; }
+        else { a.textContent = 'Lo estamos preparando: te avisamos por WhatsApp'; a.style.opacity = '.6'; a.style.pointerEvents = 'none'; }
+      }).catch(function(){ a.textContent = 'No pudimos cargar la descarga. Recarga la página.'; a.style.opacity = '.6'; a.style.pointerEvents = 'none'; });
+    });
+  }
   function pintarNavidad(){
     var nb=$('navBox'); if(!nb) return;
     if (new Date() >= new Date(2027,0,1)){ nb.hidden=true; nb.style.display='none'; return; }
@@ -427,7 +458,7 @@
     owned={}; render(); setTimeout(preseleccion,300); pintarPlanes(); pintarPago(); cargarSolicitudes();
     var email=(auth.currentUser.email||'').toLowerCase();
     db.collection('enrollments').where('email','==',email).get().then(function(s){
-      s.forEach(function(d){ var e=d.data().expiresAt; owned[d.data().courseId]={exp:e&&e.toDate?e.toDate():null}; }); render(); pintarPlanes(); pintarAulas(); pintarClase();
+      s.forEach(function(d){ var e=d.data().expiresAt; owned[d.data().courseId]={exp:e&&e.toDate?e.toDate():null}; }); render(); pintarPlanes(); pintarAulas(); pintarClase(); pintarEbooks();
     }).catch(function(){ $('rErr').textContent='No pudimos cargar tus accesos. Recarga la página.'; });
   }
 
@@ -440,7 +471,7 @@
       return { clave:c.id, acceso:'club', club:c, nombre:'Club de ' + c.mes + ': ' + c.nombre, precio:'$' + c.precio,
                incluye:'Del 15 de ' + c.mes.toLowerCase() + ' al 15 del mes siguiente. Incluye las herramientas.' };
     });
-    return cl.concat([HERRAMIENTAS]);
+    return cl.concat([HERRAMIENTAS]).concat(KITS);
   }
   function planDe(clave){ return opciones().filter(function(p){ return p.clave === clave; })[0]; }
   function pendienteDe(clave){ return solicitudes.filter(function(x){ return (x.clubId || x.planId) === clave && x.status === 'pendiente'; })[0]; }

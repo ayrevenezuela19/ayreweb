@@ -56,6 +56,12 @@
     <p class="err" id="navErr"></p>
   </div>
   <div class="card" style="max-width:760px">
+    <h1>Ebooks: enlaces de descarga</h1>
+    <p class="used">Pega el enlace de cada PDF (por ejemplo, de Google Drive con «Cualquier persona con el enlace»). Cada compradora ve solo los ebooks de su kit en Mi Ayre Lab, apenas apruebas su pago.</p>
+    <div id="ebooksLista"></div>
+    <p class="err" id="ebooksErr"></p>
+  </div>
+  <div class="card" style="max-width:760px">
     <h1>Aulas de Telegram</h1>
     <p class="used">Pega el enlace de invitación de cada Club (empieza con https://t.me/). Solo lo ven quienes tienen ese Club activo.</p>
     <div id="aulasLista"></div>
@@ -103,6 +109,9 @@
       <option value="club">Club de Química Natural (incluye herramientas)</option>
       <option value="herramientas">Herramientas de Ayre Lab ($5 al mes)</option>
       <option value="jabones-glicerina">Curso: Jabones de Glicerina</option>
+      <option value="ebook-esencial">Ebook Emprende · Kit Esencial</option>
+      <option value="ebook-plus">Ebook Emprende · Kit Plus (con Glosario)</option>
+      <option value="ebook-completo">Ebook Emprende · Kit Completo (con Glosario y Activos)</option>
     </select>
     <label for="days">Duración (días, 0 = sin vencimiento)</label>
     <input type="number" id="days" min="0" value="30">
@@ -178,9 +187,27 @@
       } else { $('loginErr').textContent = 'Esta cuenta no es la administradora. Para entrar aquí usa ' + ADMIN + ' (puedes cerrar la sesión actual abajo).'; }
       $('loginOut').hidden = false;
     } else { $('loginOut').hidden = true; }
-    if (ok) u.getIdToken(true).then(function(){ loadList(); loadSol(); loadAulas(); loadClase(); loadNavidad(); });
+    if (ok) u.getIdToken(true).then(function(){ loadList(); loadSol(); loadAulas(); loadEbooks(); loadClase(); loadNavidad(); });
   });;
 
+  function loadEbooks(){
+    var box = $('ebooksLista'); box.innerHTML = ''; $('ebooksErr').textContent = '';
+    [['emprende','Ebook Emprende en Cosmética Natural (todos los kits)'],['glosario','Glosario de Química Cosmética Natural (Plus y Completo)'],['activos','Ebook Activos en Cosmética (solo Completo)']].forEach(function(e){
+      var row = document.createElement('div'); row.style.margin = '.7rem 0';
+      var l = document.createElement('label'); l.textContent = e[1]; row.appendChild(l);
+      var inp = document.createElement('input'); inp.type = 'url'; inp.placeholder = 'https://drive.google.com/…'; row.appendChild(inp);
+      var bt = document.createElement('button'); bt.textContent = 'Guardar'; bt.style.marginTop = '.4rem'; row.appendChild(bt);
+      var st = document.createElement('small'); st.style.marginLeft = '.6rem'; row.appendChild(st);
+      box.appendChild(row);
+      db.collection('descargas').doc(e[0]).get().then(function(d){ if (d.exists) inp.value = d.data().url || ''; }).catch(function(){});
+      bt.onclick = function(){
+        var u = inp.value.trim(); st.style.color = '#b00';
+        if (u && !/^https:\/\//.test(u)){ st.textContent = 'El enlace debe empezar con https://'; return; }
+        db.collection('descargas').doc(e[0]).set({ url: u, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }).then(function(){ st.textContent = 'Guardado'; st.style.color = ''; })
+        .catch(function(){ st.textContent = 'No se pudo guardar: falta agregar la regla de descargas en Firebase.'; });
+      };
+    });
+  }
   function newCode(){
     var A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', b = new Uint32Array(8), s = '';
     crypto.getRandomValues(b);
@@ -188,7 +215,7 @@
     return 'AYRE-' + s;
   }
 
-  $('course').onchange = function(){ $('days').value = this.value === 'jabones-glicerina' ? 0 : 30; };
+  $('course').onchange = function(){ $('days').value = (this.value === 'jabones-glicerina' || /^ebook-/.test(this.value)) ? 0 : 30; };
   $('genBtn').onclick = function(){
     $('genErr').textContent = ''; $('genBtn').disabled = true;
     var code = newCode(), course = $('course').value, note = $('note').value.trim();
@@ -264,7 +291,7 @@
     var email = (x.email || '').toLowerCase(), eref = db.collection('enrollments').doc(email + '__' + x.planId), ts = firebase.firestore.FieldValue.serverTimestamp();
     return eref.get().then(function(es){
       var now = new Date(), cur = es.exists && es.data().expiresAt && es.data().expiresAt.toDate ? es.data().expiresAt.toDate() : null, exp;
-      if (es.exists && !es.data().expiresAt) exp = null;
+      if (/^ebook-/.test(x.planId) || (es.exists && !es.data().expiresAt)) exp = null;
       else if (x.clubId){ var c = window.AYRE_CLUB_POR_ID(x.clubId); exp = c ? c.fin : new Date(now.getTime() + 30 * 86400000); if (cur && cur > exp) exp = cur; }
       else { exp = proximo15(cur && cur > now ? cur : now, !(cur && cur > now)); }
       var b = db.batch();
@@ -339,7 +366,7 @@
   /* Respaldo fuera de Firebase: baja todo (sin las capturas, que pesan mucho) a un archivo que guardas en tu Drive o tu computadora. */
   $('dlResp').onclick = function(){
     var btn = this; btn.disabled = true; $('dlErr').textContent = ''; $('dlEst').textContent = 'Preparando el respaldo…';
-    var cols = ['perfiles', 'solicitudes', 'enrollments', 'codes', 'aulas', 'clase'], out = { generado: new Date().toISOString(), colecciones: {} };
+    var cols = ['perfiles', 'solicitudes', 'enrollments', 'codes', 'aulas', 'descargas', 'clase'], out = { generado: new Date().toISOString(), colecciones: {} };
     Promise.all(cols.map(function(n){ return db.collection(n).get().then(function(s){
       out.colecciones[n] = s.docs.map(function(d){ return { id: d.id, datos: JSON.parse(JSON.stringify(d.data(), function(k, v){ return v && typeof v === 'object' && typeof v.seconds === 'number' && 'nanoseconds' in v ? { _fecha: new Date(v.seconds * 1000).toISOString() } : v; })) }; });
     }); })).then(function(){

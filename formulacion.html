@@ -331,12 +331,17 @@
   <div class="acciones">
     <button type="button" class="btn" id="imprimirBtn">Imprimir ficha (PDF)</button>
     <a class="btn" id="pasarBtn" href="#">Pasar a Escala tu fórmula</a>
+    <a class="btn" id="pocBtn" href="#">Pasar a Procedimiento</a>
     <button type="button" class="btn-linea" id="saveBtn">Guardar esta ficha</button>
     <button type="button" class="btn-linea" id="copiarBtn">Copiar ficha como texto</button>
     <button type="button" class="btn-linea" id="copiarCodigoBtn">Copiar código de la fórmula</button>
   </div>
-  <p class="nota" style="margin-top:10px;">«Pasar a Escala tu fórmula» abre la otra herramienta con esta fórmula ya cargada. Si no se carga, copia el código y pégalo allá en «Traer de Ficha de formulación».</p>
+  <p class="nota" style="margin-top:10px;">«Pasar a Escala tu fórmula» y «Pasar a Procedimiento» abren la otra herramienta con esta fórmula ya cargada. Si no se carga, copia el código y pégalo allá en «Traer de la Ficha de formulación».</p>
   <div class="estado" id="saveStatus" role="status"></div>
+  <div class="aviso-ejemplo" id="traspaso" style="margin:12px 0;" hidden>
+    <span id="traspasoTxt"></span>
+    <button type="button" class="btn-linea" id="traspasoBtn">Pasarlas a mi cuenta</button>
+  </div>
   <div class="nota-db" id="dbNote"></div>
   <div class="lista" id="lista"></div>
 </section>
@@ -375,7 +380,8 @@
     { id: 'B', nombre: 'Fase B · Oleosa' },
     { id: 'C', nombre: 'Fase C · Enfriamiento' },
     { id: 'D', nombre: 'Fase D · Dispersión' },
-    { id: 'E', nombre: 'Fase E · Alcohólica' }
+    { id: 'E', nombre: 'Fase E · Alcohólica' },
+    { id: 'F', nombre: 'Fase F · Activos' }
   ];
   function nombreFase(id){
     for (var k = 0; k < FASES.length; k++) if (FASES[k].id === id) return FASES[k].nombre;
@@ -653,6 +659,7 @@
     $('vaciarBtn').addEventListener('click', function(){ state = enBlanco(); sincronizar(); $('mProducto').focus(); });
     $('copiarBtn').addEventListener('click', copiar);
     $('saveBtn').addEventListener('click', guardar);
+    $('traspasoBtn').addEventListener('click', traspasar);
   }
 
   function copiar(){
@@ -755,6 +762,43 @@
     });
   }
 
+  /* La Ficha gratuita (/formulador/) guardaba en este mismo navegador. Si quedan fichas allí, se ofrece copiarlas
+     a la cuenta. No se borran del navegador y nunca reemplazan una ficha que ya esté en la cuenta. */
+  var ANTES = 'ayre-fichas', YA_PASADAS = 'ayre-fichas-pasadas', idsGuardados = null;
+  function leerLocal(clave){ try{ return JSON.parse(localStorage.getItem(clave) || '{}') || {}; }catch(e){ return {}; } }
+  function porPasar(){
+    var o = leerLocal(ANTES), ya = leerLocal(YA_PASADAS);
+    return Object.keys(o).filter(function(id){ return o[id] && Array.isArray(o[id].ings) && !ya[miUid + '_' + id + '_' + texto(o[id].savedAt)]; });
+  }
+  function pintarTraspaso(){
+    var n = porPasar().length;
+    $('traspaso').hidden = !n || !idsGuardados;
+    $('traspasoTxt').textContent = n === 1 ? 'En este navegador hay 1 ficha guardada en la Ficha gratuita anterior.'
+      : 'En este navegador hay ' + n + ' fichas guardadas en la Ficha gratuita anterior.';
+  }
+  function traspasar(){
+    if (!col || !idsGuardados) return;
+    var o = leerLocal(ANTES), ids = porPasar(), btn = $('traspasoBtn');
+    btn.disabled = true;
+    Promise.all(ids.map(function(id){
+      var d = o[id], destino = miUid + '_' + id, k = 2;
+      var version = texto((d.meta || {}).version), meta = Object.assign({}, d.meta);
+      if (idsGuardados[destino]){
+        while (idsGuardados[destino + '-GRATIS' + (k > 2 ? k : '')]) k++;
+        destino += '-GRATIS' + (k > 2 ? k : '');
+        meta.version = version + '-GRATIS' + (k > 2 ? k : '');
+      }
+      idsGuardados[destino] = true;
+      return col.doc(destino).set({ uid: miUid, meta: meta, lote: d.lote == null ? 0 : d.lote, ings: d.ings, pasos: d.pasos || [], base: d.base || null,
+        savedAt: texto(d.savedAt) || new Date().toISOString() }).then(function(){
+          var ya = leerLocal(YA_PASADAS); ya[miUid + '_' + id + '_' + texto(d.savedAt)] = true;
+          try{ localStorage.setItem(YA_PASADAS, JSON.stringify(ya)); }catch(e){}
+        });
+    })).then(function(){ estado('Listo: tus fichas anteriores ya están en tu cuenta.', false); },
+      function(){ estado('No se pudieron pasar todas las fichas. Revisa tu conexión e inténtalo de nuevo.', true); })
+      .then(function(){ btn.disabled = false; pintarTraspaso(); });
+  }
+
   /* Se llama desde la verificación de acceso, con la cuenta y la base de datos. */
   function iniciarDb(user, db){
     var nota = $('dbNote');
@@ -766,7 +810,8 @@
       col.where('uid', '==', miUid).onSnapshot(
         function(snap){
           var docs = snap.docs.slice().sort(function(a, b){ return texto((b.data() || {}).savedAt).localeCompare(texto((a.data() || {}).savedAt)); }).slice(0, 50);
-          pintarLista(docs);
+          idsGuardados = {}; snap.docs.forEach(function(x){ idsGuardados[x.id] = true; });
+          pintarLista(docs); pintarTraspaso();
         },
         function(){ nota.textContent = 'No se pudo cargar la lista de fichas guardadas.'; }
       );
@@ -1110,7 +1155,7 @@
   async function codificar(){
     var r = calcular(), m = state.meta;
     var datos = { p: m.producto, c: m.codigo, v: m.version, l: state.lote, d: r.dens,
-      i: state.ings.filter(function(i){ return i.name.trim() || i.pct; }).map(function(i){ return [i.name.trim(), i.pct || 0]; }) };
+      i: state.ings.filter(function(i){ return i.name.trim() || i.pct; }).map(function(i){ return [i.name.trim(), i.pct || 0, texto(i.fase)]; }) };
     var plano = new TextEncoder().encode(JSON.stringify(datos)), bytes = plano, tag = '1';
     if (typeof CompressionStream === 'function'){
       try{
@@ -1121,13 +1166,13 @@
     return 'AYRE' + tag + '-' + codigoCorto() + '-' + base62(bytes);
   }
 
-  /* Escala tu fórmula, dentro de esta misma página web. */
-  var ESCALA_URL = 'escalamiento-lote.html';
+  /* Las otras herramientas, dentro de esta misma página web. */
+  var ESCALA_URL = 'escalamiento-lote.html', PROC_URL = 'procedimiento.html';
   var codigoActual = '', relojEnlace = null;
   function programarEnlace(){
     clearTimeout(relojEnlace);
     relojEnlace = setTimeout(function(){
-      codificar().then(function(c){ codigoActual = c; $('pasarBtn').href = ESCALA_URL + '#' + c; }).catch(function(){});
+      codificar().then(function(c){ codigoActual = c; $('pasarBtn').href = ESCALA_URL + '#' + c; $('pocBtn').href = PROC_URL + '#' + c; }).catch(function(){});
     }, 250);
   }
 
@@ -1326,6 +1371,7 @@
   function iniciarFichaLista(){
     conRevision($('imprimirBtn'), 'Imprimir ficha (PDF)', imprimir);
     enlaceConRevision($('pasarBtn'));
+    enlaceConRevision($('pocBtn'));
     programarEnlace();
     $('copiarCodigoBtn').addEventListener('click', copiarCodigo);
   }

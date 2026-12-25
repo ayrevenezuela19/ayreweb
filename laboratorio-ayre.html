@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script>if(location.protocol==='http:'&&!/^(localhost|127\.|\[::1\])/.test(location.hostname))location.replace('https:'+location.href.substring(5));</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Laboratorio Ayre — Ayre Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: juguetón y didáctico, como una práctica del Club de Química Natural
+   IDEA: la mesa de laboratorio dibujada a mano de un cuaderno de prácticas
+   PICTURE: la mesa con cuatro vasos de precipitado que se llenan, derriten, emulsionan, hacen espuma y humean
+   COLOUR and TYPE: fondo blanco y gris carbón; el acento lo pone el club elegido (THEME) · DM Serif Display + Nunito
+   LAYOUT: barra con marca y botones; mesa grande a la izquierda, panel del vaso + herramientas + estante a la derecha; en móvil se apila */
+:root{color-scheme:light;
+--bg:#fff;--paper:#fff;--sunk:#f7f7f8;--ink:#18181b;--mut:#63636b;--line:#e4e4e7;
+--leaf:#18181b;--c1:#a1a1aa;--c2:#d4d4d8;--leafbg:#f7f7f8;--teal:var(--leaf);--lilac:var(--leaf);
+--ok:#2f6b3f;--heat:#e8862a;--heatbg:#fdf3e7;--bad:#b23a2a;--badbg:#fdf0ed;--chip:#f7f7f8;--table:var(--leafbg);--top:#fff;--glass:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--leaf);outline-offset:2px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px max(3vw,14px);border-bottom:1px solid var(--line);background:var(--paper)}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand img{height:76px;width:auto;flex:none;background:#fff;border-radius:12px;padding:4px 8px;border:1px solid var(--line)}
+.brand>div{border-left:1px solid var(--line);padding-left:12px}
+.brand h1{color:var(--leaf);font:400 28px/1 'DM Serif Display',Georgia,serif;margin:0}
+.brand small{display:block;color:var(--mut);font-size:13px}
+.hb{display:flex;gap:8px;flex-wrap:wrap}
+.btn{min-height:44px;padding:8px 14px;border:1.5px solid var(--ink);border-radius:12px;background:var(--paper);font-weight:700;font-size:15px;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{background:var(--chip)}
+.btn .n{background:var(--leafbg);color:var(--leaf);border-radius:20px;padding:0 8px;font-size:13px}
+.btn.pri{background:var(--leaf);border-color:var(--leaf);color:var(--paper)}
+.club{max-width:1440px;margin:0 auto;padding:16px max(3vw,14px) 0}
+.ctabs,.cprods{display:flex;gap:8px;overflow-x:auto;scrollbar-width:thin;padding:3px 3px 6px}
+.ctab,.cprod{flex:none;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--paper);padding:6px 14px;font-weight:700;font-size:15px;display:inline-flex;align-items:center;gap:10px}
+.ctab:hover,.cprod:hover{border-color:var(--ink)}
+.ctab .sw{display:flex;border-radius:6px;overflow:hidden}.ctab .sw i{width:7px;height:18px}
+.ctab.on{border-color:var(--leaf);box-shadow:inset 0 0 0 1px var(--leaf)}
+.cinfo{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;margin:10px 3px 6px}
+.cinfo h2{font:400 30px/1.1 'DM Serif Display',Georgia,serif;margin:0;color:var(--leaf)}
+.cinfo p{margin:0;color:var(--mut);font-size:15px}
+.cprod{font-size:14px;border-radius:22px}
+.pv{display:inline-block;font-size:12px;font-weight:700;line-height:1.3;border-radius:20px;padding:2px 9px;background:#fdf3e7;color:#8a4a0b;border:1px solid #efcfa4}
+.cprod.on{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.app{display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,410px);gap:16px;padding:16px max(3vw,14px) 8px;max-width:1440px;margin:0 auto;align-items:start}
+.benchwrap{position:sticky;top:12px;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:12px;overflow:hidden}
+#bench{width:100%;height:auto;display:block;touch-action:manipulation}
+.reto{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--leafbg);border-radius:12px;padding:8px 10px 8px 14px;margin-bottom:6px}
+.reto b{color:var(--ink);font:400 19px/1.2 'DM Serif Display',Georgia,serif}
+.reto .btn{min-height:36px;padding:4px 12px;font-size:14px}
+.hint{background:var(--paper);border:1.5px dashed var(--leaf);border-radius:12px;padding:10px 14px;margin:0 0 6px;font-size:15px}
+.side{display:grid;gap:14px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:14px}
+.card h2{font:400 22px/1.1 'DM Serif Display',Georgia,serif;margin:0 0 8px;display:flex;justify-content:space-between;align-items:baseline}
+.card h2 small{font:600 13px Nunito,sans-serif;color:var(--mut)}
+.obs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.ob{border:1px solid var(--line);border-radius:20px;padding:2px 10px;font-size:14px}
+.ob.w{border-color:var(--bad);color:var(--bad);background:var(--badbg)}
+.ob.h{border-color:var(--heat);background:var(--heatbg)}
+.ob.g{border-color:var(--ok);color:var(--ok)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px 0;margin-bottom:8px}
+.stats small,.lbl{display:block;font-size:12px;color:var(--mut);font-weight:700}
+.stats b{font-size:17px;white-space:nowrap}
+.stats em{display:block;font-size:12px;color:var(--mut);font-style:normal}
+.added ul{list-style:none;margin:4px 0 0;padding:0;max-height:180px;overflow:auto}
+.added li{display:flex;gap:8px;align-items:center;padding:3px 0;border-bottom:1px dotted var(--line);font-size:14px}
+.added li span{margin-right:auto}
+.added li i{font-style:normal;color:var(--mut);white-space:nowrap}
+.x{border:0;background:none;width:32px;height:32px;border-radius:8px;font-size:18px;color:var(--mut)}
+.x:hover{background:var(--chip);color:var(--bad)}
+.empty{color:var(--mut);font-size:14px;margin:4px 0 0}
+.tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tool{min-height:64px;border:1px solid var(--line);border-radius:12px;background:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;font-weight:700;padding:6px 2px;line-height:1.15;text-align:center}
+.tool svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tool:hover{border-color:var(--ink)}
+.tool.on{background:var(--heatbg);border-color:var(--heat)}
+.tool.go{background:var(--leaf);border-color:var(--leaf);color:var(--paper);grid-column:span 3}
+.tool.mix{background:var(--sunk);border-color:var(--leaf)}
+.gph{display:flex;align-items:center;gap:14px;margin:12px 0;padding:10px 14px;border-radius:12px;background:var(--sunk)}
+.gph b{font-size:30px;line-height:1}
+.gph .strip{width:18px;height:48px;border-radius:3px;border:1.5px solid var(--ink)}
+select{min-height:44px;font:16px Nunito,sans-serif;border:1px solid var(--line);border-radius:12px;padding:6px 10px;background:var(--paper);color:var(--ink);max-width:100%}
+.shelfbar{display:flex;gap:8px;margin-bottom:8px}
+.shelfbar input{flex:1;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font:16px Nunito,sans-serif;background:var(--paper);color:var(--ink)}
+.cats{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;scrollbar-width:thin}
+.cat{flex:none;border:1px solid var(--line);background:var(--paper);border-radius:20px;padding:4px 12px;font-size:14px;font-weight:700;min-height:36px}
+.cat.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.shelf{max-height:440px;overflow:auto;border-top:1px solid var(--line)}
+.shelf h3{font:400 16px 'DM Serif Display',Georgia,serif;margin:10px 0 4px;color:var(--leaf)}
+.it{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;text-align:left;border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:7px 10px;margin:0 0 5px;min-height:44px}
+.it:hover{border-color:var(--leaf)}
+.it .dot{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--ink)}
+.it b{display:block;font-size:14px;line-height:1.2}
+.it small{color:var(--mut);font-size:12px}
+.it em{font-style:normal;font-size:13px;color:var(--mut);white-space:nowrap}
+.ov{position:fixed;inset:0;background:rgb(24 24 27/.4);display:grid;place-items:center;padding:16px;z-index:20}
+.ov[hidden]{display:none}
+.dlg{background:var(--paper);border-radius:18px;max-width:640px;width:100%;max-height:88vh;overflow:auto;padding:20px;border:1px solid var(--line);border-top:6px solid var(--c1);position:relative}
+.dlg h2{font:400 30px/1.05 'DM Serif Display',Georgia,serif;margin:0 40px 6px 0;text-wrap:balance}
+.dlg .close{position:absolute;top:10px;right:10px}
+.dlg p{margin:6px 0}
+.amt{display:flex;gap:8px;align-items:center;margin:12px 0}
+.amt input{width:120px;min-height:48px;font:700 20px Nunito,sans-serif;border:1.5px solid var(--ink);border-radius:12px;padding:6px 12px;background:var(--paper);color:var(--ink)}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.quick button{min-height:40px;min-width:52px;border:1px solid var(--line);border-radius:10px;background:var(--chip);font-weight:700}
+.role{display:inline-block;background:var(--leafbg);color:var(--leaf);border-radius:20px;padding:2px 10px;font-weight:800;font-size:13px}
+.stars{font-size:30px;letter-spacing:4px;color:var(--heat);line-height:1}
+.stars i{font-style:normal;color:var(--line)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.cols ul{margin:4px 0 0;padding-left:18px;font-size:15px}
+.cols li{margin-bottom:4px}
+.okc{color:var(--ok)}.bdc{color:var(--bad)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line)}
+thead th{background:var(--leaf);color:#fff}
+td.n,th.n{text-align:right;white-space:nowrap}
+.win{background:var(--leaf);color:var(--paper);border-radius:12px;padding:10px 14px;font:400 20px 'DM Serif Display',Georgia,serif;margin:10px 0}
+.chl{display:grid;gap:8px}
+.chi{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.chi .ck{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:800}
+.chi.done .ck{background:var(--leaf);border-color:var(--leaf);color:var(--paper)}
+.chi small{color:var(--mut);display:block;font-size:13px}
+.book{display:grid;gap:10px}
+.bk{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.bk h3{margin:0;font:400 20px 'DM Serif Display',Georgia,serif;display:flex;justify-content:space-between;gap:8px}
+.bk .stars{font-size:18px}
+.btn.sm{min-height:36px;padding:4px 12px;font-size:14px}
+.timer{margin:0 0 6px;font-size:14px;background:var(--heatbg);border-radius:10px;padding:6px 10px}
+.waitrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px;flex-wrap:wrap}
+.waitrow .empty{margin:0;font-size:13px}
+.reto .grp{flex-basis:100%;font-size:12px;font-weight:800;color:var(--teal)}
+.reto .st{color:var(--mut);font-size:14px;margin-right:auto}
+.quick button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+input[type=range]{width:min(260px,60vw);accent-color:var(--heat)}
+.sub{font:400 20px/1.2 'DM Serif Display',Georgia,serif;color:var(--leaf);margin:16px 0 6px}
+.steps{margin:0;padding-left:20px;font-size:15px}.steps li{margin-bottom:4px}
+.saved{background:var(--sunk);border-radius:10px;padding:8px 12px}
+.it.prod{border-color:var(--lilac)}
+.it .jar{width:14px;height:16px;border:1.5px solid var(--ink);border-radius:2px 2px 4px 4px;background:var(--c);box-shadow:inset 0 3px 0 var(--ink)}
+.cat.mine{border-color:var(--lilac);color:var(--lilac)}.cat.mine.on{background:var(--lilac);color:var(--paper)}
+.it small .stars{font-size:12px;letter-spacing:1px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:14px;font-weight:700;z-index:30;max-width:90vw;text-align:center;box-shadow:0 6px 20px rgb(0 0 0/.25)}
+#toast.d{background:var(--leaf)}
+footer{max-width:1440px;margin:0 auto;padding:8px max(3vw,14px) 28px;color:var(--mut);font-size:13px}
+.steam{animation:st 1.6s ease-in-out infinite}
+@keyframes st{0%{opacity:0;transform:translateY(6px)}50%{opacity:.8}100%{opacity:0;transform:translateY(-10px)}}
+@media(prefers-reduced-motion:reduce){.steam{animation:none;opacity:.6}}
+@media(max-width:960px){.app{grid-template-columns:minmax(0,1fr)}.benchwrap{position:static}}
+@media(max-width:600px){.brand img{height:60px}.brand h1{font-size:20px}.hb .btn{padding:6px 10px;font-size:14px}.tools{grid-template-columns:repeat(4,minmax(0,1fr))}.tool{font-size:12px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.cols{grid-template-columns:minmax(0,1fr)}.dlg{padding:16px}.dlg h2{font-size:26px}}
+/* acceso y regreso */
+[hidden]{display:none!important}
+.volver{display:flex;justify-content:space-between;align-items:center;gap:6px 12px;flex-wrap:wrap;padding:10px max(3vw,14px);font-size:14px;color:var(--mut);border-bottom:1px solid var(--line)}
+.volver a{color:var(--ink);font-weight:700;text-decoration:none}.volver a:hover{text-decoration:underline}
+.puerta{max-width:560px;margin:60px auto;padding:28px;border:1px solid var(--line);border-radius:16px}
+.puerta h1{font:400 30px/1.1 'DM Serif Display',Georgia,serif;margin:0 0 10px}
+a.btn{text-decoration:none}
+</style>
+</head>
+<body>
+<div class="puerta" id="puerta">
+  <h1>Laboratorio Ayre</h1>
+  <p id="puertaTxt">Verificando tu acceso…</p>
+  <p id="puertaAcc" hidden><a class="btn pri" href="mi-ayre-lab.html">Ir a mi área para activar un código</a></p>
+</div>
+<div id="app" hidden>
+<div class="volver"><a href="herramientas.html">← Mis herramientas</a><span id="barraMail"></span></div>
+<header>
+  <div class="brand">
+    <img src="data:image/webp;base64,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" alt="Productos Ayre" width="111" height="60">
+    <div><h1>Laboratorio de cosmética natural</h1><small>Simulador · Club de Química Natural</small></div>
+  </div>
+  <div class="hb">
+    <button class="btn" id="bRetos">Retos <span class="n" id="nRetos">0/0</span></button>
+    <button class="btn" id="bMine">Mis productos <span class="n" id="nMine">0</span></button>
+    <button class="btn" id="bHelp">Cómo se juega</button>
+  </div>
+</header>
+<section class="club" id="club" aria-label="Club"></section>
+<main class="app">
+  <section class="benchwrap" aria-label="Mesa de laboratorio">
+    <div id="retoBar"></div>
+    <svg id="bench" viewBox="0 70 800 300" role="group" aria-label="Mesa con cuatro vasos de precipitado"></svg>
+  </section>
+  <div class="side">
+    <section class="card" id="vaso" aria-live="polite"></section>
+    <section class="card">
+      <h2>Herramientas <small>material de laboratorio Ayre</small></h2>
+      <div class="tools" id="tools"></div>
+    </section>
+    <section class="card">
+      <h2>Estante <small id="nItems"></small></h2>
+      <div class="shelfbar"><input id="q" type="search" placeholder="Buscar materia prima…" autocomplete="off" aria-label="Buscar materia prima"></div>
+      <div class="cats" id="cats"></div>
+      <div class="shelf" id="shelf"></div>
+    </section>
+  </div>
+</main>
+<footer>Materias primas y precios del Cotizador Insumos Ayre (USD por presentación; 1 ml ≈ 1 g). El agua destilada, el extracto vegetal, el hidrolato de caléndula y el pentanol no están en el cotizador. Las fórmulas del club vienen del Programa de Clubs Ayre; los retos de práctica son orientativos. Es una simulación educativa: el pH, las temperaturas y los tiempos son aproximados, así que valida siempre tus fórmulas en clase.</footer>
+<div class="ov" id="ov" hidden><div class="dlg" role="dialog" aria-modal="true" id="dlg"></div></div>
+<div id="toast" hidden></div>
+</div>
+<script>
+/* false = las fórmulas marcadas «Por verificar» no se muestran a las estudiantes. */
+const VER_PENDIENTES = false;
+/* Lo llama la puerta de acceso cuando la persona tiene la membresía vigente. El avance se guarda en este navegador, separado por cuenta. */
+window.__ayreLab = function(user){
+const CUENTA = "-" + user.uid;
+const CAT = [{"c": "Aceites vegetales", "i": [["Aceite de ajonjolí", "100 ml", 8, 9.52], ["Aceite de aguacate", "100 ml", 8, 9.52], ["Aceite de nueces", "30 ml", 6, 7.14], ["Aceite de onagra", "30 ml", 6, 7.14], ["Aceite de macadamia", "30 ml", 8, 9.52], ["Aceite de salvado de arroz", "30 ml", 8, 9.52], ["Aceite de moringa", "30 ml", 8, 9.52], ["Aceite de germen de trigo", "30 ml", 8, 9.52], ["Aceite de maní", "100 ml", 10, 11.9], ["Aceite de neem", "30 ml", 7, 8.33], ["Aceite de argán", "100 ml", 12, 14.28], ["Aceite de jojoba", "100 ml", 8, 9.52], ["Aceite de semilla de uva", "100 ml", 10, 11.9], ["Aceite de coco fraccionado", "100 ml", 10, 11.9], ["Aceite de almendras", "100 ml", 12, 14.28], ["Aceite de girasol", "30 ml", 4, 4.76], ["Aceite de coco", "100 ml", 5, 5.95], ["Aceite de rosa mosqueta", "30 ml", 8, 9.52], ["Aceite de ricino", "100 ml", 8, 9.52], ["Miristato de isopropilo", "30 ml", 4, 4.76]]}, {"c": "Mantecas y ceras", "i": [["Manteca de cacao", "100 g", 5, 5.95], ["Manteca de karité", "100 g", 7, 8.33], ["Manteca de mango", "100 g", 10, 11.9], ["Cera de abejas blanca", "100 g", 8, 9.52], ["Cera de abejas", "100 g", 7, 8.33], ["Cera de soya AF", "1000 g", 30, 35.7], ["Cera de soya BF", "100 g", 8, 9.52], ["Cera carnauba", "500 g", 10, 11.9], ["Cera candelilla", "100 g", 12, 14.28], ["Mechas de algodón", "10 u", 6, 7.14]]}, {"c": "Emulsionantes y espesantes", "i": [["BTMS-50", "100 g", 12, 14.28], ["BTMS-25", "100 g", 12, 14.28], ["Cera emulsionante NF", "50 g", 10, 11.9], ["Olivem 1000", "100 g", 6, 7.14], ["Ceteareth-12", "100 g", 4, 4.76], ["Ceteareth-20", "100 g", 4, 4.76], ["Tween 20", "100 g", 5, 5.95], ["Tween 80", "100 g", 5, 5.95], ["Alcohol cetílico", "100 g", 4, 4.76], ["Alcohol cetoestearílico", "100 g", 4, 4.76], ["Alcohol estearílico", "100 g", 4, 4.76], ["Ácido esteárico", "250 g", 5, 5.95], ["Goma xantana", "100 g", 3, 3.57], ["Hidroxietilcelulosa", "100 g", 5, 5.95], ["Lecitina de soya grado alimenticio", "1000 ml", 25, 29.75]]}, {"c": "Tensioactivos y jabonería", "i": [["SCI", "100 g", 10, 11.9], ["SCS", "100 g", 12, 14.28], ["Betaína de coco", "500 ml", 6, 7.14], ["Coco glucósido", "100 g", 11, 13.09], ["Decyl glucoside", "100 ml", 12, 14.28], ["Cocoamida DEA", "500 g", 8, 9.52], ["Genamin 50 %", "250 ml", 6, 7.14], ["Glicerina en barra", "1000 g", 25, 29.75], ["Glicerina líquida", "250 g", 4, 4.76], ["Sosa cáustica en escamas", "1000 g", 7, 8.33], ["Hidróxido de potasio", "1000 g", 17, 20.23]]}, {"c": "Ácidos", "i": [["Ácido cítrico", "100 g", 2, 2.38], ["Ácido hialurónico 1 %", "100 g", 12, 14.28], ["Ácido glicólico 99 %", "50 g", 12, 14.28], ["Ácido kójico", "5 g", 10, 11.9], ["Ácido láctico 88 %", "250 ml", 8, 9.52], ["Ácido salicílico", "100 g", 8, 9.52]]}, {"c": "Activos, vitaminas y proteínas", "i": [["Alantoína", "100 g", 7, 8.33], ["Biotina", "100 g", 8, 9.52], ["Cafeína", "50 g", 20, 23.8], ["Colágeno hidrolizado", "100 g", 15, 17.85], ["D-pantenol", "100 g", 12, 14.28], ["Elastina hidrolizada", "100 g", 10, 11.9], ["Inulina", "100 g", 10, 11.9], ["Keratina hidrolizada", "100 g", 12, 14.28], ["Queratina hidrolizada", "200 ml", 12, 14.28], ["Proteína de trigo", "200 ml", 15, 17.85], ["Lactato de sodio", "100 g", 8, 9.52], ["Vitamina C", "100 g", 10, 11.9], ["Vitamina B3 (niacinamida)", "100 g", 12, 14.28], ["Vitamina E", "30 g", 8, 9.52], ["Ascorbyl palmitate", "50 g", 10, 11.9], ["Mentol cristal", "100 g", 9, 10.71], ["Alcanfor", "50 g", 5, 5.95], ["Ricinoleato de zinc", "100 g", 12, 14.28], ["Piritionato de zinc", "100 g", 12, 14.28], ["Clorhidróxido de aluminio", "500 g", 6, 7.14]]}, {"c": "Conservantes", "i": [["Rokonsal", "30 g", 10, 11.9], ["Sharomix", "30 g", 10, 11.9], ["Cosgard", "30 g", 10, 11.9], ["Benzoato de sodio", "100 g", 4, 4.76], ["Sorbato de potasio", "100 g", 8, 9.52]]}, {"c": "Arcillas y polvos", "i": [["Arcilla amarilla", "100 g", 3, 3.57], ["Arcilla beige", "100 g", 3, 3.57], ["Arcilla blanca", "100 g", 3, 3.57], ["Arcilla gris", "100 g", 3, 3.57], ["Arcilla negra", "100 g", 4, 4.76], ["Arcilla roja", "100 g", 3, 3.57], ["Arcilla rosada", "100 g", 3, 3.57], ["Arcilla azul", "50 g", 3, 3.57], ["Arcilla verde", "100 g", 4, 4.76], ["Arcilla ghassoul", "100 g", 8, 9.52], ["Arcilla violeta", "100 g", 3, 3.57], ["Caolín", "100 g", 3, 3.57], ["Avena coloidal", "200 g", 6, 7.14], ["Bicarbonato de sodio", "100 g", 3, 3.57], ["Carbón activado", "100 g", 8, 9.52], ["Cacao en polvo", "100 g", 3, 3.57], ["Carbonato de calcio", "500 g", 5, 5.95], ["Dióxido de titanio", "100 g", 6, 7.14], ["Óxido de zinc", "100 g", 6, 7.14], ["Alumbre en piedra", "250 g", 5, 5.95], ["Alumbre en polvo", "250 g", 6, 7.14], ["Alumbre potásico", "500 g", 7, 8.33]]}, {"c": "Colorantes", "i": [["Mica rojo wine", "10 g", 10, 11.9], ["Micas (colores varios)", "3 g", 5, 5.95], ["Óxido de hierro rojo", "25 g", 7, 8.33], ["Óxido de hierro azul", "25 g", 7, 8.33], ["Óxido de hierro marrón", "25 g", 7, 8.33], ["Óxido de hierro verde", "25 g", 7, 8.33], ["Óxido de hierro negro", "25 g", 7, 8.33], ["Óxido de hierro amarillo", "25 g", 7, 8.33]]}, {"c": "Resinas y alcohol", "i": [["Resina de incienso", "100 g", 8, 9.52], ["Resina de mirra", "100 g", 9, 10.71], ["Resina de estoraque", "100 g", 12, 14.28], ["Alcohol 96°", "250 ml", 5, 5.95]]}, {"c": "Material de laboratorio", "i": [["Cintas de pH", "80 u", 6, 7.14], ["Pipeta graduada", "10 ml", null, 8.5], ["Pipeta graduada", "5 ml", null, 6], ["Pipeta graduada", "3 ml", null, 4.75], ["Pipeta graduada", "2 ml", null, 3.6], ["Pipeta graduada", "1 ml", null, 3], ["Pipeta graduada", "0,5 ml", null, 2.3], ["Espátula de acero", "1 u", null, 3.6], ["Varilla de vidrio", "1 u", null, 3.6], ["Vaso de precipitado", "100 ml", null, 8], ["Vaso de precipitado", "600 ml", null, 14], ["Termómetro (llega esta semana)", "1 u", null, 7.2], ["Balanza de 0,01 g (llega esta semana)", "1 u", null, 9]]}, {"c": "Aceites esenciales", "i": [["Aceite esencial de menta", "5 ml", 7, 8.33], ["Aceite esencial de romero", "5 ml", 6.5, 7.74], ["Aceite esencial de lavanda", "5 ml", 7, 8.33], ["Aceite esencial de eucalipto", "5 ml", 6.5, 7.74], ["Aceite esencial de geranio", "5 ml", 7, 8.33], ["Aceite esencial de incienso", "5 ml", 7, 8.33], ["Aceite esencial de toronja (grapefruit)", "5 ml", 7, 8.33], ["Aceite esencial de naranja dulce", "5 ml", 6.5, 7.74], ["Aceite esencial de manzanilla", "5 ml", 8, 9.52], ["Aceite esencial de ylang ylang", "5 ml", 8, 9.52], ["Aceite esencial de orégano", "5 ml", 9, 10.71], ["Aceite esencial de bergamota", "5 ml", 7, 8.33], ["Aceite esencial de árbol de té", "5 ml", 7, 8.33], ["Aceite esencial de clavo", "5 ml", 7, 8.33], ["Aceite esencial de jengibre", "5 ml", 7, 8.33]]}, {"c": "Hidrolatos", "i": [["Hidrolato de menta", "250 ml", 4.5, 5.35], ["Hidrolato de canela", "250 ml", 5, 5.95], ["Hidrolato de cacao", "250 ml", 4.5, 5.35], ["Hidrolato de citronela", "250 ml", 4.5, 5.35], ["Hidrolato de eucalipto", "250 ml", 4.5, 5.35], ["Hidrolato de geranio", "250 ml", 6, 7.14], ["Hidrolato de árnica", "250 ml", 4.5, 5.35], ["Hidrolato de hierbabuena", "250 ml", 4.5, 5.35], ["Hidrolato de limón", "250 ml", 4.5, 5.35], ["Hidrolato de jengibre", "250 ml", 4.5, 5.35], ["Hidrolato de mandarina", "250 ml", 4.5, 5.35], ["Hidrolato de manzanilla", "250 ml", 4.5, 5.35], ["Hidrolato de árbol de té", "250 ml", 4.5, 5.35], ["Hidrolato de romero", "250 ml", 4.5, 5.35], ["Hidrolato de naranja dulce", "250 ml", 4.5, 5.35], ["Hidrolato de toronjil", "250 ml", 4.5, 5.35], ["Hidrolato de anís", "250 ml", 4.5, 5.35], ["Hidrolato de rosa", "250 ml", 7, 8.33], ["Hidrolato de lavanda", "250 ml", 7, 8.33], ["Hidrolato de hinojo", "250 ml", 4.5, 5.35], ["Hidrolato de cayena", "250 ml", 4.5, 5.35], ["Hidrolato de centella asiática", "250 ml", 5, 5.95], ["Hidrolato de ruda", "250 ml", 4.5, 5.35], ["Hidrolato de incienso", "250 ml", 5, 5.95], ["Hidrolato de sarrapia", "250 ml", 5, 5.95], ["Hidrolato de nuez moscada", "250 ml", 5, 5.95], ["Hidrolato de orégano", "250 ml", 5, 5.95], ["Hidrolato de neem", "250 ml", 5, 5.95]]}, {"c": "Plantas secas", "i": [["Menta", "50 g", 6, 7.14], ["Romero", "50 g", 6, 7.14], ["Lavanda", "50 g", 7, 8.33], ["Eucalipto", "50 g", 6, 7.14], ["Geranio", "50 g", 6, 7.14], ["Laurel", "50 g", 6, 7.14], ["Neem", "50 g", 6, 7.14], ["Canela", "50 g", 6, 7.14], ["Clavo de olor", "50 g", 6, 7.14], ["Orégano", "50 g", 6, 7.14], ["Manzanilla", "50 g", 6, 7.14], ["Caléndula", "50 g", 8, 9.52], ["Flor de Jamaica", "50 g", 6, 7.14], ["Lirios", "50 g", 8, 9.52], ["Rosas", "50 g", 8, 9.52], ["Ruda", "50 g", 6, 7.14], ["Cúrcuma", "50 g", 6, 7.14], ["Ortiga", "50 g", 6, 7.14], ["Salvia", "50 g", 6, 7.14], ["Jengibre", "50 g", 6, 7.14]]}, {"c": "Ingredientes naturales", "i": [["Espirulina verde", "100 g", 10, 11.9], ["Fenogreco", "100 g", 8, 9.52], ["Polen", "100 g", 8, 9.52], ["Quinoa", "100 g", 4, 4.76], ["Amaranto", "100 g", 6, 7.14], ["Estropajo", "1 u", 2, 2.38], ["Palo santo", "1 u", 2, 2.38], ["Sal marina blanca", "500 g", 3, 3.57], ["Ajonjolí", "100 g", 4, 4.76], ["Chía", "100 g", 4, 4.76], ["Miel", "250 g", 10, 11.9], ["Avena", "250 g", 4, 4.76], ["Harina de garbanzo", "250 g", 6, 7.14], ["Harina de linaza", "250 g", 6, 7.14], ["Almidón de yuca", "200 g", 6, 7.14], ["Almidón de sagú", "200 g", 7, 8.33], ["Harina de amaranto", "200 g", 6, 7.14], ["Sarrapia", "4 u", null, null], ["Levadura nutricional", "50 g", 5, 5.95], ["Goma guar", "50 g", 6, 7.14], ["Eritritol", "200 g", 9, 10.71], ["Goma arábiga", "100 g", 6, 7.14], ["Arrurruz", "100 g", 4, 4.76], ["Agar agar", "100 g", 8, 9.52], ["Azúcar de coco", "100 g", 7, 8.33]]}, {"c": "Formación", "i": [["Ebook Activos en la cosmética", "Digital", null, 20]]}];
+const N = s => s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+const slug = s => N(s).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const fmt = n => (Math.round(n*100)/100).toLocaleString("es",{maximumFractionDigits:2});
+const money = n => "$"+n.toFixed(2).replace(".",",");
+const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const lc = s => s.charAt(0).toLowerCase()+s.slice(1);
+
+/* ---------- materias primas: rol, punto de fusión, límites ---------- */
+const COLS = {"amarilla":"#e3c25a","beige":"#d8c19c","blanca":"#efebe2","gris":"#a7a8a3","negra":"#3d3c39","roja":"#b4533b","rosada":"#e6a79f","azul":"#7fa5c8","verde":"#8aa66a","ghassoul":"#a07d5d","violeta":"#9d87b9","caolin":"#f1eee7","carbon":"#262626","cacao":"#6b4430","espirulina":"#2f6b4a","curcuma":"#d99a1e","jamaica":"#8c1c3a","calendula":"#e8952b","rosas":"#c2566e","lavanda":"#8a7bb5","miel":"#d79a2b","wine":"#7a1f3d","micas":"#c58bd0","titanio":"#fbfbfb","zinc":"#f5f5f2","azucar de coco":"#a8743f"};
+const OXI = {rojo:"#a8392b",azul:"#3556a6",marron:"#6e4630",verde:"#3f7a4a",negro:"#1d1d1d",amarillo:"#d9a521"};
+function meta(n,c){
+  const s=N(n), m={r:"other",mp:0};
+  const colFrom=()=>{for(const k in COLS) if(s.includes(k)) return COLS[k]};
+  switch(c){
+  case "Básicos": m.r=s.includes("extracto")?"activeW":s.includes("pentanol")?"humect":"water"; if(s.includes("hidrolato")) m.hyd=1; if(m.hyd||m.r==="humect") m.fuera=1; if(m.r==="activeW") m.col="#c9b27a"; break;
+  case "Aceites vegetales": m.r="oil"; if(s.includes("rosa mosqueta")||s.includes("argan")||s.includes("jojoba")) m.face=1; break;
+  case "Mantecas y ceras":
+    if(s.includes("mecha")) m.r="wick";
+    else if(s.includes("manteca")){m.r="butter";m.mp=s.includes("mango")?38:s.includes("cacao")?36:34}
+    else {m.r="wax";m.mp=s.includes("soya")?52:s.includes("carnauba")?82:s.includes("candelilla")?70:64; if(s.includes("soya"))m.soy=1; m.col=s.includes("blanca")||s.includes("soya")?"#f6f2e3":"#f0d36e"}
+    break;
+  case "Emulsionantes y espesantes":
+    if(/btms|emulsionante|olivem/.test(s)){m.r="emul";m.mp=s.includes("olivem")?60:s.includes("btms")?62:65;if(s.includes("btms")){m.btms=1;m.a=.1}}
+    else if(s.includes("ceteareth")){m.r="emul";m.mp=45}
+    else if(s.includes("tween")) m.r="solub";
+    else if(s.includes("lecitina")){m.r="emul";m.weak=1;m.col="#d9a44a"}
+    else if(/alcohol|esteari/.test(s)){m.r="cofat";m.mp=s.includes("acido")?69:55}
+    else m.r="gum";
+    break;
+  case "Tensioactivos y jabonería":
+    if(s==="sci"||s==="scs"){m.r="surf";m.solid=1;if(s==="sci")m.mp=65}
+    else if(s.includes("genamin")) m.r="cond";
+    else if(s.includes("glicerina en barra")){m.r="mpsoap";m.mp=60}
+    else if(s.includes("glicerina")) m.r="humect";
+    else if(s.includes("sosa")){m.r="lye";m.k=1}
+    else if(s.includes("potasio")){m.r="lye";m.k=1.403;m.koh=1}
+    else {m.r="surf"; if(s.includes("gluc"))m.b=.08; if(s.includes("dea"))m.b=.1}
+    break;
+  case "Ácidos":
+    if(s.includes("hialuronico")){m.r="activeW";m.lim=50}
+    else {m.r="acid";m.a=s.includes("citrico")||s.includes("glicolico")?1:s.includes("lactico")?.8:s.includes("salicilico")?.4:.3;
+      m.max=s.includes("salicilico")?2:s.includes("glicolico")?10:s.includes("kojico")?1:s.includes("lactico")?10:null}
+    break;
+  case "Activos, vitaminas y proteínas":
+    if(/vitamina e|ascorbyl/.test(s)){m.r="activeO";m.lim=s.includes("ascorbyl")?60:80;m.max=s.includes("ascorbyl")?1:2}
+    else if(/mentol|alcanfor/.test(s)){m.r="cooling";m.max=s.includes("mentol")?5:3}
+    else if(/ricinoleato|clorhidroxido/.test(s)) m.r="deo";
+    else {m.r="activeW";
+      if(s.includes("vitamina c")){m.lim=40;m.a=.6;m.max=10}
+      if(/colageno|elastina|keratina|queratina|proteina/.test(s)) m.lim=50;
+      if(s.includes("pantenol")) m.lim=70;
+      if(s.includes("cafeina")) m.max=5;
+      if(s.includes("niacinamida")) m.max=10;
+      if(s.includes("piritionato")) m.max=1;
+      if(s.includes("alantoina")) m.max=0.5;}
+    break;
+  case "Conservantes": m.r="preserv";m.lim=50;m.max=s.includes("benzoato")?.5:s.includes("sorbato")?.3:1;if(/benzoato|sorbato/.test(s))m.acidOnly=5.5;if(s.includes("cosgard"))m.acidOnly=6; break;
+  case "Arcillas y polvos":
+    if(s.includes("arcilla")||s.includes("caolin")) m.r="clay";
+    else if(s.includes("bicarbonato")){m.r="bicarb";m.b=.6}
+    else if(s.includes("alumbre")) m.r="deo";
+    else m.r="powder";
+    m.col=colFrom()||(s.includes("zinc")?"#f5f5f2":null); break;
+  case "Colorantes": m.r="color"; m.mica=s.includes("mica");
+    if(s.includes("oxido")) for(const k in OXI) if(s.includes(k)) m.col=OXI[k];
+    if(!m.col) m.col=colFrom(); break;
+  case "Resinas y alcohol": m.r=s.includes("alcohol")?"alcohol":"resin"; break;
+  case "Aceites esenciales": m.r="eo"; m.lim=45; break;
+  case "Hidrolatos": m.r="water"; m.hyd=1; if(s.includes("rosa"))m.col="#f3d9df"; if(s.includes("canela")||s.includes("cacao"))m.col="#e9d8c4"; break;
+  case "Plantas secas": m.r="herb"; m.col=colFrom()||"#7c8a4a"; break;
+  case "Ingredientes naturales":
+    if(/estropajo|palo santo|sarrapia/.test(s)) m.r="deco";
+    else if(s.includes("sal marina")) m.r="salt";
+    else if(/eritritol|azucar/.test(s)){m.r="sugar";m.col=s.includes("coco")?"#a8743f":"#fbfbf8"}
+    else if(s.includes("miel")){m.r="humect";m.col="#d79a2b"}
+    else if(/almidon|arrurruz/.test(s)) m.r="starch";
+    else if(/goma|agar/.test(s)) m.r="gum";
+    else {m.r="powder"; m.col=colFrom()}
+    break;
+  }
+  return m;
+}
+const RI = {
+  water:["Fase acuosa","Agua o hidrolato: es la base de tónicos, geles, cremas y champús."],
+  oil:["Aceite vegetal","Fase oleosa: nutre. Base de aceites, bálsamos y cremas."],
+  butter:["Manteca","Fase oleosa sólida: da cuerpo. Se derrite a ~%mp °C."],
+  wax:["Cera","Da dureza a bálsamos, labiales y velas. Se derrite a ~%mp °C."],
+  emul:["Emulsionante","Une agua y aceite. Úsalo al 20–25 % de la fase oleosa (3–8 % del total)."],
+  solub:["Solubilizante","Integra aceites esenciales en agua (misma cantidad o el doble)."],
+  cofat:["Coemulsionante graso","Espesa y da cuerpo a cremas y barras. Se derrite a ~%mp °C."],
+  gum:["Gelificante","Espesa el agua: 0,3–1,5 %. Dispérsala en glicerina para que no haga grumos."],
+  surf:["Tensioactivo","Limpia y hace espuma: champús, geles y barras."],
+  cond:["Acondicionador","Tensioactivo catiónico: suaviza y desenreda el cabello."],
+  humect:["Humectante","Atrae agua a la piel: 2–5 %."],
+  mpsoap:["Base de jabón","Base de glicerina: se derrite a ~60 °C y se moldea."],
+  lye:["Álcali (cáustico)","Saponifica los aceites. Siempre disuelto en agua, nunca al revés."],
+  acid:["Ácido","Baja el pH. Mide con las cintas mientras ajustas."],
+  activeW:["Activo hidrosoluble","Va en la fase acuosa, mejor en frío."],
+  activeO:["Antioxidante","Liposoluble: protege los aceites de ponerse rancios (0,5–1 %)."],
+  cooling:["Refrescante","Se disuelve en aceite caliente: ungüentos y bálsamos."],
+  deo:["Desodorante","Controla el olor o la transpiración."],
+  preserv:["Conservante","Obligatorio si hay agua: 0,5–1 %, por debajo de 40 °C."],
+  clay:["Arcilla","Absorbe grasa e impurezas: mascarillas y desodorantes."],
+  powder:["Polvo","Textura, color o activo en polvo."],
+  starch:["Almidón","Absorbe humedad y da tacto seco."],
+  bicarb:["Bicarbonato","Neutraliza olores y sube el pH."],
+  color:["Colorante","Unas pizcas bastan: 0,1–1 %."],
+  resin:["Resina","Aromática: se disuelve en alcohol o en aceite caliente."],
+  alcohol:["Alcohol","Disolvente de perfumes y tinturas."],
+  eo:["Aceite esencial","Aroma y propiedades. Máx. 1–3 % en la piel, siempre por debajo de 40 °C."],
+  herb:["Planta seca","Se macera en aceite o agua caliente y luego se cuela."],
+  salt:["Sal","Grano exfoliante."],sugar:["Azúcar","Grano exfoliante suave."],
+  wick:["Mecha","Para velas: 1 por vela."],deco:["Natural","Decoración o uso directo."],other:["Otro",""]};
+const DEF = {water:50,oil:20,butter:10,wax:8,emul:4,solub:1,cofat:2,gum:0.5,surf:10,cond:3,humect:2,mpsoap:50,lye:4,acid:0.3,activeW:1,activeO:0.5,cooling:1,deo:3,preserv:0.5,clay:10,powder:5,starch:5,bicarb:3,color:0.2,resin:2,alcohol:30,eo:0.5,herb:3,salt:30,sugar:30,wick:1,deco:1,other:1};
+const RCOL = {water:"#bfe0ec",oil:"#e8c45e",butter:"#f1e3b8",wax:"#f0d36e",emul:"#f7f5ee",cofat:"#f7f5ee",gum:"#d6ebf0",surf:"#f3f0e3",cond:"#f3f0e3",humect:"#e2f0f3",mpsoap:"#efd9a6",lye:"#f4f4f4",acid:"#eef4f4",activeW:"#eef2f0",activeO:"#e3b23c",cooling:"#f4f7f6",deo:"#f1f1ee",preserv:"#eef1f0",clay:"#d9cfb8",powder:"#e3d8c0",starch:"#f6f3ea",bicarb:"#fafaf8",color:"#c58bd0",resin:"#c98e3c",alcohol:"#eef6f7",eo:"#f0d27a",herb:"#7c8a4a",salt:"#fbfbfb",sugar:"#fbfbf8",wick:"#fff",deco:"#b49a6a",other:"#ddd"};
+
+const ITEMS=[], BY={};
+[{c:"Básicos",i:[["Agua destilada","a granel",null,0],["Extracto vegetal (a elección)","a elección",null,null],["Hidrolato de caléndula","a consultar",null,null],["Pentanol (pentilenglicol)","a consultar",null,null]]},...CAT].forEach(c=>{
+  if(c.c==="Formación"||c.c==="Material de laboratorio") return;
+  c.i.forEach(([n,p,,usd])=>{
+    let id=slug(n+" "+p); if(BY[id]) return;
+    const q=parseFloat(String(p).replace(",","."));
+    const m=meta(n,c.c); if(m.r==="lye") return;
+    const it={id,n,p,cat:c.c,usd,ppg:n==="Agua destilada"?0:(usd!=null&&q?usd/q:null),...m}; if(c.c==="Básicos"&&(m.r==="activeW"||m.fuera)) it.extra=1;
+    ITEMS.push(it); BY[id]=it;
+  });
+});
+const CATS=[...new Set(ITEMS.map(i=>i.cat))];
+
+/* ---------- estado ---------- */
+const nb=()=>({items:[],temp:25,heat:null,cool:false,stirred:false,mixer:false,emul:null,ph:null,infused:[],infMin:0,waterOnLye:false,whipped:false,traza:false,stirT:0});
+const S={sel:0,b:[nb(),nb(),nb(),nb()],cat:"Todas",q:"",ch:null,hint:false,done:{},mine:[]};
+RI.prod=["Producto envasado","Lo fabricaste tú. Si lo usas como ingrediente, se agregan sus componentes en la misma proporción."]; DEF.prod=10;
+function regMine(p){BY[p.id]=p; if(!ITEMS.includes(p)) ITEMS.unshift(p)}
+try{const s=JSON.parse(localStorage.getItem("labAyre2"+CUENTA)||"null");if(s){S.done=s.done||{};S.mine=(s.mine||[]).filter(p=>p.comp&&p.comp.every(c=>BY[c.id]));S.mine.forEach(regMine)}}catch(e){}
+const save=()=>{try{localStorage.setItem("labAyre2"+CUENTA,JSON.stringify({done:S.done,mine:S.mine}))}catch(e){}};
+const L="ABCD";
+const M=i=>BY[i.id];
+const tot=b=>b.items.reduce((s,i)=>s+(M(i).r==="wick"?0:i.g),0);
+const gR=(b,...rs)=>b.items.reduce((s,i)=>s+(rs.includes(M(i).r)?i.g:0),0);
+const has=(b,r)=>b.items.some(i=>M(i).r===r);
+const names=(b,r)=>b.items.filter(i=>M(i).r===r).map(i=>M(i).n);
+function comp(b){
+  const T=tot(b)||1, P={};
+  for(const i of b.items){const r=M(i).r; if(r!=="wick") P[r]=(P[r]||0)+100*i.g/T}
+  const p=r=>P[r]||0;
+  const O=p("oil")+p("butter")+p("wax")+p("cofat")+p("activeO")+p("eo")+p("cooling");
+  return {T:tot(b),P:p,O,W:p("water"),Og:O*T/100,Wg:p("water")*T/100};
+}
+const unmelted=b=>b.items.filter(i=>M(i).mp&&i.max<M(i).mp);
+const emG=b=>b.items.reduce((s,i)=>{const m=M(i);return s+(m.r==="emul"?i.g*(m.weak?.6:1):m.r==="solub"?i.g*.5:0)},0);
+function sap(n){n=N(n);return n.includes("cetil")||n.includes("estearilico")?0:n.includes("coco")?.183:n.includes("ricino")||n.includes("karite")?.128:n.includes("cacao")?.137:n.includes("cera")?.069:.135}
+function needLye(b){const k=(b.items.find(i=>M(i).r==="lye")&&M(b.items.find(i=>M(i).r==="lye")).k)||1;
+  return b.items.reduce((s,i)=>s+(["oil","butter","wax","cofat"].includes(M(i).r)?i.g*sap(M(i).n):0),0)*k}
+function cost(b){let c=0,unk=false;for(const i of b.items){const m=M(i);if(m.ppg==null)unk=true;else c+=m.ppg*i.g}return{c,unk}}
+function calcPH(b){
+  const c=comp(b),T=c.T; if(!T) return null;
+  const lye=gR(b,"lye");
+  if(lye){if(!c.Wg) return null; const need=needLye(b), r=need?lye/need:9; return clamp(9.6+Math.max(0,r-.95)*25,9.5,13.5)}
+  if(c.P("mpsoap")>=40) return 9.5;
+  if(c.Wg+gR(b,"humect","surf")<=0) return null;
+  let A=0,B=0;
+  for(const i of b.items){const m=M(i),pc=100*i.g/T; if(m.a)A+=pc*m.a; if(m.b)B+=pc*m.b; if(m.r==="clay")B+=pc*.01}
+  const hyd=b.items.filter(i=>M(i).hyd).reduce((s,i)=>s+i.g,0);
+  const base=6.0-.8*(c.Wg?hyd/c.Wg:0);
+  return clamp(base+2.5*Math.log10((1+4*B)/(1+4*A)),2,13.5);
+}
+const phTxt=v=>(Math.round(v*2)/2).toLocaleString("es");
+
+/* ---------- acciones ---------- */
+function addTo(b,id,g){
+  const m=BY[id]; if(!(g>0)) return;
+  if(m.r==="prod"){const f=g/m.T;
+    m.comp.forEach(c=>{if(BY[c.id].r==="wick")return; addTo(b,c.id,c.g*f); const it=b.items.find(i=>i.id===c.id); it.max=Math.max(it.max,c.max)});
+    b.infused=[...new Set([...b.infused,...(m.infused||[])])]; if(m.infMin) b.infMin=b.infMin?Math.min(b.infMin,m.infMin):m.infMin; return}
+  let it=b.items.find(i=>i.id===id);
+  if(it) it.g+=g; else b.items.push(it={id,g,max:b.temp,hot:0});
+  it.max=Math.max(it.max,b.temp);
+  b.stirred=false; b.ph=null; b.whipped=false;
+  if(b.mixer) stir(b,true);
+}
+function stir(b,quiet){
+  if(!b.items.length) return quiet?"":toast("El vaso está vacío");
+  b.stirred=true; const c=comp(b); let msg=b.mixer?"El batidor sigue mezclando":"Batido con la varilla";
+  const surfG=gR(b,"surf"), oilG=c.Og-gR(b,"eo");
+  if(c.Wg>0&&oilG>0.5){
+    const E=emG(b);
+    if(surfG>0&&oilG<=surfG*.5) b.emul="ok";
+    else if(E<.18*oilG||100*E/c.T<1.5) b.emul="poco";
+    else if(b.emul!=="ok"){const cold=b.items.some(i=>M(i).r==="emul"&&M(i).mp&&b.temp<M(i).mp-5); b.emul=cold?"frio":"ok"}
+    msg={ok:"¡Emulsionó! Quedó blanca y cremosa",poco:"No emulsiona: falta emulsionante y se separa",frio:"Se formaron grumos: el emulsionante estaba frío"}[b.emul];
+  } else b.emul=null;
+  if(c.P("butter")>=30&&b.temp<=33&&!unmelted(b).length){b.whipped=true;msg="Batida en frío: quedó esponjosa"}
+  if(gR(b,"lye")&&c.Wg&&oilG>0){b.traza=true;msg="La mezcla espesa: ¡llegaste a traza!"}
+  if(unmelted(b).length) msg="Hay trozos sólidos que no se mezclan: falta calor";
+  if(quiet) return msg;
+  if(!b.mixer){b.stirT=performance.now(); animRods()}
+  toast(msg);
+}
+function mixTick(b){
+  if(!b.items.length) return; const e0=b.emul, w0=b.whipped, s0=b.stirred;
+  const msg=stir(b,true);
+  if((b.emul!==e0&&b.emul)||(b.whipped&&!w0)) toast(`Vaso ${L[S.b.indexOf(b)]}: ${msg}`,b.emul==="ok"||b.whipped);
+}
+function strain(b){
+  const hs=b.items.filter(i=>["herb","deco"].includes(M(i).r));
+  if(!hs.length) return toast("No hay plantas que colar");
+  const c=comp(b), hot=hs.filter(i=>M(i).r==="herb"&&(i.hot||0)>=5);
+  if(hot.length&&(c.O>0||c.Wg>0)){
+    hot.forEach(i=>{const nm=lc(M(i).n); if(!b.infused.includes(nm)) b.infused.push(nm)});
+    const mn=Math.min(...hot.map(i=>i.hot)); b.infMin=b.infMin?Math.min(b.infMin,mn):mn;
+    toast(`Colado: quedó infusionado con ${b.infused.join(" y ")} (${mn} min en caliente)`,true);
+  } else toast("Colado, pero las plantas no soltaron nada: macéralas en el baño María (50–60 °C) antes");
+  b.items=b.items.filter(i=>!hs.includes(i));
+}
+function pour(from,to){
+  const A=S.b[from],B=S.b[to],ta=tot(A),tb=tot(B);
+  if(!A.items.length) return toast("El vaso está vacío");
+  B.temp=(ta+tb)?(A.temp*ta+B.temp*tb)/(ta+tb):A.temp;
+  for(const i of A.items){const e=B.items.find(x=>x.id===i.id); if(e){e.g+=i.g;e.max=Math.max(e.max,i.max)} else B.items.push({...i})}
+  B.infused=[...new Set([...B.infused,...A.infused])];
+  B.emul=(!tb&&A.emul==="ok")?"ok":(tb?null:A.emul);
+  B.infMin=Math.min(...[A.infMin,B.infMin].filter(Boolean),9999)%9999;
+  B.stirred=!tb&&A.stirred; B.ph=null; B.whipped=false;
+  S.b[from]=nb(); S.sel=to;
+  toast(`Pasaste el vaso ${L[from]} al vaso ${L[to]}`+(tb?". Ahora bate.":""));
+}
+
+/* ---------- motor: ¿qué producto hiciste? ---------- */
+function analyze(b){
+  const c=comp(b),T=c.T,P=c.P; if(!T) return null;
+  const R={good:[],bad:[],tips:[],fail:false,eoMax:3,ph:null,pres:false};
+  const un=unmelted(b), lye=gR(b,"lye"), wick=gR(b,"wick");
+  const surf=P("surf"), W=c.W, O=c.O, oilOnly=O-P("eo");
+  const pct=f=>b.items.filter(i=>f(M(i))).reduce((s,i)=>s+i.g,0)*100/T;
+  const soy=pct(m=>m.soy), btms=pct(m=>m.btms), powd=P("clay")+P("powder")+P("starch");
+  const set=(key,name,desc,o={})=>Object.assign(R,{key,name,desc},o);
+  const bad=t=>R.bad.push(t), good=t=>R.good.push(t), tip=t=>R.tips.push(t);
+  if(lye){
+    const need=needLye(b), r=need?lye/need:9, koh=b.items.some(i=>M(i).koh);
+    set("jabon",koh?"Jabón líquido de potasa":"Jabón en barra (proceso en frío)","Aceites + álcali = jabón y glicerina: eso es la saponificación.",{noStir:1});
+    if(!c.Wg){R.fail=1;bad("El álcali tiene que disolverse primero en agua (2 a 3 veces su peso).")}
+    if(oilOnly<20){R.fail=1;bad("No hay suficientes aceites para saponificar.")}
+    else if(r>1.02){R.fail=1;R.name="Jabón cáustico";bad(`Sobra álcali: quemaría la piel. Con estos aceites el máximo es ${fmt(need)} g y pusiste ${fmt(lye)} g.`)}
+    else {const sf=Math.round((1-r)*100); if(sf>12) bad(`Sobreengrase del ${sf} %: quedará blando y grasoso. Lo ideal es 5–8 % (unos ${fmt(need*.93)} g de álcali).`); else good(`Sobreengrase del ${sf} %: bien calculado.`)}
+    if(c.Wg){const wr=c.Wg/lye; if(wr<1.8) bad("Muy poca agua para disolver el álcali."); else if(wr>3.5) tip("Mucha agua: tardará más en endurecer.")}
+    if(!b.traza) bad("Bate hasta llegar a traza (que espese como natilla).");
+    if(b.waterOnLye) bad("Echaste el agua sobre la sosa: puede hervir y salpicar. Siempre la sosa sobre el agua.");
+    tip("Antes de usarlo debe curarse de 4 a 6 semanas."); tip("En la vida real: guantes, lentes y buena ventilación.");
+  }
+  else if(P("mpsoap")>=50){
+    set("glicerina","Jabón de glicerina","Base de glicerina derretida, con color y aroma, lista para moldear.");
+    if(W>3) bad("El agua ablanda el jabón y lo hace sudar: no la agregues.");
+    if(has(b,"color")) good("Tiene color: "+names(b,"color").map(lc).join(", ")+"."); else tip("Dale color con una pizca de mica u óxido.");
+  }
+  else if(soy>=55&&!wick){
+    set("sachet","Sachet aromático","Pieza de cera de soya aromatizada para perfumar espacios.",{eoMax:100});
+    tip("Es un producto ambiental: no va sobre la piel. La carga aromática (A) se valida con la ficha del proveedor.");
+    if(W>0) bad("La cera no admite agua.");
+  }
+  else if(soy>=55){
+    set("vela","Vela de soya"+(P("eo")?" aromática":""),"Cera de soya derretida con mecha y aceite esencial.",{eoMax:10});
+    good("Tiene su mecha.");
+    if(P("eo")<3) tip("Aroma débil: a las velas les va un 6–10 % de aceite esencial."); else good("Buena carga de aroma.");
+    if(b.items.some(i=>M(i).mica)) bad("Las micas tapan la mecha y la vela se apaga.");
+    if(W>0){R.fail=1;bad("¡El agua en una vela hace que chisporrotee!")}
+  }
+  else if(btms>=18&&W<10&&surf<10){
+    set("acond_solido","Acondicionador sólido","Barra de BTMS con grasas: desenreda y suaviza el cabello.",{eoMax:2});
+    if(P("cofat")+P("butter")<10) tip("Añade alcohol cetílico o manteca para que la barra dure más."); else good("Buena dureza con grasas y alcoholes grasos.");
+    if(has(b,"activeW")) good("Lleva activos para el cabello.");
+  }
+  else if(surf>=30&&W<15){
+    set("champu_solido","Champú sólido","Tensioactivos compactados con grasas: limpia sin envase.",{eoMax:2});
+    if(P("cofat")+P("butter")<5) tip("Un 5–15 % de manteca o alcohol cetílico le da dureza y suavidad."); else good("Grasas que suavizan y endurecen la barra.");
+  }
+  else if(surf>=6&&W>=35){
+    set("champu",P("cond")>0?"Champú acondicionador":"Champú / gel de ducha","Tensioactivos en agua: limpian y hacen espuma.",{ph:[4.5,6.5],pres:1,eoMax:1});
+    if(surf<12) tip("Poca espuma: sube los tensioactivos al 15–30 %."); if(surf>45) bad("Demasiado tensioactivo: resecará el cabello y la piel.");
+    if(P("gum")<.3&&P("salt")<.5) tip("Quedó muy líquido: espésalo con 0,5 % de goma xantana o 1–2 % de sal.");
+  }
+  else if(W>=25&&oilOnly+P("emul")>=3){
+    const kind=P("clay")>=8?"masc_crema":btms>=1.5&&oilOnly<12?"acondicionador":(oilOnly>=15||P("cofat")>=2)?"crema":"locion";
+    set(kind,{masc_crema:"Mascarilla cremosa de "+names(b,"clay").map(lc).join(" y "),acondicionador:"Mascarilla capilar / acondicionador",crema:"Crema hidratante",locion:"Loción corporal"}[kind],kind==="masc_crema"?"Emulsión con arcilla: limpia y absorbe grasa sin resecar.":"Emulsión: agua y aceite unidos por un emulsionante.",{ph:kind==="acondicionador"?[4,5.5]:kind==="masc_crema"?[4.5,5.5]:[4.5,6.5],pres:1,eoMax:kind==="crema"||kind==="masc_crema"?1:2});
+    if(b.emul!=="ok"){R.fail=1;R.name="Emulsión cortada";
+      if(b.emul==="poco"||!emG(b)) bad(`Falta emulsionante: usa unos ${fmt(Math.max(.22*c.Og,.03*T))} g (BTMS, cera emulsionante NF u Olivem 1000).`);
+      else if(b.emul==="frio") bad("Se mezcló en frío: calienta las dos fases a 70 °C antes de unirlas y bate.");
+      else bad("Falta batir para que se forme la emulsión.");}
+    else good("La emulsión es estable: no se separa.");
+    if(kind!=="acondicionador"&&emG(b)>.6*c.Og+.04*T) tip("Mucho emulsionante: la textura puede quedar cerosa.");
+  }
+  else if(W>=50&&P("gum")>=.2){
+    const act=b.items.find(i=>["activeW","acid"].includes(M(i).r));
+    set(act?"serum":"gel",act?"Sérum en gel con "+lc(M(act).n):"Gel hidratante","Agua espesada con goma: ligero y fresco.",{ph:[4.5,6.5],pres:1,eoMax:.5});
+    if(P("gum")>2.5) bad("Demasiada goma: queda pegajoso. Usa 0,3–1,5 %.");
+    if(!has(b,"humect")) tip("Truco: dispersa la goma en glicerina antes de echarla al agua y no hace grumos.");
+  }
+  else if(W>=75){
+    const hy=b.items.filter(i=>M(i).hyd).sort((x,y)=>y.g-x.g)[0];
+    set("tonico",b.infused.length?"Tónico de "+b.infused.join(" y "):hy?"Tónico de "+lc(M(hy).n.replace("Hidrolato de ","")):"Tónico / bruma facial","Agua o hidrolatos con humectante: refresca e hidrata.",{ph:[4.5,6],pres:1,eoMax:.5});
+    if(!has(b,"humect")) tip("Añade 2–3 % de glicerina para que hidrate.");
+  }
+  else if(P("alcohol")>=40&&(P("eo")>=3||P("resin")>0)){
+    set("perfume",P("resin")>0&&P("eo")<3?"Tintura de resina":"Perfume natural","Aceites esenciales o resinas disueltos en alcohol.",{eoMax:30});
+    tip("Déjalo reposar 2 semanas para que el aroma madure.");
+  }
+  else if(P("clay")>=12&&W>=20){
+    set("masc_pasta","Mascarilla de "+names(b,"clay").map(lc).join(" y "),"Arcilla hidratada: absorbe grasa e impurezas.",{eoMax:1});
+    const wr=W/P("clay"); if(wr<.7) bad("Muy seca: agrega más agua o hidrolato."); else if(wr>2.5) bad("Muy líquida: agrega más arcilla."); else good("Buena consistencia de pasta.");
+    if(!P("preserv")) tip("Sin conservante es de uso inmediato: prepárala justo antes de aplicarla.");
+  }
+  else if(P("bicarb")+P("deo")>=3&&P("oil")+P("butter")+P("wax")>=25&&W<5){
+    set("desodorante",P("wax")>=8?"Desodorante en barra":"Desodorante en crema","Grasas + polvos absorbentes + bicarbonato o alumbre.",{eoMax:2});
+    if(P("bicarb")>12) bad("Más de 12 % de bicarbonato irrita las axilas sensibles.");
+    if(P("starch")+P("powder")+P("clay")<10) tip("Añade almidón o arrurruz para absorber la humedad."); else good("Lleva polvos que absorben la humedad.");
+  }
+  else if(P("salt")+P("sugar")>=35&&P("oil")+P("butter")>=15&&W<5){
+    set("exfoliante",P("salt")>=P("sugar")?"Exfoliante de sal":"Exfoliante de azúcar","Granos que pulen la piel con aceites que la nutren.",{eoMax:2});
+    const r=(P("salt")+P("sugar"))/(P("oil")+P("butter")); if(r>4) bad("Muy seco: añade aceite (2 partes de grano por 1 de aceite)."); else if(r<.5) bad("Demasiado aceitoso: añade más granos."); else good("Buena proporción de grano y aceite.");
+  }
+  else if(powd>=60&&W<5&&O<20){
+    set("masc_polvo","Mascarilla en polvo","Mezcla seca: se hidrata con agua o hidrolato al usarla.",{eoMax:1});
+    if(P("clay")<30) tip("Pon más arcilla: es la que limpia.");
+  }
+  else if(P("herb")>=2&&O>=50&&W<2){
+    set("macerado","Macerado sin colar","Plantas en aceite: falta colarlas.");
+    if(!b.items.some(i=>M(i).r==="herb"&&(i.hot||0)>=5)) bad("Calienta a 50–60 °C en baño María para extraer las propiedades.");
+    bad("Usa «Colar» para retirar las plantas antes de envasar.");
+  }
+  else if(W<2&&P("color")>=2&&powd>=15&&P("oil")+P("butter")>=45&&P("wax")<10){
+    set("base_oleosa","Base oleosa con color","Manteca y aceite con polvos que cubren y matizan.",{eoMax:1});
+    if(b.items.some(i=>N(M(i).n).includes("oxido de zinc"))) good("El óxido de zinc aporta cobertura.");
+    if(P("starch")>=5) good("El almidón le da acabado mate.");
+    tip("Prueba el tono en la piel antes de envasar.");
+  }
+  else if(W<2&&P("wax")>=15&&P("oil")+P("butter")>=30&&pct(m=>m.r==="powder"&&N(m.n).includes("carbon activado"))>=5){
+    set("mascara","Máscara de pestañas","Ceras y aceites con carbón activado: color y fijación.",{eoMax:0});
+    tip("Es zona de ojos: utensilios, tubo y cepillo muy limpios, y sin aceites esenciales.");
+  }
+  else if(W<2&&P("color")>=3&&P("starch")+P("powder")>=3&&P("wax")>=15&&P("oil")+P("butter")>=30){
+    set("rubor","Rubor sólido","Ceras, mantecas y aceite con pigmento y polvos que lo difuminan.",{eoMax:1});
+    good("Los polvos ayudan a difuminar el color.");
+  }
+  else if(W<2&&P("wax")>=1&&P("wax")<7&&pct(m=>N(m.n||"").includes("aceite de ricino"))>=50){
+    set("oleo_labial","Óleo labial","Aceite de ricino con un toque de cera: brillo que no escurre.",{eoMax:1});
+    if(P("wax")>5) tip("Con tanta cera pierde fluidez."); else good("La cera justa para que no escurra.");
+  }
+  else if(W<2&&O>=70){
+    const wx=P("wax")+P("cofat")*.5, bu=P("butter");
+    if(P("eo")>=2.5&&P("cooling")<1&&wx>=10){set("perfume_solido","Perfume sólido","Ceras, mantecas y aceites con una composición aromática.",{eoMax:100});tip("La carga aromática (A) se valida con IFRA y la ficha del proveedor.")}
+    else if(P("eo")>=2.5&&P("cooling")<1&&wx<7&&bu<40){set("perfume_oleoso","Perfume oleoso / roll-on","Aceites vegetales con una composición aromática.",{eoMax:100});tip("La carga aromática (A) se valida con IFRA y la ficha del proveedor.")}
+    else if(P("cooling")>=1&&wx>=5) set("unguento","Ungüento de "+names(b,"cooling").map(n=>lc(n.replace(" cristal",""))).join(" y "),"Bálsamo con mentol o alcanfor: alivia y refresca.",{eoMax:3});
+    else if(wx>35){set("barra_dura","Barra demasiado dura","Mucha cera: no se desliza sobre la piel.");bad("Baja la cera a 20–30 %.")}
+    else if(wx>=18) set("labial",has(b,"color")?"Bálsamo labial con color":"Bálsamo labial en barra","Cera + manteca + aceite: protege los labios.",{eoMax:1});
+    else if(wx>=7) set("balsamo","Bálsamo multiusos","Ungüento suave para manos, codos y labios.",{eoMax:2});
+    else if(bu>=40){set("manteca",b.whipped?"Manteca corporal batida":"Manteca corporal","Mantecas y aceites para piel muy seca.",{eoMax:2}); if(b.whipped) good("Batida en frío: textura esponjosa."); else tip("Bátela cuando baje a ~30 °C y quedará esponjosa.")}
+    else if(b.infused.length) set("oleato","Oleato de "+b.infused.join(" y "),"Aceite que extrajo las propiedades de la planta.",{eoMax:3});
+    else set("aceite",P("eo")>0?"Aceite corporal de "+names(b,"eo").map(n=>lc(n.replace("Aceite esencial de ",""))).join(" y "):"Aceite corporal / facial","Mezcla de aceites vegetales: nutre y suaviza.",{eoMax:3});
+    if(R.key==="oleato"){ if(b.infMin<30) bad(`Maceró solo ${b.infMin} min en caliente: déjalo más tiempo en el baño María (revisa el tiempo de tu fórmula).`); else good(`Macerado ${b.infMin} min en caliente y bien colado.`)}
+  }
+  else { set(null,"Mezcla sin identificar","Esta combinación no corresponde a un producto conocido."); tip("Mira los retos: cada uno trae una pista con la fórmula base."); }
+
+  if(R.key){
+    if(un.length) bad("Quedaron trozos sin derretir: "+un.map(i=>`${lc(M(i).n)} (se derrite a ${M(i).mp} °C)`).join(", ")+". Usa el baño María.");
+    else if(b.items.some(i=>M(i).mp)) good("Todo se derritió bien.");
+    if(!R.noStir&&!b.stirred&&b.items.filter(i=>M(i).r!=="wick").length>1) bad("No batiste: los ingredientes no están integrados.");
+    if(R.pres){const pc=P("preserv");
+      if(!pc) bad("Tiene agua y no tiene conservante: se contamina en pocos días. Añade 0,5–1 % por debajo de 40 °C.");
+      else if(pc<.4) bad("Muy poco conservante: usa al menos 0,5 %.");
+      else good("Lleva conservante en buena dosis.");}
+    else if(has(b,"preserv")&&W<1) tip("Este producto no lleva agua: el conservante no hace falta (sí un antioxidante como la vitamina E).");
+    if(R.ph){const v=calcPH(b);
+      if(v!=null){ if(v<R.ph[0]||v>R.ph[1]) bad(`pH ≈ ${phTxt(v)}: para este producto debe estar entre ${phTxt(R.ph[0])} y ${phTxt(R.ph[1])}. Bájalo con ácido cítrico o súbelo con bicarbonato.`); else good(`pH ≈ ${phTxt(v)}: dentro del rango de la piel.`);
+        if(b.ph==null) tip("Mide siempre el pH con las cintas antes de envasar."); }
+      b.items.filter(i=>M(i).acidOnly).forEach(i=>{if(v!=null&&v>M(i).acidOnly) bad(`${M(i).n} solo conserva con pH menor a ${phTxt(M(i).acidOnly)}: baja el pH con ácido cítrico.`)});}
+    const eo=P("eo"); if(eo>R.eoMax) bad(`Aceite esencial al ${fmt(eo)} %: en este producto el máximo es ${fmt(R.eoMax)} %. Puede irritar.`); else if(eo>0) good("Aceite esencial en dosis segura.");
+    if(["tonico","gel","serum"].includes(R.key)&&eo>0&&P("solub")<eo) bad("El aceite esencial flota en el agua: añade Tween 20 (al menos la misma cantidad).");
+    b.items.forEach(i=>{const m=M(i),pc=100*i.g/T;
+      if(m.max&&pc>m.max*1.15) bad(`${m.n} al ${fmt(pc)} %: el máximo recomendado es ${fmt(m.max)} %.`);
+      if(m.lim&&i.max>m.lim) bad(`${m.n} se dañó con el calor (llegó a ${Math.round(i.max)} °C). Añádelo por debajo de ${m.lim-5} °C.`)});
+    if(has(b,"activeO")&&O>20) good("La vitamina E protege los aceites de ponerse rancios.");
+    if(T<10) tip("Es muy poquito: prepara al menos 30 g.");
+  }
+  R.stars=R.key?(R.fail?0:Math.max(1,3-R.bad.length)):null;
+  return R;
+}
+
+/* ---------- retos ---------- */
+const PRAC=[
+ {k:["aceite"],t:"Aceite corporal de lavanda",need:["lavanda"],h:"95 % de aceites vegetales (almendras, jojoba…) + 1–2 % de aceite esencial de lavanda + 0,5 % de vitamina E. Bate y envasa."},
+ {k:["labial"],t:"Bálsamo labial en barra",h:"25 % cera de abejas + 25 % manteca de cacao + 50 % aceite. Baño María a 65–70 °C hasta que todo se derrita, bate y envasa. Aceite esencial máximo 1 %."},
+ {k:["manteca"],t:"Manteca corporal batida",h:"70 % manteca de karité + 30 % aceite. Derrite en baño María, apaga, deja enfriar hasta ~30 °C y bate."},
+ {k:["exfoliante"],t:"Exfoliante de azúcar",h:"2 partes de azúcar de coco por 1 de aceite de coco + 1 % de aceite esencial. Bate."},
+ {k:["masc_pasta"],t:"Mascarilla de arcilla verde",need:["arcilla verde"],h:"1 parte de arcilla verde + 1 a 1,5 partes de hidrolato (árbol de té, romero…). Bate. Es de uso inmediato."},
+ {k:["oleato"],t:"Oleato de caléndula",need:["calendula"],h:"1 parte de caléndula seca + 10 de aceite. Baño María a 55–60 °C con tiempo de 30 min o más, bate, y usa «Colar» para retirar las flores."},
+ {k:["unguento"],t:"Ungüento de mentol",need:["mentol"],h:"15 % cera de abejas + 78 % aceites + 4 % mentol cristal + 2 % aceite esencial de eucalipto (este último por debajo de 40 °C)."},
+ {k:["tonico"],t:"Tónico de rosas",need:["rosa"],h:"95 % hidrolato de rosa + 3 % glicerina + 1 % conservante (Rokonsal o Sharomix). Bate y mide el pH: entre 4,5 y 6."},
+ {k:["serum"],t:"Sérum de ácido hialurónico",need:["hialuronico"],h:"Dispersa 0,5 % de goma xantana en 3 % de glicerina, añade 85 % de hidrolato y bate. Luego 10 % de ácido hialurónico 1 % y 1 % de conservante. Ajusta el pH."},
+ {k:["crema","locion"],t:"Crema hidratante",h:"Vaso A (fase oleosa): 15 % aceites + 5 % BTMS-50 + 2 % alcohol cetílico. Vaso B (fase acuosa): 74 % agua + 3 % glicerina. Baño María a 70 °C para los dos, pasa B a A y bate. Enfría por debajo de 40 °C, añade 1 % de conservante, bate y mide el pH: si pasa de 6, una pizca de ácido cítrico."},
+ {k:["champu"],t:"Champú líquido",h:"60 % agua + 25 % betaína de coco + 10 % coco glucósido + 2 % glicerina + 1 % conservante. Bate y mide el pH: los glucósidos lo suben, así que bájalo con ácido cítrico (≈1,5 %) hasta 5–6."},
+ {k:["acond_solido"],t:"Acondicionador sólido",need:["btms"],h:"40 % BTMS-50 + 25 % alcohol cetílico + 15 % manteca de karité + 15 % aceite. Derrite a 70 °C y bate. Al bajar de 40 °C: 3 % D-pantenol y 1 % de aceite esencial. Bate otra vez."},
+ {k:["champu_solido"],t:"Champú sólido",need:["sci"],h:"55 % SCI + 15 % betaína de coco + 10 % manteca de cacao + 10 % alcohol cetílico + 8 % aceite. Calienta a 70 °C hasta que se ablande y bate."},
+ {k:["glicerina"],t:"Jabón de glicerina de colores",needRole:"color",h:"Derrite glicerina en barra a 60 °C, añade una pizca de mica u óxido y 1–2 % de aceite esencial. Bate."},
+ {k:["vela"],t:"Vela de soya aromática",need:["soya"],h:"92 % cera de soya + 8 % aceite esencial + 1 mecha de algodón. Derrite a 60 °C y bate."},
+ {k:["desodorante"],t:"Desodorante natural",h:"35 % aceite de coco + 25 % manteca de karité + 25 % arrurruz + 8 % bicarbonato + 5 % cera de abejas + 2 % aceite esencial de árbol de té. Derrite y bate."}
+];
+/* Fórmulas del Club: copiadas del Programa de Clubs Ayre (% m/m, lote de 100 g). veh = vehículo (resto); A = composición aromática por validar */
+const W_=(n,pct,m,o={})=>({n,pct,m,...o});
+const CLUBS=[
+ {club:"Club Mascarillas",nota:"Fases con Olivem 1000 a 65 °C. El extracto (facial y capilar) y el activo (capilar) los elige cada participante, respetando el % de la fórmula. pH de referencia: rostro 4,5–5,5; cabello 4,0–5,5; la corporal es anhidra y no se mide pH. El Cosgard funciona por debajo de pH 6.",
+  prods:[
+  {t:"Mascarilla Facial Purificante",k:["masc_crema"],estado:"Fórmula del Club",f:[W_("Agua o hidrolato",68.4,{r:"water"}),W_("Glicerina vegetal",4,{n:["glicerina liquida"]}),W_("Goma xantana",.3,{n:["goma xantana"]}),W_("Olivem 1000",4,{n:["olivem"]}),W_("Alcohol cetílico",1.5,{n:["alcohol cetilico"]}),W_("Aceite de jojoba",4,{n:["jojoba"]}),W_("Arcilla rosada",15,{n:["arcilla rosada"]}),W_("Extracto (a elección)",2,{n:["extracto vegetal"]}),W_("Conservante Cosgard",.8,{n:["cosgard"]})],
+   pasos:["Limpiar y desinfectar utensilios y tarro; pesar cada fase en su propio beaker.","Dispersar la goma xantana en la glicerina hasta formar una pasta sin grumos.","Agregar la pasta al agua o hidrolato agitando hasta un gel uniforme (fase A).","Fase B: Olivem 1000, alcohol cetílico y aceite de jojoba.","Calentar A y B por separado al baño maría a 65 °C, hasta que la fase B esté completamente fundida.","Verter la fase B sobre la fase A agitando con mini batidora hasta emulsión blanca y homogénea.","Seguir agitando suave mientras se enfría y toma cuerpo.","Fase C: tamizar la arcilla e incorporarla poco a poco; luego el extracto elegido y el Cosgard.","Medir el pH: rostro 4,5–5,5. La arcilla puede subirlo y el Cosgard funciona por debajo de 6.","Envasar en el tarro de 30 g, etiquetar (nombre, ingredientes, fecha, lote) y registrar."]},
+  {t:"Mascarilla Capilar de Alto Rendimiento",k:["acondicionador"],estado:"Fórmula del Club",f:[W_("Agua",80.2,{r:"water"}),W_("Glicerina vegetal",3,{n:["glicerina liquida"]}),W_("Olivem 1000",3.5,{n:["olivem"]}),W_("BTMS (25 o 50)",2.5,{n:["btms"]}),W_("Alcohol cetílico",1,{n:["alcohol cetilico"]}),W_("Manteca de cacao",1.5,{n:["manteca de cacao"]}),W_("Extracto (a elección)",3,{n:["extracto vegetal"]}),W_("Activo (a elección)",4.5,{r:"activeW",not:["extracto vegetal"]}),W_("Conservante Cosgard",.8,{n:["cosgard"]})],
+   pasos:["Limpiar y desinfectar utensilios y tarro; pesar cada fase en su propio beaker.","Fase A: agua y glicerina en un beaker resistente al calor.","Fase B: Olivem 1000, BTMS, alcohol cetílico y manteca de cacao.","Calentar A y B por separado al baño maría a 65 °C.","Esperar a que el BTMS y la manteca estén totalmente fundidos, sin trozos ni escamas.","Verter la fase B sobre la fase A agitando con mini batidora hasta emulsión blanca y homogénea.","Agitar suave mientras se enfría: así se forma el cuerpo cremoso.","Fase C: agregar el extracto y el activo elegidos, y luego el Cosgard, mezclando bien.","Medir el pH: cabello 4,0–5,5. El Cosgard funciona por debajo de 6.","Envasar en el tarro de 30 g, etiquetar (nombre, ingredientes, fecha, lote) y registrar."]},
+  {t:"Mascarilla Corporal Exfoliante y Nutritiva",k:["exfoliante"],estado:"Fórmula del Club (anhidra)",f:[W_("Manteca de karité",20,{n:["karite"]}),W_("Aceite de almendras",31,{n:["aceite de almendras"]}),W_("Olivem 1000",3,{n:["olivem"]}),W_("Azúcar fina",40,{r:"sugar"}),W_("Arcilla rosada o sal fina",5,{n:["arcilla rosada"],r:"salt"}),W_("Vitamina E",.5,{n:["vitamina e"]}),W_("Aceites esenciales",.5,{r:"eo"})],
+   pasos:["Utensilios y tarro limpios y muy secos: esta fórmula no lleva agua.","Fundir la manteca de karité con el Olivem 1000 al baño maría a 65 °C, hasta que todo esté fundido.","Retirar del calor y agregar el aceite de almendras y la vitamina E.","Dejar enfriar removiendo hasta lograr textura cremosa.","Agregar el azúcar y la arcilla rosada o sal; mezclar parejo.","Agregar los aceites esenciales y mezclar.","Envasar en el tarro seco de 30 g, etiquetar y registrar; evitar que entre agua al usarla. Es anhidra: no se mide pH."]}]},
+ {club:"Club Aromático 2",nota:"Fórmulas de la Clase 4. A = % de composición aromática, por validar para cada aceite y uso (IFRA y ficha del proveedor); el vehículo se reduce en A. La vitamina E no es un conservante antimicrobiano.",
+  prods:[
+  {t:"Perfume oleoso",k:["perfume_oleoso"],estado:"Fórmula de la Clase 4",f:[W_("Aceite de jojoba (99,5 − A)",99.5,{n:["jojoba"]},{veh:1}),W_("Vitamina E (alfa-tocoferol)",.5,{n:["vitamina e"]}),W_("Composición de aceites esenciales (A)",null,{r:"eo"},{A:1})],
+   pasos:["Limpiar y secar utensilios, recipiente y envase.","Identificar los aceites esenciales y revisar documentación; determinar A para el uso cutáneo.","Pesar el aceite de jojoba y la vitamina E.","Añadir la composición aromática calculada y mezclar suavemente.","Envasar, cerrar y etiquetar con nombre, ingredientes, fecha y lote.","Registrar aspecto, olor, claridad y sedimentos."]},
+  {t:"Perfume sólido",k:["perfume_solido"],estado:"Fórmula de la Clase 4 (piloto)",f:[W_("Cera de abeja",20,{n:["cera de abejas"]}),W_("Manteca de cacao",20,{n:["manteca de cacao"]}),W_("Manteca de karité",20,{n:["karite"]}),W_("Alcohol cetílico",5,{n:["alcohol cetilico"]}),W_("Aceite de almendras o jojoba (35 − A)",35,{n:["aceite de almendras","jojoba"]},{veh:1}),W_("Composición de aceites esenciales (A)",null,{r:"eo"},{A:1})],
+   pasos:["Pesar cera, mantecas, alcohol cetílico y aceite portador.","Fundir cera, mantecas y alcohol cetílico suavemente al baño maría.","Retirar del calor y añadir el aceite portador; mezclar.","Al enfriar parcialmente, incorporar los aceites esenciales según indicaciones del proveedor.","Verter en envase limpio y seco; dejar solidificar y cerrar en frío.","Evaluar firmeza, homogeneidad y deslizamiento; validar seguridad y estabilidad antes del uso."]},
+  {t:"Roll-on aromático",k:["perfume_oleoso"],pend:1,estado:"Fórmula de la Clase 4 · suma 95,5 %: PENDIENTE DE VERIFICACIÓN",f:[W_("Aceite de coco fraccionado (95 − A)",95,{n:["coco fraccionado"]},{veh:1}),W_("Vitamina E (alfa-tocoferol)",.5,{n:["vitamina e"]}),W_("Composición de aceites esenciales (A)",null,{r:"eo"},{A:1})],
+   pasos:["Limpiar y secar utensilios y envase; comprobar el giro de la bola.","Validar aceites esenciales y determinar A para el uso cutáneo.","Pesar el aceite de coco fraccionado y la vitamina E.","Añadir la composición aromática y mezclar suavemente.","Envasar sin contaminar la rosca ni el aplicador; colocar la bola y cerrar.","Comprobar fluidez, salida, fugas, olor y aspecto; etiquetar y registrar."]},
+  {t:"Sachet aromático colgante",k:["sachet"],estado:"Fórmula de la Clase 4",f:[W_("Cera de soya de alto punto de fusión (100 − A)",100,{n:["cera de soya af"]},{veh:1}),W_("Composición de aceites esenciales (A)",null,{r:"eo"},{A:1})],
+   pasos:["Consultar la ficha técnica y confirmar que la cera admite aceites esenciales y qué carga recomienda.","Pesar cera y composición aromática; preparar molde seco y sistema para colgar.","Fundir la cera según método y temperatura del proveedor.","Añadir aceites esenciales en el punto recomendado y mezclar uniformemente.","Verter en el molde y preparar el orificio o sistema de suspensión.","Enfriar, desmoldar y evaluar dureza, integridad, olor y manchas.","Etiquetar como producto ambiental; evitar contacto con piel, ojos, superficies delicadas, niños y mascotas."]}]},
+ {club:"Club Lociones",nota:"Fórmulas del Club en % m/m (lote de referencia 100 g). Conservante a elección del estudiante, ajustando su % según la ficha técnica. Extracto y activos personalizables respetando el % de la fórmula. HLB requerido: cremigel 6,5; loción 9,1; crema de manos 8,7. Calentar hasta fundir la fase oleosa. pH apto para la piel de las manos.",
+  prods:[
+  {t:"Cremigel",k:["locion","crema"],estado:"Fórmula del Club",f:[W_("Hidrolato de caléndula",76.9,{n:["hidrolato de calendula"]}),W_("Glicerina",5,{n:["glicerina liquida"]}),W_("Alantoína",0.5,{n:["alantoina"]}),W_("Goma xantana",0.3,{n:["goma xantana"]}),W_("Aceite de jojoba",5,{n:["jojoba"]}),W_("Olivem 1000",2,{n:["olivem"]}),W_("Extracto (personalizable)",5,{n:["extracto vegetal"]}),W_("Activos (personalizables)",3,{r:"activeW",not:["extracto vegetal","alantoina"]}),W_("Vitamina E",1,{n:["vitamina e"]}),W_("Conservante (a elección del estudiante)",1,{r:"preserv"}),W_("Aroma",0.3,{r:"eo"})],
+   pasos:["Dispersar la goma xantana en la glicerina y agregarla al hidrolato con la alantoína (fase A).", "Fundir el Olivem 1000 con el aceite de jojoba (fase B).", "Calentar B hasta que el Olivem 1000 esté completamente fundido, y la fase A a una temperatura similar.", "Agregar B sobre A agitando hasta formar el gel-crema.", "Al enfriar, añadir extracto, activos, vitamina E, el conservante elegido y el aroma (fase C).", "Medir el pH (apto para la piel de las manos), envasar y etiquetar."]},
+  {t:"Loción corporal",k:["locion","crema"],estado:"Fórmula del Club",f:[W_("Agua destilada",85,{n:["agua destilada"]}),W_("Glicerina vegetal",1,{n:["glicerina liquida"]}),W_("Olivem 1000",3,{n:["olivem"]}),W_("Aceite de almendras",3,{n:["aceite de almendras"]}),W_("Alcohol cetílico",1,{n:["alcohol cetilico"]}),W_("Vitamina E",0.5,{n:["vitamina e"]}),W_("Extracto (personalizable)",5,{n:["extracto vegetal"]}),W_("Aceite esencial",0.5,{r:"eo"}),W_("Conservante (a elección del estudiante)",1,{r:"preserv"})],
+   pasos:["Calentar el agua con la glicerina (fase A).", "Fundir el Olivem 1000, el aceite de almendras y el alcohol cetílico (fase B).", "Calentar B hasta que el Olivem 1000 y el alcohol cetílico estén completamente fundidos, y la fase A a una temperatura similar.", "Agregar B sobre A agitando de forma constante.", "Enfriar agitando y añadir vitamina E, extracto, aceite esencial y el conservante elegido (fase C).", "Medir el pH (apto para la piel de las manos), envasar y etiquetar."]},
+  {t:"Crema de manos",k:["crema"],estado:"Fórmula del Club",f:[W_("Agua destilada",70,{n:["agua destilada"]}),W_("Glicerina",3.7,{n:["glicerina liquida"]}),W_("Pentanol",1.8,{n:["pentanol"]}),W_("Manteca de karité",4.9,{n:["karite"]}),W_("Aceite de almendras",6.1,{n:["aceite de almendras"]}),W_("Aceite de coco",3.7,{n:["aceite de coco"],not:["fraccionado"]}),W_("Alcohol cetílico",2.5,{n:["alcohol cetilico"]}),W_("Olivem 1000",4.9,{n:["olivem"]}),W_("Conservante (a elección del estudiante)",1.2,{r:"preserv"}),W_("Extracto (personalizable)",1.2,{n:["extracto vegetal"]})],
+   pasos:["Calentar agua, glicerina y pentanol (fase A).", "Fundir karité, aceites, alcohol cetílico y Olivem 1000 (fase B).", "Calentar B hasta que todo esté fundido, sobre todo el Olivem 1000 y el alcohol cetílico; la fase A a una temperatura similar.", "Emulsionar B en A con agitación fuerte.", "Seguir agitando mientras espesa; al enfriar, añadir el conservante elegido y el extracto (fase C).", "Medir el pH (apto para la piel de las manos), envasar en tubo y etiquetar."]}]},
+ {club:"Club Maquillaje 1",nota:"Fórmulas de la Clase 4.1 en % m/m. A: se funde · B: polvos y color · C: vitamina E al final. INCI por completar. PENDIENTE DE VERIFICACIÓN.",
+  prods:[
+  {t:"Labial",k:["labial"],estado:"Fórmula del Club · PENDIENTE DE VERIFICACIÓN",pend:1,f:[W_("Manteca (a elección)",31,{r:"butter"}),W_("Cera de soya",33,{n:["cera de soya"]}),W_("Aceite de coco",33,{n:["aceite de coco"],not:["fraccionado"]}),W_("Pigmento",2,{r:"color"}),W_("Vitamina E",1,{n:["vitamina e"]})],
+   pasos:["Limpia y desinfecta utensilios y envases.", "Funde la cera de soya, la manteca y el aceite de coco al baño maría.", "Dispersa el pigmento en una parte del aceite hasta que no queden grumos.", "Une el pigmento a la mezcla fundida y agrega la vitamina E.", "Vierte en el envase de barra y deja enfriar sin mover.", "Etiqueta con nombre, ingredientes, lote y fecha."]},
+  {t:"Óleo labial",k:["oleo_labial"],estado:"Fórmula del Club · PENDIENTE DE VERIFICACIÓN",pend:1,f:[W_("Cera de candelilla",3,{n:["candelilla"]}),W_("Aceite de ricino",96,{n:["aceite de ricino"]}),W_("Vitamina E",1,{n:["vitamina e"]})],
+   pasos:["Limpia y desinfecta utensilios y envases.", "Funde la cera de candelilla con una parte del aceite de ricino.", "Agrega el resto del aceite y mezcla.", "Agrega la vitamina E.", "Envasa con embudo en el tubo con aplicador.", "Etiqueta con nombre, ingredientes, lote y fecha."]},
+  {t:"Rubor sólido",k:["rubor"],estado:"Fórmula del Club · PENDIENTE DE VERIFICACIÓN",pend:1,f:[W_("Manteca de cacao",30,{n:["manteca de cacao"]}),W_("Manteca de karité",10,{n:["karite"]}),W_("Cera de abeja",30,{n:["cera de abejas"]}),W_("Aceite de almendras",19,{n:["aceite de almendras"]}),W_("Pigmento",5,{r:"color"}),W_("Almidón",5,{r:"starch"}),W_("Vitamina E",1,{n:["vitamina e"]})],
+   pasos:["Limpia y desinfecta utensilios y envases.", "Funde la cera, la manteca de cacao y la de karité al baño maría.", "Agrega el aceite de almendras.", "Dispersa el pigmento y el almidón tamizado en la mezcla, sin grumos.", "Agrega la vitamina E, vierte en el tarro y deja enfriar.", "Etiqueta con nombre, ingredientes, lote y fecha."]},
+  {t:"Base oleosa",k:["base_oleosa"],estado:"Fórmula del Club · PENDIENTE DE VERIFICACIÓN",pend:1,f:[W_("Manteca (a elección)",30,{r:"butter"}),W_("Aceite vegetal (a elección)",39,{r:"oil"}),W_("Almidón",15,{r:"starch"}),W_("Óxido de zinc",10,{n:["oxido de zinc"]}),W_("Pigmento (tono piel)",5,{r:"color"}),W_("Vitamina E",1,{n:["vitamina e"]})],
+   pasos:["Limpia y desinfecta utensilios y envases.", "Mezcla en seco el almidón, el óxido de zinc y el pigmento; tamiza.", "Funde la manteca y agrega el aceite.", "Incorpora los polvos poco a poco, mezclando hasta que no queden grumos.", "Agrega la vitamina E; prueba el tono en la piel antes de envasar.", "Envasa, deja enfriar y etiqueta con lote y fecha."]},
+  {t:"Máscara de pestañas",k:["mascara"],estado:"Fórmula del Club · PENDIENTE DE VERIFICACIÓN",pend:1,f:[W_("Manteca de cacao",30,{n:["manteca de cacao"]}),W_("Cera de abeja",30,{n:["cera de abejas"]}),W_("Aceite de coco",20,{n:["aceite de coco"],not:["fraccionado"]}),W_("Aceite de ricino",9,{n:["aceite de ricino"]}),W_("Carbón activado",10,{n:["carbon activado"]}),W_("Vitamina E",1,{n:["vitamina e"]})],
+   pasos:["Limpia y desinfecta utensilios, tubo y cepillo: es zona de ojos.", "Funde la cera de abeja y la manteca de cacao al baño maría.", "Agrega los aceites de coco y de ricino.", "Dispersa el carbón activado hasta que no queden grumos.", "Agrega la vitamina E y envasa en el tubo mientras está fluida.", "Etiqueta con nombre, ingredientes, lote y fecha."]}]}
+];
+const CH=[];
+CLUBS.forEach((c,ci)=>c.prods.forEach((p,pi)=>{if(VER_PENDIENTES||!p.pend) CH.push({...p,grp:c.club,nota:c.nota,id:`c${ci}-${pi}`})}));
+PRAC.forEach((p,i)=>CH.push({...p,grp:"Práctica",id:"r"+i}));
+const GROUPS=[...CLUBS.map(c=>c.club),"Práctica"].filter(g=>CH.some(c=>c.grp===g));
+const matches=(m,it)=>{const nm=N(it.n); if(m.not&&m.not.some(x=>nm.includes(x))) return false; return (m.n&&m.n.some(x=>nm.includes(x)))||(m.r&&it.r===m.r)};
+function compare(ch,b){
+  const T=tot(b)||1, used=new Set(), rows=[];
+  const order=ch.f.map((l,i)=>[l,i]).sort((x,y)=>(x[0].m.n?0:1)-(y[0].m.n?0:1));
+  const res=[];
+  for(const [l,i] of order){
+    const its=b.items.filter(it=>!used.has(it)&&matches(l.m,M(it))); its.forEach(it=>used.add(it));
+    const yours=its.reduce((s,it)=>s+it.g,0)*100/T;
+    const ok=l.A||l.veh?yours>0:Math.abs(yours-l.pct)<=Math.max(.15*l.pct,.2);
+    res[i]={n:l.n,pct:l.pct,yours,ok,A:l.A,veh:l.veh,who:its.map(it=>M(it).n)};
+  }
+  const extras=b.items.filter(it=>!used.has(it)&&!["acid","wick"].includes(M(it).r)).map(it=>M(it).n);
+  return {rows:res,extras,ok:res.every(r=>r.ok)&&!extras.length};
+}
+function chOK(ch,b,R){
+  if(!R||!R.key||!ch.k.includes(R.key)||R.stars<2) return false;
+  if(ch.f) return compare(ch,b).ok;
+  const txt=N(b.items.map(i=>M(i).n).join(" ")+" "+b.infused.join(" "));
+  if(ch.need&&!ch.need.every(n=>txt.includes(n))) return false;
+  if(ch.needRole&&!has(b,ch.needRole)) return false;
+  return true;
+}
+/* Temática de cada club: colores de su edición (Programa de Clubs Ayre). acc = principal, oscurecido si hace falta para que el texto se lea.
+   Para sumar un club: agregar sus fórmulas en CLUBS y su tema aquí, con el mismo nombre. */
+const THEME={
+ "Club Mascarillas":{acc:"#b04f28",pal:["#d9744a","#5f8a55","#f2c77a","#db5067"],tint:"#fbf1e2",ed:"Especial · Octubre–Noviembre 2026",tema:"Mascarillas facial, capilar y corporal: tres superficies, tres tecnologías",prop:"mask"},
+ "Club Aromático 2":{acc:"#2a7463",pal:["#2e7d6b","#c9a24a","#8fbfb2","#ead9ae"],tint:"#f1f7f5",ed:"Octubre 2026",tema:"Productos aromáticos anhidros: perfume sólido, perfume oleoso, roll-on y sachet",prop:"aroma"},
+ "Club Lociones":{acc:"#264639",pal:["#264639","#b8873e","#7fa35b","#d5e3c2"],tint:"#f5f8f0",ed:"Noviembre 2026",tema:"Formula tus propias lociones con ciencia, entendiendo qué hace cada ingrediente",prop:"locion"},
+ "Club Maquillaje 1":{acc:"#8a1a26",pal:["#8a1a26","#e9b3c1","#b8873e","#f6dfe5"],tint:"#fcf3f5",ed:"Diciembre 2026",tema:"Labial, óleo labial, rubor sólido, base oleosa y máscara de pestañas",prop:"makeup"},
+ "Práctica":{acc:"#18181b",pal:["#a1a1aa","#d4d4d8","#e4e4e7","#71717a"],tint:"#f7f7f8",ed:"",tema:"Retos libres para practicar técnicas, con fórmulas orientativas",prop:""}};
+const clubOf=id=>CH.find(c=>c.id===id)?.grp;
+const nextIn=g=>CH.find(c=>c.grp===g&&!S.done[c.id])||CH.find(c=>!S.done[c.id]);
+try{S.club=localStorage.getItem("labAyreClub"+CUENTA)}catch(e){}
+if(!THEME[S.club]) S.club=clubOf(CH.find(c=>!S.done[c.id])?.id)||GROUPS[0];
+{const f=CH.find(c=>c.grp===S.club&&!S.done[c.id]); S.ch=f?f.id:null}
+function drawClub(){
+  const g=clubOf(S.ch); if(g&&g!==S.club) S.club=g;
+  try{localStorage.setItem("labAyreClub"+CUENTA,S.club)}catch(e){}
+  const t=THEME[S.club], st=document.documentElement.style;
+  st.setProperty("--leaf",t.acc);st.setProperty("--leafbg",t.tint);st.setProperty("--c1",t.pal[0]);st.setProperty("--c2",t.pal[1]);
+  const key=S.club+"|"+S.ch+"|"+Object.keys(S.done).join(); if(drawClub.k===key) return; drawClub.k=key;
+  const el=$("#club"), pos=[...el.querySelectorAll(".ctabs,.cprods")].map(x=>x.scrollLeft), f=document.activeElement, at=f&&el.contains(f)?(f.dataset.club?`[data-club="${f.dataset.club}"]`:`[data-ch="${f.dataset.ch}"]`):null;
+  el.innerHTML=`<div class="ctabs">${GROUPS.map(n=>`<button class="ctab ${n===S.club?"on":""}" data-club="${esc(n)}" aria-pressed="${n===S.club}"><span class="sw" aria-hidden="true">${THEME[n].pal.map(c=>`<i style="background:${c}"></i>`).join("")}</span>${esc(n)}</button>`).join("")}</div>
+  <div class="cinfo"><h2>${esc(S.club)}</h2><p>${esc(t.tema)}${t.ed?` · ${esc(t.ed)}`:""}</p></div>
+  <div class="cprods">${CH.filter(c=>c.grp===S.club).map(c=>`<button class="cprod ${c.id===S.ch?"on":""}" data-ch="${c.id}" aria-pressed="${c.id===S.ch}">${S.done[c.id]?"✓ ":""}${esc(c.t)}${c.pend?` <span class="pv">Por verificar</span>`:""}</button>`).join("")}</div>`;
+  el.querySelectorAll(".ctabs,.cprods").forEach((x,i)=>x.scrollLeft=pos[i]||0); if(at) el.querySelector(at)?.focus();
+}
+
+/* ---------- dibujo de la mesa ---------- */
+const POSD=[[135,290],[310,290],[490,290],[665,290]], POSM=[[105,250],[295,250],[105,560],[295,560]], H=150, BW=114;
+let MOB=false, POS=POSD;
+const hex=h=>[1,3,5].map(k=>parseInt(h.slice(k,k+2),16));
+function mix(list){let w=0,r=0,g=0,bl=0;for(const [col,wt] of list){if(!wt)continue;const[a,b2,c]=hex(col);r+=a*wt;g+=b2*wt;bl+=c*wt;w+=wt}
+  return w?`rgb(${Math.round(r/w)},${Math.round(g/w)},${Math.round(bl/w)})`:"#eee"}
+const colOf=i=>{const m=M(i);return m.col||RCOL[m.r]};
+const wOf=i=>{const m=M(i);return i.g*(m.r==="color"?(m.mica?35:60):m.r==="clay"?2:m.r==="herb"?.6:1)};
+function lighten(rgb,f){const v=rgb.match(/\d+/g).map(Number).map(x=>Math.round(x+(255-x)*f));return`rgb(${v})`}
+function look(b){
+  const c=comp(b), T=c.T; if(!T) return null;
+  const all=b.items.filter(i=>!["wick","herb","deco"].includes(M(i).r));
+  const base=mix(all.map(i=>[colOf(i),wOf(i)]));
+  const oilish=i=>["oil","butter","wax","cofat","activeO","eo","cooling","resin"].includes(M(i).r);
+  const surf=gR(b,"surf");
+  const L={layers:[],chunks:unmelted(b),herbs:b.items.filter(i=>M(i).r==="herb"),foam:false,dry:false};
+  if(b.emul==="ok"||b.traza){L.layers.push({f:1,col:lighten(mix(all.filter(i=>!["water","humect","gum","preserv","acid","activeW"].includes(M(i).r)).map(i=>[colOf(i),wOf(i)])),.55),op:.98})}
+  else if(c.Wg>0&&c.Og-gR(b,"eo")>0.5&&!(surf&&b.stirred)){
+    const wl=b.items.filter(i=>!oilish(i)&&!["wick","herb","deco"].includes(M(i).r)), ol=b.items.filter(oilish);
+    const wg=wl.reduce((s,i)=>s+i.g,0);
+    L.layers.push({f:wg/T,col:mix(wl.map(i=>[colOf(i),wOf(i)])),op:.6});
+    L.layers.push({f:1-wg/T,col:mix(ol.map(i=>[colOf(i),wOf(i)])),op:.85});
+    if(b.emul==="frio") L.lumps=true;
+  } else {
+    const liquid=c.Wg>0||c.P("oil")+c.P("eo")+c.P("alcohol")>20;
+    const solidSet=!liquid&&!b.items.some(i=>M(i).mp&&b.temp>=M(i).mp)&&b.items.some(i=>M(i).mp&&i.max>=M(i).mp);
+    L.dry=!liquid&&(c.P("clay")+c.P("powder")+c.P("starch")+c.P("bicarb")+c.P("salt")+c.P("sugar")>50);
+    const creamy=c.Wg>0&&c.P("clay")>10;
+    L.layers.push({f:1,col:creamy?base:(solidSet?lighten(base,.25):base),op:L.dry||creamy||solidSet?.97:(c.Wg>0?.55:.8)});
+  }
+  L.foam=surf>0&&c.Wg>0&&b.stirred;
+  return L;
+}
+function beaker(k){
+  const b=S.b[k], [cx,Y]=POS[k], x0=cx-BW/2, x1=cx+BW/2, yT=Y-H, sel=k===S.sel;
+  const T=tot(b), ih=H-18, fh=T?Math.max(7,Math.min(1,T/160)*ih):0;
+  let s=`<g class="bk-g" data-k="${k}" tabindex="0" role="button" aria-label="Vaso ${L[k]}${sel?", seleccionado":""}" style="cursor:pointer">`;
+  const stirring=b.stirT&&performance.now()-b.stirT<1500, bath=b.heat||b.cool, mix=b.mixer;
+  s+=`<rect x="${cx-66}" y="${Y-1}" width="132" height="14" rx="6" fill="${b.heat?"var(--heat)":b.cool?"#8cc6e4":"var(--ink)"}" opacity="${bath?1:.82}"/>`;
+  s+=`<circle cx="${cx+52}" cy="${Y+6}" r="3.2" fill="var(--paper)"/>`;
+  if(bath) s+=`<path d="M${x0-16} ${Y-34}H${x1+16}" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round"/>`;
+  s+=`<clipPath id="cl${k}"><path d="M${x0+3} ${yT+12}V${Y-12}Q${x0+3} ${Y-3} ${x0+12} ${Y-3}H${x1-12}Q${x1-3} ${Y-3} ${x1-3} ${Y-12}V${yT+12}Z"/></clipPath>`;
+  s+=`<path d="M${x0-7} ${yT}L${x0} ${yT+9}V${Y-12}Q${x0} ${Y} ${x0+12} ${Y}H${x1-12}Q${x1} ${Y} ${x1} ${Y-12}V${yT+9}L${x1+5} ${yT}" fill="var(--glass)" fill-opacity=".88"/>`;
+  const lk=look(b);
+  if(lk){
+    s+=`<g clip-path="url(#cl${k})">`; let y=Y-3;
+    for(const l of lk.layers){const h=fh*l.f; if(h<=0)continue; y-=h; s+=`<rect x="${x0}" y="${y}" width="${BW}" height="${h+.5}" fill="${l.col}" opacity="${l.op}"/>`;
+      s+=`<path d="M${x0} ${y}H${x1}" stroke="var(--ink)" stroke-opacity=".25" stroke-width="1.2"/>`}
+    const top=Y-3-fh;
+    if(lk.dry) for(let i=0;i<26;i++){const px=x0+8+((i*37)%(BW-16)),py=top+4+((i*53)%Math.max(4,fh-6));s+=`<circle cx="${px}" cy="${py}" r="1.3" fill="var(--ink)" opacity=".28"/>`}
+    lk.chunks.forEach((i,n)=>{for(let j=0;j<3;j++){const px=x0+14+((n*41+j*29)%(BW-34)),py=Y-12-((j*9+n*5)%Math.max(8,fh-8));s+=`<rect x="${px}" y="${py-8}" width="16" height="11" rx="3" transform="rotate(${(n*23+j*31)%40-20} ${px+8} ${py-3})" fill="${colOf(i)}" stroke="var(--ink)" stroke-width="1.3"/>`}});
+    if(lk.lumps) for(let j=0;j<7;j++) s+=`<circle cx="${x0+14+(j*17)%(BW-26)}" cy="${top+8+(j*7)%12}" r="${3+j%3}" fill="#fff" stroke="var(--ink)" stroke-opacity=".4"/>`;
+    lk.herbs.forEach((i,n)=>{for(let j=0;j<5;j++) s+=`<ellipse cx="${x0+12+((n*31+j*23)%(BW-24))}" cy="${top+6+((j*13+n*7)%Math.max(6,fh-10))}" rx="5" ry="2.4" transform="rotate(${(j*47)%180})" fill="${colOf(i)}"/>`});
+    if(lk.foam) for(let j=0;j<11;j++) s+=`<circle cx="${x0+8+j*9.5}" cy="${top-2+(j%3)*2}" r="${5+(j%3)}" fill="#fff" stroke="var(--ink)" stroke-opacity=".35"/>`;
+    s+=`</g>`;
+  }
+  if(stirring&&lk) s+=`<path d="M${cx-30} ${Y-3-fh+6}q30 9 60 0" fill="none" stroke="var(--ink)" stroke-opacity=".45" stroke-width="2" stroke-dasharray="5 4" clip-path="url(#cl${k})"/>`;
+  for(let i=1;i<=4;i++){const yy=Y-3-ih*i/4.4;s+=`<path d="M${x1-22} ${yy}H${x1-8}" stroke="var(--ink)" stroke-width="1.3" opacity=".55"/>`}
+  s+=`<path d="M${x0-7} ${yT}L${x0} ${yT+9}V${Y-12}Q${x0} ${Y} ${x0+12} ${Y}H${x1-12}Q${x1} ${Y} ${x1} ${Y-12}V${yT+9}L${x1+5} ${yT}" fill="none" stroke="${sel?"var(--leaf)":"var(--ink)"}" stroke-width="${sel?4:2.2}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  s+=`<path d="M${x0+10} ${yT+22}V${Y-30}" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".55"/>`;
+  if(bath){
+    s+=`<path d="M${x0-16} ${Y-30}H${x1+16}V${Y-2}Q${x1+16} ${Y+4} ${x1+8} ${Y+4}H${x0-8}Q${x0-16} ${Y+4} ${x0-16} ${Y-2}Z" fill="${b.cool?"#b9dcec":"#9fcbdc"}" fill-opacity=".55" stroke="var(--ink)" stroke-width="2.2"/><path d="M${x0-16} ${Y-30}H${x1+16}" stroke="${b.cool?"#7fb2c9":"#4f9db8"}" stroke-width="3"/>`;
+    if(b.heat&&b.temp>58) for(let j=0;j<6;j++) s+=`<circle cx="${x0-6+j*(BW+12)/5}" cy="${Y-24+(j%2)*5}" r="2.4" fill="#fff" stroke="var(--ink)" stroke-opacity=".4"/>`;
+    s+=`<rect x="${cx-66}" y="${Y+4}" width="132" height="16" rx="6" fill="${b.heat?"var(--heat)":"#5f9fbd"}"/><text x="${cx}" y="${Y+16}" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="12" fill="#fff">${b.heat?`${b.heat.target} °C · ${b.heat.left!=null?b.heat.left+" min":"sin límite"}`:"baño frío"}</text>`;
+  }
+  if(mix){const py=Y-20;
+    s+=`<path d="M${cx} ${yT-40}V${py}" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/><path d="M${cx} ${yT-40}V${py}" stroke="#d9dcd8" stroke-width="2.4"/>`;
+    s+=`<ellipse id="prop${k}" cx="${cx}" cy="${py}" rx="18" ry="4.5" fill="#d9dcd8" stroke="var(--ink)" stroke-width="2"/>`;
+    s+=`<rect x="${cx-20}" y="${yT-70}" width="40" height="32" rx="7" fill="var(--leaf)" stroke="var(--ink)" stroke-width="2.2"/><circle cx="${cx}" cy="${yT-54}" r="5" fill="#9fe0a8" stroke="var(--ink)" stroke-width="1.5"/>`;
+    if(lk) s+=`<path d="M${cx-34} ${Y-3-fh+7}q34 10 68 0" fill="none" stroke="var(--ink)" stroke-opacity=".45" stroke-width="2" stroke-dasharray="5 4" clip-path="url(#cl${k})"/>`;}
+  if(stirring) s+=`<g id="rod${k}" transform="rotate(${rodA(b,performance.now())} ${cx+8} ${yT-34})"><path d="M${cx+8} ${yT-34}L${cx-6} ${Y-16}" stroke="var(--ink)" stroke-width="8" stroke-linecap="round"/><path d="M${cx+8} ${yT-34}L${cx-6} ${Y-16}" stroke="#fff" stroke-width="4.5" stroke-linecap="round" opacity=".92"/></g>`;
+  if(b.temp>55) for(let j=0;j<3;j++) s+=`<path class="steam" style="animation-delay:${j*.5}s" d="M${cx-20+j*20} ${yT-6}q-7 -10 0 -20q7 -10 0 -20" fill="none" stroke="var(--mut)" stroke-width="2" stroke-linecap="round"/>`;
+  if(b.temp>27.5||b.heat||b.cool) s+=`<text x="${mix?cx-58:stirring?cx-38:cx}" y="${yT-(b.temp>55?52:12)}" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="17" fill="${b.temp>40?"var(--heat)":"var(--mut)"}">${Math.round(b.temp)} °C</text>`;
+  s+=`<circle cx="${cx}" cy="${Y+38}" r="15" fill="${sel?"var(--leaf)":"var(--paper)"}" stroke="${sel?"var(--leaf)":"var(--ink)"}" stroke-width="2"/><text x="${cx}" y="${Y+44.5}" text-anchor="middle" font-family="DM Serif Display, Georgia, serif" font-weight="400" font-size="19" fill="${sel?"var(--paper)":"var(--ink)"}">${L[k]}</text>`;
+  if(T) s+=`<text x="${cx}" y="${Y+73}" text-anchor="middle" font-family="Nunito" font-size="13" font-weight="700" fill="var(--mut)">${fmt(T)} g</text>`;
+  return s+`</g>`;
+}
+const RM=(()=>{try{return matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){return false}})();
+const rodA=(b,now)=>RM?0:15*Math.sin((now-b.stirT)/95);
+let rodRAF=0;
+function animRods(){ if(rodRAF) return;
+  const f=()=>{const now=performance.now(); let any=false;
+    S.b.forEach((b,k)=>{ if(b.mixer&&!RM){any=true; const p=document.getElementById("prop"+k); if(p) p.setAttribute("rx",Math.max(2,20*Math.abs(Math.cos(now/70))))}
+      if(!b.stirT) return;
+      if(now-b.stirT<1500){any=true; const g=document.getElementById("rod"+k); if(g){const [cx,Y]=POS[k]; g.setAttribute("transform",`rotate(${rodA(b,now)} ${cx+8} ${Y-H-34})`)}}
+      else {b.stirT=0; drawBench()}});
+    rodRAF=any?requestAnimationFrame(f):0};
+  rodRAF=requestAnimationFrame(f)}
+function table(x0,x1,Y){
+  return `<path d="M${x0+30} ${Y-44}Q${x0+30} ${Y-58} ${x0+46} ${Y-58}H${x1-46}Q${x1-30} ${Y-58} ${x1-30} ${Y-44}L${x1} ${Y+26}Q${x1+4} ${Y+44} ${x1-16} ${Y+44}H${x0+16}Q${x0-4} ${Y+44} ${x0} ${Y+26}Z" fill="var(--top)" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round"/><path d="M${x0} ${Y+28}V${Y+40}Q${x0} ${Y+58} ${x0+18} ${Y+58}H${x1-18}Q${x1} ${Y+58} ${x1} ${Y+40}V${Y+28}" fill="var(--table)" stroke="var(--ink)" stroke-width="2.2"/>`;
+}
+function rack(x,y){let s=`<g transform="translate(${x} ${y})"><rect x="-6" y="34" width="68" height="14" rx="3" fill="var(--leafbg)" stroke="var(--ink)" stroke-width="2"/>`;
+  THEME[S.club].pal.forEach((c,i)=>s+=`<rect x="${i*15}" y="8" width="11" height="28" rx="3" fill="${c}" stroke="var(--ink)" stroke-width="1.8"/><rect x="${i*15+2}" y="1" width="7" height="8" rx="1.5" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.6"/>`);
+  return s+`</g>`}
+/* objetos del club sobre la mesa; cada uno mide 48 x 62 */
+const PROPS={
+ locion:['<path d="M8 30H40V54Q40 62 32 62H16Q8 62 8 54Z" fill="#fff"/><path d="M9 40H39V52H9Z" fill="var(--c2)" fill-opacity=".6"/><rect x="16" y="22" width="16" height="8" rx="2" fill="var(--c1)"/><path d="M24 22V12M8 14Q8 8 14 8H30V13H14"/>',
+   '<path d="M12 8H36L32 48H16Z" fill="#dce8cd"/><rect x="15" y="48" width="18" height="14" rx="3" fill="var(--c1)"/><path d="M12 8H36" stroke-width="4"/><path d="M24 36Q15 27 24 17Q33 27 24 36Z" fill="#7fa35b"/>'],
+ makeup:['<path d="M15 34V14Q27 4 33 12V34Z" fill="var(--c1)"/><rect x="13" y="30" width="22" height="10" fill="var(--c2)"/><rect x="10" y="40" width="28" height="22" rx="3" fill="#fff"/>',
+   '<rect x="4" y="26" width="15" height="36" rx="4" fill="var(--c1)"/><path d="M11.500 26V10M8 6H15M8 10H15M8 14H15"/><ellipse cx="34" cy="52" rx="13" ry="10" fill="#fff"/><ellipse cx="34" cy="50" rx="8" ry="5.500" fill="var(--c2)"/>'],
+ mask:['<path d="M4 34H44V54Q44 62 36 62H12Q4 62 4 54Z" fill="#fff"/><path d="M8 34Q14 22 24 26Q34 18 40 34Z" fill="#eec2ab"/><path d="M4 42H44V52H4Z" fill="var(--c1)"/><rect x="2" y="32" width="44" height="6" rx="3" fill="#fff"/>',
+   '<path d="M8 40H40L36 62H12Z" fill="var(--c2)"/><path d="M22 40V14M31 40L36 16" stroke-width="5"/><path d="M18 14Q17 2 22 0Q27 2 26 14Z" fill="#f2c77a"/><path d="M32 16Q33 5 39 4Q42 8 40 17Z" fill="#db5067"/>'],
+ aroma:['<rect x="6" y="26" width="36" height="36" rx="7" fill="#fff"/><path d="M7 42H41V55Q41 61 35 61H13Q7 61 7 55Z" fill="var(--c2)" fill-opacity=".55" stroke="none"/><rect x="18" y="17" width="12" height="9" fill="#fff"/><rect x="14" y="3" width="20" height="14" rx="3" fill="var(--c1)"/>',
+   '<rect x="4" y="20" width="16" height="42" rx="5" fill="var(--c2)" fill-opacity=".6"/><rect x="4" y="6" width="16" height="16" rx="4" fill="var(--c1)"/><path d="M26 40H46V54Q46 62 38 62H34Q26 62 26 54Z" fill="#fff"/><rect x="25" y="34" width="22" height="9" rx="3" fill="var(--c1)"/>']};
+const prop=(n,i,x,y)=>PROPS[n]?`<g transform="translate(${x} ${y})" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" aria-hidden="true">${PROPS[n][i]}</g>`:"";
+function drawBench(){
+  const pr=THEME[S.club].prop;
+  const sv=$("#bench"); MOB=(sv.parentElement.clientWidth||800)<560; POS=MOB?POSM:POSD;
+  sv.setAttribute("viewBox",MOB?"0 18 400 622":"0 70 800 300");
+  let s=MOB?table(10,390,250)+table(10,390,560)+rack(172,156)+prop(pr,0,176,452):table(16,784,290)+rack(372,196)+prop(pr,0,198,186)+prop(pr,1,554,186);
+  s+=POS.map((_,k)=>beaker(k)).join("");
+  sv.innerHTML=s;
+}
+/* ---------- panel ---------- */
+const $=q=>document.querySelector(q);
+function obs(b){
+  const c=comp(b), o=[]; if(!c.T) return [{t:"Vacío"}];
+  const un=unmelted(b), surf=gR(b,"surf");
+  if(un.length) o.push({t:"Trozos sin derretir: "+un.map(i=>lc(M(i).n)).join(", "),w:1});
+  else if(b.items.some(i=>M(i).mp)&&b.items.every(i=>!M(i).mp||b.temp>=M(i).mp)) o.push({t:"Todo derretido",g:1});
+  else if(b.items.some(i=>M(i).mp)) o.push({t:"Solidificado"});
+  if(gR(b,"lye")&&c.Wg) o.push({t:b.traza?"Traza: espesa como natilla":"Solución cáustica ⚠",w:!b.traza});
+  else if(gR(b,"lye")) o.push({t:"Álcali sólido sin disolver",w:1});
+  if(c.Wg>0&&c.Og-gR(b,"eo")>.5&&!gR(b,"lye")){
+    if(b.emul==="ok") o.push({t:"Emulsión blanca y cremosa",g:1});
+    else if(b.emul==="frio") o.push({t:"Grumos: el emulsionante se enfrió",w:1});
+    else if(!(surf&&b.stirred)) o.push({t:"Dos capas: aceite arriba, agua abajo",w:b.stirred});
+  }
+  if(surf&&c.Wg&&b.stirred) o.push({t:"Espuma"});
+  if(gR(b,"gum")&&c.Wg) o.push(b.stirred?{t:"Gel transparente",g:1}:{t:"Grumos de goma flotando",w:1});
+  if(gR(b,"clay")&&c.Wg) o.push({t:"Pasta de arcilla"});
+  if(gR(b,"herb")) o.push({t:"Plantas flotando"});
+  if(b.infused.length) o.push({t:"Infusionado con "+b.infused.join(" y "),g:1});
+  if(b.temp>55) o.push({t:"Humea",h:1});
+  if(!b.stirred&&b.items.filter(i=>M(i).r!=="wick").length>1&&!un.length) o.push({t:"Sin mezclar"});
+  if(gR(b,"wick")) o.push({t:"Con mecha"});
+  return o.slice(0,6);
+}
+function drawCard(){
+  const b=S.b[S.sel], T=tot(b), cs=cost(b), h=b.heat;
+  const list=b.items.map((i,n)=>`<li><span>${esc(M(i).n)}</span><i>${M(i).r==="wick"?fmt(i.g)+" u":fmt(i.g)+" g · "+fmt(T?100*i.g/T:0)+" %"}</i><button class="x" data-rm="${n}" aria-label="Quitar ${esc(M(i).n)}">×</button></li>`).join("");
+  $("#vaso").innerHTML=`<h2>Vaso ${L[S.sel]} <small>toca otro vaso en la mesa para cambiar</small></h2>
+  <div class="obs">${obs(b).map(o=>`<span class="ob ${o.w?"w":o.h?"h":o.g?"g":""}">${esc(o.t)}</span>`).join("")}</div>
+  <div class="stats"><div><small>Temperatura</small><b>${Math.round(b.temp)} °C</b><em>${h?`baño ${h.target} °C`:b.cool?"baño frío":"termómetro"}</em></div>
+  <div><small>Peso</small><b>${fmt(T)} g</b><em>balanza 0,01 g</em></div>
+  <div><small>pH</small><b>${b.ph!=null?"≈ "+phTxt(b.ph):"—"}</b><em>${b.ph!=null?"cinta de pH":"usa las cintas"}</em></div>
+  <div><small>Costo</small><b>${money(cs.c)}</b><em>${cs.unk?"hay algo sin precio":"según cotizador"}</em></div></div>
+  ${h?`<p class="timer"><b>Baño María:</b> ${h.mins} min${h.left!=null?` · quedan ${h.left} min`:" · sin límite"}</p>`:""}
+  <p class="waitrow"><span class="empty">Reloj del laboratorio: 1 segundo = 1 minuto</span><button class="btn sm" data-wait="5">Esperar 5 min</button></p>
+  <div class="added"><span class="lbl">Añadido</span>${list?`<ul>${list}</ul>`:`<p class="empty">Aún no hay nada. Elige una materia prima del estante.</p>`}</div>`;
+}
+const IC={
+ heat:'<path d="M12 3c2 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 2 3 3 3 0-3-1-5 0-7z"/>',
+ cool:'<path d="M12 2v20M4 7l16 10M20 7L4 17M9 3l3 2 3-2M9 21l3-2 3 2"/>',
+ stir:'<path d="M5 20L18 4"/><path d="M5 13c3 1 5 3 6 6"/>',
+ ph:'<rect x="9" y="2" width="6" height="20" rx="1"/><path d="M9 8h6M9 13h6"/>',
+ strain:'<path d="M3 5h18l-7 8v6l-4 2v-8z"/>',
+ pour:'<path d="M4 7h9v12H4zM13 9l7-3M17 4l3 2-2 3"/>',
+ pack:'<path d="M7 7h10v13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1zM8 3h8v4H8z"/>',
+ empty:'<path d="M4 6h16M9 6V4h6v2M6 6l1 14h10l1-14"/>',
+ mixer:'<rect x="8" y="2" width="8" height="6" rx="1.5"/><path d="M12 8v10M7 18c2-2 8-2 10 0M7 18c2 2 8 2 10 0"/>',
+ drop:'<path d="M9 2h6M10 2v6l-3 5a5 5 0 0 0 10 0l-3-5V2"/><path d="M12 19v3"/>'};
+function drawTools(){
+  const b=S.b[S.sel];
+  const t=[["heat",b.heat?`Baño María ${b.heat.target} °C`:"Baño María",b.heat?"on":""],["cool",b.cool?"Sacar del frío":"Baño frío",b.cool?"on":""],["mixer",b.mixer?"Apagar batidora":"Batidora",b.mixer?"on mix":""],["stir","Varilla",""],["drop","Gotero",""],["ph","Cintas de pH",""],["strain","Colar",""],["pour","Pasar a otro vaso",""],["empty","Vaciar",""],["pack","Envasar","go"]];
+  $("#tools").innerHTML=t.map(([k,n,c])=>`<button class="tool ${c}" data-t="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>${n}</button>`).join("");
+}
+function stars(n){return `<span class="stars" aria-label="${n} de 3 estrellas">${"★".repeat(n)}<i>${"★".repeat(3-n)}</i></span>`}
+function drawShelf(){
+  const q=N(S.q.trim());
+  const cats=[...(S.mine.length?["Mis productos"]:[]),...CATS];
+  if(S.cat==="Mis productos"&&!S.mine.length) S.cat="Todas";
+  const vis=ITEMS.filter(i=>(S.cat==="Todas"||i.cat===S.cat)&&(!q||N(i.n+" "+i.cat+" "+RI[i.r][0]).includes(q)));
+  $("#nItems").textContent=`${ITEMS.length-S.mine.length} materias primas${S.mine.length?` · ${S.mine.length} tuyos`:""}`;
+  $("#nMine").textContent=S.mine.length;
+  $("#cats").innerHTML=["Todas",...cats].map(c=>`<button class="cat ${c===S.cat?"on":""} ${c==="Mis productos"?"mine":""}" data-c="${esc(c)}">${esc(c)}</button>`).join("");
+  let h="",last="";
+  for(const i of vis){ if(i.cat!==last){h+=`<h3>${esc(i.cat)}</h3>`;last=i.cat}
+    h+= i.r==="prod"
+     ? `<button class="it prod" data-id="${i.id}"><span class="jar" style="--c:${i.col}"></span><span><b>${esc(i.n)}</b><small>${stars(i.stars)} · ${esc(i.date)}</small></span><em>${esc(i.p)}</em></button>`
+     : `<button class="it" data-id="${i.id}"><span class="dot" style="background:${i.col||RCOL[i.r]}"></span><span><b>${esc(i.n)}</b><small>${RI[i.r][0]}${i.mp?" · se derrite a "+i.mp+" °C":""}${i.extra?" · no está en el cotizador":""}</small></span><em>${esc(i.p)}</em></button>`}
+  $("#shelf").innerHTML=h||`<p class="empty">No hay materias primas con «${esc(S.q)}».</p>`;
+}
+function drawReto(){
+  const ch=CH.find(c=>c.id===S.ch); const nd=Object.keys(S.done).filter(k=>CH.some(c=>c.id===k)).length;
+  $("#nRetos").textContent=`${nd}/${CH.length}`;
+  $("#retoBar").innerHTML=ch?`<div class="reto"><span class="grp">${esc(ch.grp)}</span><b>${esc(ch.t)}</b>${ch.pend?`<span class="pv">Fórmula pendiente de verificación</span>`:""}<span class="st">${S.done[ch.id]?"superado ✓":"prepáralo y toca Envasar"}</span><button class="btn" id="bHint">${ch.f?"Ver fórmula":S.hint?"Ocultar pista":"Pista"}</button><button class="btn" id="bOut">Salir</button></div>${S.hint&&!ch.f?`<p class="hint">${esc(ch.h)}</p>`:""}`
+   :`<div class="reto"><b>Modo libre</b><span class="st">experimenta sin reto</span><button class="btn" id="bPick">Elegir reto</button></div>`;
+}
+function all(){drawClub();drawBench();drawCard();drawTools();drawReto()}
+
+/* ---------- diálogos ---------- */
+function openDlg(html){$("#dlg").innerHTML=`<button class="btn close" data-close aria-label="Cerrar">✕</button>`+html;$("#ov").hidden=false;const f=$("#dlg input")||$("#dlg [data-close]");f&&f.focus()}
+function closeDlg(){$("#ov").hidden=true}
+function showFormula(ch){
+  openDlg(`<span class="role">${esc(ch.grp)}</span><h2>${esc(ch.t)}</h2>${ch.pend?`<p><span class="pv">Fórmula pendiente de verificación: úsala solo para practicar en el simulador</span></p>`:""}<p class="empty">${esc(ch.estado||"")} · % m/m, lote de referencia 100 g</p>
+   <table><thead><tr><th>Ingrediente</th><th class="n">%</th></tr></thead><tbody>${ch.f.map(l=>`<tr><td>${esc(l.n)}</td><td class="n">${l.A?"A":l.veh?(l.pct===100?"100":fmt(l.pct))+" − A":fmt(l.pct)}</td></tr>`).join("")}</tbody></table>
+   <h3 class="sub">Paso a paso</h3><ol class="steps">${ch.pasos.map(p=>`<li>${esc(p)}</li>`).join("")}</ol>
+   <p class="empty">${esc(ch.nota)}</p><p class="empty">En el simulador: pesa en gramos (por ejemplo, para 100 g, cada % es un gramo). El laboratorio compara tu fórmula con la del club con un margen de ±15 %.</p>`);
+}
+function askAmount(id){
+  const m=BY[id], u=m.r==="wick"?"u":"g", d=DEF[m.r]||1;
+  const pr=m.r==="prod"?`Costo ${money(m.ppg*30)} por 30 g`:m.usd!=null?`${money(m.usd)} la presentación de ${esc(m.p)}`:(m.n==="Agua destilada"?"Sin costo en el simulador":m.extra?"No está en el cotizador":"Precio a consultar");
+  const extra=m.r==="prod"?`<div style="margin:8px 0">${stars(m.stars)}</div><table><tbody>${m.comp.map(c=>`<tr><td>${esc(BY[c.id].n)}</td><td class="n">${BY[c.id].r==="wick"?fmt(c.g)+" u":fmt(100*c.g/m.T)+" %"}</td></tr>`).join("")}</tbody></table>`:"";
+  openDlg(`<span class="role">${RI[m.r][0]}</span><h2>${esc(m.n)}</h2><p>${RI[m.r][1].replace("%mp",m.mp)}</p><p class="empty">${pr} · ${esc(m.cat)}</p>${extra}
+   <form id="fAmt"><div class="amt"><input id="aG" type="number" inputmode="decimal" min="0.01" step="0.01" value="${d}" aria-label="Cantidad"> <b>${u}</b></div>
+   <div class="quick">${(u==="u"?[1,2,3]:[0.1,0.5,1,2,5,10,20,50]).map(v=>`<button type="button" data-v="${v}">${fmt(v)} ${u}</button>`).join("")}</div>
+   <p style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" type="submit">Añadir al vaso ${L[S.sel]}</button>${m.r==="prod"?`<button class="btn" type="button" id="bDel">Quitar del estante</button>`:""}</p></form>`);
+  $("#aG").select();
+  $("#fAmt").addEventListener("submit",e=>{e.preventDefault();const g=parseFloat(String($("#aG").value).replace(",","."));
+    if(!(g>0)) return toast("Escribe una cantidad mayor a 0");
+    addTo(S.b[S.sel],id,g);closeDlg();all();toast(`${fmt(g)} ${u} de ${m.n} → vaso ${L[S.sel]}`)});
+  const del=$("#bDel"); if(del) del.onclick=()=>{del.textContent="Toca otra vez para quitarlo";del.onclick=()=>{S.mine=S.mine.filter(p=>p.id!==id);ITEMS.splice(ITEMS.indexOf(m),1);save();closeDlg();drawShelf();toast("Quitado del estante")}};
+}
+function heatDlg(){
+  const b=S.b[S.sel], h=b.heat; let tg=h?h.target:65, mins=h?h.left:null;
+  const render=()=>{
+    openDlg(`<span class="role">Baño María · vaso ${L[S.sel]}</span><h2>${h?`Calentando a ${h.target} °C`:"Baño María"}</h2>
+    <p>El vaso se calienta dentro del agua hasta la temperatura que elijas y se mantiene ahí. En el laboratorio, <b>1 segundo = 1 minuto</b>.</p>
+    <p class="empty">Ahora el vaso está a ${Math.round(b.temp)} °C${h?` · lleva ${h.mins} min en el baño${h.left!=null?` · quedan ${h.left} min`:""}`:""}.</p>
+    <span class="lbl">Temperatura del baño</span>
+    <div class="amt"><input id="hT" type="range" min="30" max="90" step="5" value="${tg}" aria-label="Temperatura del baño"><b id="hTv">${tg} °C</b></div>
+    <div class="quick">${[40,50,60,65,70,75,80].map(v=>`<button type="button" data-ht="${v}" class="${v===tg?"on":""}">${v} °C</button>`).join("")}</div>
+    <span class="lbl">Tiempo</span>
+    <div class="quick">${[null,5,10,15,20,30,45,60].map(v=>`<button type="button" data-hm="${v??""}" class="${v===mins?"on":""}">${v==null?"Sin límite":v+" min"}</button>`).join("")}</div>
+    <p class="empty">Cuando se acaba el tiempo, el baño se apaga solo y el vaso se empieza a enfriar.</p>
+    <p style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="hOn">${h?"Actualizar":"Encender"}</button>${h?`<button class="btn" id="hOff">Apagar</button>`:""}${h&&h.left?`<button class="btn" id="hEnd">Adelantar ${h.left} min</button>`:""}</p>`);
+    const sl=$("#hT"); sl.oninput=()=>{tg=+sl.value;$("#hTv").textContent=tg+" °C";document.querySelectorAll("[data-ht]").forEach(x=>x.classList.toggle("on",+x.dataset.ht===tg))};
+    document.querySelectorAll("[data-ht]").forEach(x=>x.onclick=()=>{tg=+x.dataset.ht;sl.value=tg;sl.oninput()});
+    document.querySelectorAll("[data-hm]").forEach(x=>x.onclick=()=>{mins=x.dataset.hm===""?null:+x.dataset.hm;document.querySelectorAll("[data-hm]").forEach(y=>y.classList.toggle("on",y===x))});
+    $("#hOn").onclick=()=>{b.cool=false;b.heat={target:tg,left:mins,mins:h?h.mins:0};closeDlg();all();toast(`Vaso ${L[S.sel]} al baño María: ${tg} °C${mins?` por ${mins} min`:""}`)};
+    if($("#hOff")) $("#hOff").onclick=()=>{b.heat=null;closeDlg();all();toast("Baño María apagado: el vaso se enfría solo")};
+    if($("#hEnd")) $("#hEnd").onclick=()=>{advance(h.left);closeDlg();all()};
+  };
+  render();
+}
+const DROP=0.05;
+function dropOpts(){
+  const id=n=>ITEMS.find(i=>i.n===n)?.id;
+  const g=[["Bajar el pH",[["cit","Ácido cítrico (solución al 50 %)",[[id("Ácido cítrico"),.5],[id("Agua destilada"),.5]]],["lac","Ácido láctico 88 %",[[id("Ácido láctico 88 %"),1]]]]],
+    ["Subir el pH",[["bic","Bicarbonato de sodio (solución al 10 %)",[[id("Bicarbonato de sodio"),.1],[id("Agua destilada"),.9]]]]],
+    ["Conservantes",ITEMS.filter(i=>i.r==="preserv"&&/rokonsal|sharomix|cosgard/i.test(i.n)).map(i=>[i.id,i.n,[[i.id,1]]])],
+    ["Antioxidante",ITEMS.filter(i=>i.r==="activeO"&&/vitamina e/i.test(i.n)).map(i=>[i.id,i.n,[[i.id,1]]])],
+    ["Aceites esenciales",ITEMS.filter(i=>i.r==="eo").map(i=>[i.id,i.n.replace("Aceite esencial de ","Aceite esencial de "),[[i.id,1]]])]];
+  return g;
+}
+let dropSel="cit", dropN=0, dropLast=null;
+function phColor(v){const c=["#d6372e","#e8662a","#efa12a","#e9cf35","#b6cf3b","#6dbb47","#3f9e5a","#2f8f8a","#3366aa","#4b3d9a","#5b2c83"];return c[clamp(Math.round(v)-2,0,10)]}
+function dropRefresh(){
+  const b=S.b[S.sel], ok=b.stirred||b.mixer, L0=dropLast, v=L0&&L0.v;
+  $("#gPH").innerHTML=L0?`<span class="strip" style="background:${phColor(v)}"></span><span><span class="lbl">${L0.n===dropN?"Lectura actual":`Última lectura (hace ${dropN-L0.n} gota${dropN-L0.n===1?"":"s"})`}</span><b>pH ≈ ${phTxt(v)}</b></span>`:`<span><span class="lbl">pH</span><b>—</b><span class="empty"> mide para ver la lectura</span></span>`;
+  $("#gN").textContent=`${dropN} gota${dropN===1?"":"s"} (${fmt(dropN*DROP)} g) · vaso a ${Math.round(b.temp)} °C · ${b.mixer?"la batidora está mezclando":ok?"mezclado":"sin mezclar"}`;
+}
+function dropDlg(){
+  const b=S.b[S.sel]; if(!b.items.length) return toast("El vaso está vacío");
+  dropN=0; dropLast=b.ph!=null?{v:b.ph,n:0}:null;
+  const opts=dropOpts();
+  openDlg(`<span class="role">Gotero · vaso ${L[S.sel]}</span><h2>Agregar gota a gota</h2>
+   <p>Una gota pesa unos 0,05 g. Para ajustar el pH: agrega pocas gotas, mezcla y mide. Repite hasta llegar al rango.</p>
+   <label class="lbl" for="gSel">Qué vas a gotear</label>
+   <select id="gSel">${opts.map(([g,list])=>`<optgroup label="${g}">${list.map(([v,n])=>`<option value="${v}" ${v===dropSel?"selected":""}>${esc(n)}</option>`).join("")}</optgroup>`).join("")}</select>
+   <div class="gph" id="gPH"></div><p class="empty" id="gN"></p>
+   <p style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="g1">+1 gota</button><button class="btn pri" id="g5">+5 gotas</button><button class="btn pri" id="g20">+20 gotas (1 ml)</button><button class="btn" id="gMix">${b.mixer?"Batidora encendida":"Batir"}</button><button class="btn" id="gPh">Medir pH</button></p>
+   <p class="empty">Si la batidora está encendida, las gotas se reparten solas.</p>`);
+  const find=v=>opts.flatMap(o=>o[1]).find(o=>o[0]===v);
+  $("#gSel").onchange=e=>{dropSel=e.target.value;dropN=0;dropLast=dropLast&&{v:dropLast.v,n:0};dropRefresh()};
+  const drip=n=>{const o=find(dropSel); if(!o) return; o[2].forEach(([id,f])=>addTo(b,id,n*DROP*f)); dropN+=n; all(); dropRefresh(); toast(`+${n} gota${n>1?"s":""} de ${o[1].split(" (")[0]}`)};
+  $("#g1").onclick=()=>drip(1); $("#g5").onclick=()=>drip(5); $("#g20").onclick=()=>drip(20);
+  $("#gMix").onclick=()=>{ if(!b.mixer){stir(b,true);b.stirT=performance.now();animRods();toast("Mezclado con la varilla")} all();dropRefresh()};
+  $("#gPh").onclick=()=>{ const v=calcPH(b); if(v==null) return toast("El pH solo se mide en mezclas con agua");
+    if(!(b.stirred||b.mixer)) return toast("Mezcla primero: sin mezclar, la cinta no da una lectura confiable");
+    b.ph=v; dropLast={v,n:dropN}; all(); dropRefresh(); toast(`La cinta marca pH ≈ ${phTxt(v)}`)};
+  dropRefresh();
+}
+function showResult(){
+  const b=S.b[S.sel]; if(!b.items.length) return toast("El vaso está vacío");
+  const R=analyze(b), T=tot(b), cs=cost(b), ch=CH.find(c=>c.id===S.ch);
+  const cmp=ch&&ch.f&&R.key&&ch.k.includes(R.key)?compare(ch,b):null;
+  const rows=b.items.map(i=>`<tr><td>${esc(M(i).n)}</td><td class="n">${M(i).r==="wick"?fmt(i.g)+" u":fmt(i.g)+" g"}</td><td class="n">${M(i).r==="wick"?"":fmt(100*i.g/T)+" %"}</td></tr>`).join("");
+  const cmpHtml=cmp?`<h3 class="sub">Comparación con la fórmula del club</h3><table><thead><tr><th>${esc(ch.t)}</th><th class="n">Club</th><th class="n">Tú</th><th></th></tr></thead><tbody>${cmp.rows.map(r=>`<tr><td>${esc(r.n)}${r.who.length?`<br><small class="empty">${esc(r.who.join(", "))}</small>`:""}</td><td class="n">${r.A?"A":r.veh?"resto":fmt(r.pct)+" %"}</td><td class="n">${fmt(r.yours)} %</td><td class="${r.ok?"okc":"bdc"}">${r.ok?"✓":"✗"}</td></tr>`).join("")}${cmp.extras.map(n=>`<tr><td>${esc(n)}</td><td class="n">—</td><td class="n"></td><td class="bdc">no va</td></tr>`).join("")}</tbody></table>`:"";
+  const lists=`<div class="cols"><div><b class="okc">Bien hecho</b><ul>${R.good.map(t=>`<li>${esc(t)}</li>`).join("")||"<li>—</li>"}</ul></div>
+   <div><b class="bdc">Para mejorar</b><ul>${[...R.bad.map(t=>`<li>${esc(t)}</li>`),...R.tips.map(t=>`<li class="empty">${esc(t)}</li>`)].join("")||"<li>¡Nada! Fórmula impecable.</li>"}</ul></div></div>`;
+  if(cmp&&cmp.ok&&!R.fail) R.name=ch.t;
+  if(!R.key||R.fail){
+    openDlg(`${R.key?stars(0):""}<h2>${esc(R.name)}</h2><p>${esc(R.desc)}</p><p><b>Así no se puede envasar.</b> Corrige lo que falla y vuelve a intentarlo.</p>${lists}${cmpHtml}<p><button class="btn pri" data-close>Seguir ajustando</button></p>`);
+    return;
+  }
+  const won=ch&&chOK(ch,b,R)&&!S.done[ch.id]; if(won) S.done[ch.id]=1;
+  const snap=JSON.parse(JSON.stringify(b)), k=S.sel;
+  const prod={id:"mp"+Date.now(),n:R.name,cat:"Mis productos",r:"prod",key:R.key,stars:R.stars,T,p:fmt(T)+" g",date:new Date().toLocaleDateString("es"),
+    comp:b.items.map(i=>({id:i.id,g:i.g,max:i.max})),infused:b.infused,infMin:b.infMin,ppg:T?cs.c/T:0,col:(look(b)||{layers:[{col:"#ddd"}]}).layers.slice(-1)[0].col};
+  S.mine.unshift(prod); regMine(prod); save(); S.b[k]=nb();
+  const next=nextIn(S.club);
+  openDlg(`${stars(R.stars)}<h2>${esc(R.name)}</h2><p>${esc(R.desc)}</p>
+   <p class="saved">Envasado y guardado en el estante, en <b>Mis productos</b>. Puedes usarlo como ingrediente en otra fórmula.</p>
+   ${won?`<div class="win">¡Reto superado: ${esc(ch.t)}!</div>`:""}
+   ${ch&&!won&&!S.done[ch.id]?`<p class="empty">Reto «${esc(ch.t)}»: todavía no. ${!ch.k.includes(R.key)?"Este no es el producto que pide el reto.":ch.f?"Revisa la comparación con la fórmula del club.":"Necesitas al menos 2 estrellas y los ingredientes que pide."}</p>`:""}
+   ${lists}${cmpHtml}
+   <h3 class="sub">Tu fórmula</h3><table><thead><tr><th>Ingrediente</th><th class="n">Cantidad</th><th class="n">%</th></tr></thead><tbody>${rows}</tbody>
+   <tfoot><tr><th>Total · costo ${money(cs.c)}${T?` (${money(cs.c/T*30)} por 30 g)`:""}</th><th class="n">${fmt(T)} g</th><th class="n">100 %</th></tr></tfoot></table>
+   <p style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn pri" data-close>Listo</button><button class="btn" id="bBack">Devolver al vaso para ajustar</button><button class="btn" id="bCopy">Copiar fórmula</button>${won&&next?`<button class="btn pri" id="bNext" data-r="${next.id}">Siguiente reto</button>`:""}</p>`);
+  $("#bCopy").onclick=()=>{const txt=`${R.name}\n`+snap.items.map(i=>`- ${M(i).n}: ${M(i).r==="wick"?fmt(i.g)+" u":fmt(i.g)+" g ("+fmt(100*i.g/T)+" %)"}`).join("\n")+`\nTotal: ${fmt(T)} g · ${money(cs.c)}`;
+    try{navigator.clipboard.writeText(txt).then(()=>toast("Fórmula copiada"),()=>toast("No se pudo copiar"))}catch(e){toast("No se pudo copiar")}};
+  $("#bBack").onclick=()=>{S.b[k]=Object.assign(nb(),snap,{heat:null,cool:false,stirT:0});S.mine=S.mine.filter(p=>p!==prod);ITEMS.splice(ITEMS.indexOf(prod),1);save();closeDlg();all();drawShelf();toast("De vuelta en el vaso "+L[k])};
+  if($("#bNext")) $("#bNext").onclick=e=>{S.ch=e.currentTarget.dataset.r;S.hint=false;closeDlg();all()};
+  all(); drawShelf(); toast("Guardado en Mis productos",true);
+}
+function showRetos(){
+  openDlg(`<h2>Retos</h2><p>Las fórmulas del club vienen del Programa de Clubs Ayre: el laboratorio compara tu fórmula con la oficial. Los retos de práctica tienen fórmulas orientativas del simulador. Con 2 o 3 estrellas, el reto queda superado.</p>
+  ${GROUPS.map(g=>`<h3 class="sub">${g==="Práctica"?"Práctica · fórmulas orientativas":"Fórmulas del "+esc(g.replace("Club ","Club "))}</h3><div class="chl">${CH.filter(c=>c.grp===g).map(c=>`<div class="chi ${S.done[c.id]?"done":""}"><span class="ck">${S.done[c.id]?"✓":""}</span><span><b>${esc(c.t)}</b><small>${c.f?esc(c.estado):S.done[c.id]?"Superado":"Por descubrir"}</small></span><button class="btn" data-r="${c.id}">${S.ch===c.id?"Jugando":"Jugar"}</button></div>`).join("")}</div>`).join("")}
+  ${Object.keys(S.done).length?`<p><button class="btn" id="bReset">Reiniciar retos</button></p>`:""}`);
+  const r=$("#bReset"); if(r) r.onclick=()=>{r.textContent="Toca otra vez para confirmar";r.onclick=()=>{S.done={};save();closeDlg();all()}};
+}
+function showHelp(){
+  openDlg(`<h2>Cómo se juega</h2><ol>
+  <li><b>Elige un vaso</b> tocándolo en la mesa (A, B, C o D).</li>
+  <li><b>Agarra materias primas del estante</b> y escribe cuántos gramos quieres. Son las mismas del cotizador de Ayre.</li>
+  <li><b>Usa las herramientas</b>: el baño María calienta a la temperatura y por el tiempo que elijas; batir mezcla con la varilla; las cintas miden el pH; colar retira las plantas; pasar une las fases.</li>
+  <li><b>El reloj corre</b>: 1 segundo es 1 minuto. Si tienes que esperar, toca «Esperar 5 min».</li>
+  <li><b>Mira el panel del vaso</b>: te dice lo que se ve (trozos sin derretir, dos capas, emulsión, espuma…).</li>
+  <li><b>Toca Envasar</b>: el laboratorio reconoce qué fabricaste, te da de 1 a 3 estrellas y lo guarda en el estante, en «Mis productos».</li></ol>
+  <p>Reglas clave: lo que lleva agua necesita conservante; las emulsiones se unen calientes; aceites esenciales, vitaminas y conservantes van en frío.</p>
+  <p class="empty">Es una simulación educativa: el pH y los tiempos son aproximados. Tus productos y retos se guardan en este navegador.</p>`);
+}
+
+/* ---------- reloj: 1 segundo = 1 minuto ---------- */
+function step(quiet){
+  S.b.forEach((b,k)=>{const h=b.heat;
+    if(h){ b.temp = b.temp<h.target?Math.min(h.target,b.temp+5):Math.max(h.target,b.temp-1.5); h.mins++;
+      if(h.left!=null){h.left--; if(h.left<=0){b.heat=null; if(!quiet) toast(`Vaso ${L[k]}: terminó el baño María (${h.mins} min)`,true)}}}
+    else if(b.cool){b.temp=Math.max(12,b.temp-5); if(b.temp<=12) b.cool=false}
+    else if(b.temp>25) b.temp=Math.max(25,b.temp-1.5);
+    else if(b.temp<25) b.temp=Math.min(25,b.temp+1);
+    b.items.forEach(i=>{i.max=Math.max(i.max,b.temp); if(b.temp>=50) i.hot=(i.hot||0)+1});
+  });
+}
+function advance(n){for(let i=0;i<n;i++) step(i<n-1); toast(`Pasaron ${n} min`)}
+
+/* ---------- eventos ---------- */
+let tt;
+function toast(m,good){const t=$("#toast");t.textContent=m;t.className=good?"d":"";t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600)}
+$("#bench").addEventListener("click",e=>{const g=e.target.closest("[data-k]");if(g){S.sel=+g.dataset.k;all()}});
+$("#bench").addEventListener("keydown",e=>{const g=e.target.closest("[data-k]");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();S.sel=+g.dataset.k;all()}});
+$("#vaso").addEventListener("click",e=>{
+  const w=e.target.closest("[data-wait]"); if(w){advance(+w.dataset.wait);all();return}
+  const r=e.target.closest("[data-rm]");if(r){const b=S.b[S.sel];b.items.splice(+r.dataset.rm,1);b.stirred=false;b.ph=null;if(!b.items.length){const h=b.heat,t=b.temp;S.b[S.sel]=Object.assign(nb(),{heat:h,temp:t})}all()}});
+$("#tools").addEventListener("click",e=>{
+  const t=e.target.closest("[data-t]"); if(!t) return; const b=S.b[S.sel];
+  switch(t.dataset.t){
+   case "heat": heatDlg(); return;
+   case "cool": b.cool=!b.cool; b.heat=null; toast(b.cool?`Vaso ${L[S.sel]} en baño frío`:"Fuera del baño frío"); break;
+   case "stir": stir(b); break;
+   case "mixer": if(!b.items.length&&!b.mixer){toast("El vaso está vacío");break} b.mixer=!b.mixer; if(b.mixer){stir(b,true);animRods();toast(`Batidora encendida en el vaso ${L[S.sel]}: mezcla sin parar`)} else toast("Batidora apagada"); break;
+   case "drop": dropDlg(); return;
+   case "ph": {const v=calcPH(b); if(v==null) toast(b.items.length?"El pH solo se mide en mezclas con agua":"El vaso está vacío"); else {b.ph=v;toast(`La cinta marca pH ≈ ${phTxt(v)}`)}} break;
+   case "strain": strain(b); break;
+   case "pour": { if(!b.items.length){toast("El vaso está vacío");break}
+     openDlg(`<h2>Pasar el vaso ${L[S.sel]} a…</h2><p>Todo el contenido se vierte en el vaso que elijas.</p><p style="display:flex;gap:8px;flex-wrap:wrap">${[0,1,2,3].filter(k=>k!==S.sel).map(k=>`<button class="btn" data-to="${k}">Vaso ${L[k]} · ${tot(S.b[k])?fmt(tot(S.b[k]))+" g, "+Math.round(S.b[k].temp)+" °C":"vacío"}</button>`).join("")}</p>`); return; }
+   case "empty": if(b.items.length){S.b[S.sel]=nb();toast(`Vaso ${L[S.sel]} vacío y limpio`)} break;
+   case "pack": showResult(); return;
+  }
+  all();
+});
+$("#dlg").addEventListener("click",e=>{
+  if(e.target.closest("[data-close]")) return closeDlg();
+  const q=e.target.closest("[data-v]"); if(q){$("#aG").value=q.dataset.v;return}
+  const to=e.target.closest("[data-to]"); if(to){pour(S.sel,+to.dataset.to);closeDlg();all();return}
+  const r=e.target.closest(".chl [data-r]"); if(r){S.ch=r.dataset.r;S.hint=false;closeDlg();all()}
+});
+$("#ov").addEventListener("click",e=>{if(e.target.id==="ov")closeDlg()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#ov").hidden)closeDlg()});
+$("#shelf").addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(b)askAmount(b.dataset.id)});
+$("#cats").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(b){S.cat=b.dataset.c;drawShelf()}});
+$("#q").addEventListener("input",e=>{S.q=e.target.value;drawShelf()});
+$("#retoBar").addEventListener("click",e=>{
+  const ch=CH.find(c=>c.id===S.ch);
+  if(e.target.id==="bHint"){ if(ch&&ch.f) showFormula(ch); else {S.hint=!S.hint;drawReto()}}
+  if(e.target.id==="bOut"){S.ch=null;S.hint=false;all()}
+  if(e.target.id==="bPick") showRetos();
+});
+$("#club").addEventListener("click",e=>{
+  const g=e.target.closest("[data-club]"), c=e.target.closest("[data-ch]"); if(!g&&!c) return;
+  if(g){S.club=g.dataset.club;S.ch=CH.find(x=>x.grp===S.club&&!S.done[x.id])?.id||null} else S.ch=c.dataset.ch;
+  S.hint=false; drawClub.k=""; all()});
+$("#bRetos").onclick=showRetos; $("#bHelp").onclick=showHelp;
+$("#bMine").onclick=()=>{ if(!S.mine.length) return toast("Aún no has envasado nada"); S.cat="Mis productos";S.q="";$("#q").value="";drawShelf();$("#shelf").closest(".card").scrollIntoView({behavior:RM?"auto":"smooth",block:"start"})};
+setInterval(()=>{ if(!$("#ov").hidden&&$("#hT")) return; step(); S.b.forEach(b=>{if(b.mixer) mixTick(b)}); drawBench(); drawCard(); drawTools(); if(!$("#ov").hidden&&$("#gPH")) dropRefresh(); },1000);
+drawShelf(); all();
+try{let w0=0;new ResizeObserver(()=>{const w=$("#bench").parentElement.clientWidth;if((w<560)!==(w0<560)||!w0){w0=w;drawBench()}}).observe($("#bench").parentElement)}catch(e){}
+};
+</script>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+(function(){
+  /* Puerta de acceso: solo entra quien tiene la membresía de herramientas o el Club vigente. */
+  var firebaseConfig = {
+    apiKey: "AIzaSyBTOz3z6VmuVw7GpK3D7E4Rc7h9qwOJ758",
+    authDomain: "escalamiento-lote.firebaseapp.com",
+    projectId: "escalamiento-lote",
+    storageBucket: "escalamiento-lote.firebasestorage.app",
+    messagingSenderId: "229008216300",
+    appId: "1:229008216300:web:8aeaa5abdca64450bb15c9"
+  };
+  var ACCESS_IDS = ['club', 'herramientas'];
+  var $ = function(id){ return document.getElementById(id); };
+  function aviso(t, mostrarBoton){ $('puertaTxt').textContent = t; $('puertaAcc').hidden = !mostrarBoton; }
+  try{
+    firebase.initializeApp(firebaseConfig);
+    var auth = firebase.auth(), db = firebase.firestore();
+    auth.onAuthStateChanged(function(u){
+      if (!u || !u.emailVerified){
+        location.replace('mi-ayre-lab.html'); return;
+      }
+      var email = (u.email || '').toLowerCase();
+      db.collection('enrollments').where('email', '==', email).get().then(function(snap){
+        var active = false, lastExp = null;
+        snap.forEach(function(d){
+          var x = d.data();
+          if (ACCESS_IDS.indexOf(x.courseId) === -1) return;
+          var e = x.expiresAt;
+          if (!e){ active = true; return; }
+          var dt = e.toDate ? e.toDate() : new Date(e);
+          if (dt > new Date()) active = true; else if (!lastExp || dt > lastExp) lastExp = dt;
+        });
+        if (active){
+          $('barraMail').textContent = u.email;
+          $('puerta').hidden = true; $('app').hidden = false;
+          if (!window.__labListo){ window.__labListo = true; window.__ayreLab(u); }
+        } else if (lastExp){
+          aviso('Tu membresía venció el ' + lastExp.toLocaleDateString('es') + '. Tu avance sigue guardado en este navegador: renueva con un nuevo código y vuelves a entrar.', true);
+        } else {
+          aviso('Esta herramienta es para quienes tienen la membresía de Ayre Lab o el Club. Activa tu código en tu área.', true);
+        }
+      }).catch(function(){ aviso('No pudimos verificar tu acceso. Revisa tu conexión y recarga la página.', false); });
+    });
+  }catch(e){ aviso('No se pudo iniciar la verificación de acceso.', false); }
+})();
+</script>
+</body>
+</html>

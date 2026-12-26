@@ -57,7 +57,7 @@
   </div>
   <div class="card" style="max-width:760px">
     <h1>Ebooks: enlaces de descarga</h1>
-    <p class="used">Pega el enlace de cada PDF (por ejemplo, de Google Drive con «Cualquier persona con el enlace»). Cada compradora ve solo los ebooks de su kit en Mi Ayre Lab, apenas apruebas su pago.</p>
+    <p class="used">Sube aquí cada PDF una sola vez (y cuando lo actualices). Se guarda protegido: solo lo descargan las compradoras de un kit que lo incluya, desde Mi Ayre Lab, con su nombre y cédula en cada página. No hay enlace que se pueda compartir.</p>
     <div id="ebooksLista"></div>
     <p class="err" id="ebooksErr"></p>
   </div>
@@ -190,21 +190,42 @@
     if (ok) u.getIdToken(true).then(function(){ loadList(); loadSol(); loadAulas(); loadEbooks(); loadClase(); loadNavidad(); });
   });;
 
+  var TROZO = 900000;
   function loadEbooks(){
     var box = $('ebooksLista'); box.innerHTML = ''; $('ebooksErr').textContent = '';
-    [['emprende','Ebook Emprende en Cosmética Natural (todos los kits)'],['glosario','Glosario de Química Cosmética Natural (Plus y Completo)'],['activos','Ebook Activos en Cosmética (solo Completo)']].forEach(function(e){
-      var row = document.createElement('div'); row.style.margin = '.7rem 0';
+    [['emprende','Ebook Emprende en Cosmética Natural (todos los kits)','Emprende_en_Cosmetica_Natural_Ayre.pdf'],['glosario','Glosario de Química Cosmética Natural (Plus y Completo)','Glosario_Quimica_Cosmetica_Natural_Ayre.pdf'],['activos','Ebook Activos en Cosmética (solo Completo)','Activos_en_la_Cosmetica_Natural_Ayre.pdf']].forEach(function(e){
+      var row = document.createElement('div'); row.style.margin = '.9rem 0';
       var l = document.createElement('label'); l.textContent = e[1]; row.appendChild(l);
-      var inp = document.createElement('input'); inp.type = 'url'; inp.placeholder = 'https://drive.google.com/…'; row.appendChild(inp);
-      var bt = document.createElement('button'); bt.textContent = 'Guardar'; bt.style.marginTop = '.4rem'; row.appendChild(bt);
-      var st = document.createElement('small'); st.style.marginLeft = '.6rem'; row.appendChild(st);
+      var st = document.createElement('small'); st.style.display = 'block'; st.style.margin = '.2rem 0 .4rem'; st.textContent = 'Revisando…'; row.appendChild(st);
+      var inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'application/pdf'; row.appendChild(inp);
+      var bt = document.createElement('button'); bt.textContent = 'Subir PDF'; bt.style.marginTop = '.4rem'; row.appendChild(bt);
       box.appendChild(row);
-      db.collection('descargas').doc(e[0]).get().then(function(d){ if (d.exists) inp.value = d.data().url || ''; }).catch(function(){});
+      var ref = db.collection('ebookfiles').doc(e[0]), previas = 0;
+      ref.get().then(function(d){
+        if (d.exists && d.data().partes){ var x = d.data(); previas = x.partes;
+          st.textContent = 'Cargado: ' + (x.nombre || 'PDF') + ' · ' + (x.size / 1048576).toFixed(1) + ' MB' + (x.updatedAt ? ' · ' + x.updatedAt.toDate().toLocaleDateString('es') : ''); st.style.color = '#2f6b3a'; }
+        else { st.textContent = 'Todavía no está cargado.'; st.style.color = '#b00'; }
+      }).catch(function(){ st.textContent = 'No se pudo revisar: falta la regla de ebookfiles en Firebase.'; st.style.color = '#b00'; });
       bt.onclick = function(){
-        var u = inp.value.trim(); st.style.color = '#b00';
-        if (u && !/^https:\/\//.test(u)){ st.textContent = 'El enlace debe empezar con https://'; return; }
-        db.collection('descargas').doc(e[0]).set({ url: u, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }).then(function(){ st.textContent = 'Guardado'; st.style.color = ''; })
-        .catch(function(){ st.textContent = 'No se pudo guardar: falta agregar la regla de descargas en Firebase.'; });
+        var f = inp.files[0]; st.style.color = '#b00';
+        if (!f){ st.textContent = 'Elige primero el PDF.'; return; }
+        if (!/pdf$/i.test(f.type) && !/\.pdf$/i.test(f.name)){ st.textContent = 'El archivo debe ser PDF.'; return; }
+        bt.disabled = true; st.style.color = '';
+        f.arrayBuffer().then(function(ab){
+          var u8 = new Uint8Array(ab), n = Math.ceil(u8.length / TROZO), i = 0;
+          function sig(){
+            if (i >= n) return Promise.resolve();
+            var parte = u8.subarray(i * TROZO, Math.min(u8.length, (i + 1) * TROZO));
+            st.textContent = 'Subiendo… ' + Math.round(100 * i / n) + ' %';
+            return ref.collection('partes').doc(String(i)).set({ i: i, d: firebase.firestore.Blob.fromUint8Array(parte) }).then(function(){ i++; return sig(); });
+          }
+          return sig().then(function(){
+            var bor = []; for (var k = n; k < previas; k++) bor.push(ref.collection('partes').doc(String(k)).delete());
+            return Promise.all(bor);
+          }).then(function(){
+            return ref.set({ partes: n, size: u8.length, nombre: f.name, archivo: e[2], updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+          }).then(function(){ previas = n; st.textContent = 'Listo: ' + f.name + ' · ' + (u8.length / 1048576).toFixed(1) + ' MB'; st.style.color = '#2f6b3a'; bt.disabled = false; inp.value = ''; });
+        }).catch(function(){ st.textContent = 'No se pudo subir: revisa que pegaste la regla de ebookfiles en Firebase.'; st.style.color = '#b00'; bt.disabled = false; });
       };
     });
   }
@@ -366,7 +387,7 @@
   /* Respaldo fuera de Firebase: baja todo (sin las capturas, que pesan mucho) a un archivo que guardas en tu Drive o tu computadora. */
   $('dlResp').onclick = function(){
     var btn = this; btn.disabled = true; $('dlErr').textContent = ''; $('dlEst').textContent = 'Preparando el respaldo…';
-    var cols = ['perfiles', 'solicitudes', 'enrollments', 'codes', 'aulas', 'descargas', 'clase'], out = { generado: new Date().toISOString(), colecciones: {} };
+    var cols = ['perfiles', 'solicitudes', 'enrollments', 'codes', 'aulas', 'clase'], out = { generado: new Date().toISOString(), colecciones: {} };
     Promise.all(cols.map(function(n){ return db.collection(n).get().then(function(s){
       out.colecciones[n] = s.docs.map(function(d){ return { id: d.id, datos: JSON.parse(JSON.stringify(d.data(), function(k, v){ return v && typeof v === 'object' && typeof v.seconds === 'number' && 'nanoseconds' in v ? { _fecha: new Date(v.seconds * 1000).toISOString() } : v; })) }; });
     }); })).then(function(){

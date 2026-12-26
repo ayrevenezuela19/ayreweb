@@ -426,7 +426,65 @@
       }).catch(function(){ a.textContent = 'No pudimos cargar el aula. Recarga la página.'; a.style.opacity = '.6'; a.style.pointerEvents = 'none'; });
     });
   }
-  /* Mis ebooks: muestra solo los PDF de los kits comprados. El enlace vive en Firestore (descargas/<ebook>), protegido por las reglas. */
+  /* Mis ebooks: solo los PDF de los kits comprados. El PDF vive en Firestore (ebookfiles/<id>/partes), protegido por reglas:
+     no hay enlace que copiar. Al descargar, cada página lleva el nombre y la cédula de la compradora. */
+  var PDFLIB = 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js';
+  function cargarPdfLib(){
+    if (window.PDFLib) return Promise.resolve(window.PDFLib);
+    return new Promise(function(ok, no){ var sc = document.createElement('script'); sc.src = PDFLIB; sc.onload = function(){ ok(window.PDFLib); }; sc.onerror = no; document.head.appendChild(sc); });
+  }
+  function licencia(){
+    var u = auth.currentUser;
+    return db.collection('perfiles').doc(u.uid).get().then(function(d){
+      var x = d.exists ? d.data() : {};
+      var nom = ((x.nombre || '') + ' ' + (x.apellido || '')).trim() || u.displayName || '';
+      var ced = (x.cedula || '').replace(/\D/g, '');
+      return 'Licencia de uso personal de ' + (nom || u.email) + (ced ? ' · C.I. ' + ced : '') + ' · ' + u.email + ' · Prohibida su reventa o distribución · Productos Ayre';
+    });
+  }
+  function descargarEbook(id, btn){
+    var txt = btn.textContent; btn.disabled = true;
+    var paso = function(t){ btn.textContent = t; };
+    paso('Preparando tu PDF…');
+    var ref = db.collection('ebookfiles').doc(id);
+    ref.get().then(function(m){
+      if (!m.exists || !m.data().partes) throw { code: 'vacio' };
+      var n = m.data().partes, lista = [];
+      for (var i = 0; i < n; i++) lista.push(i);
+      var hechas = 0;
+      return Promise.all(lista.map(function(i){
+        return ref.collection('partes').doc(String(i)).get().then(function(d){ hechas++; paso('Descargando… ' + Math.round(100 * hechas / n) + ' %'); return d.data().d.toUint8Array(); });
+      })).then(function(trozos){
+        var tot = trozos.reduce(function(a, t){ return a + t.length; }, 0), buf = new Uint8Array(tot), o = 0;
+        trozos.forEach(function(t){ buf.set(t, o); o += t.length; });
+        return Promise.all([cargarPdfLib(), licencia(), buf, m.data()]);
+      });
+    }).then(function(r){
+      paso('Personalizando tu copia…');
+      var L = r[0], lic = r[1], buf = r[2], meta = r[3];
+      return L.PDFDocument.load(buf, { ignoreEncryption: true }).then(function(doc){
+        return doc.embedFont(L.StandardFonts.Helvetica).then(function(f){
+          doc.getPages().forEach(function(pg){
+            var w = pg.getWidth(), size = Math.max(5, Math.min(7.5, w / 80));
+            var lw = f.widthOfTextAtSize(lic, size), x = Math.max(6, (w - lw) / 2);
+            pg.drawRectangle({ x: x - 4, y: 3, width: Math.min(lw, w - 12) + 8, height: size + 5, color: L.rgb(1, 1, 1), opacity: 0.75 });
+            pg.drawText(lic, { x: x, y: 6, size: size, font: f, color: L.rgb(0.35, 0.35, 0.35), maxWidth: w - 12 });
+          });
+          doc.setSubject(lic); doc.setAuthor('Productos Ayre');
+          return doc.save();
+        });
+      }).then(function(bytes){
+        var blob = new Blob([bytes], { type: 'application/pdf' }), url = URL.createObjectURL(blob);
+        var a = document.createElement('a'); a.href = url; a.download = meta.archivo || (id + '.pdf'); document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function(){ URL.revokeObjectURL(url); }, 60000);
+        paso('Listo. Descargar de nuevo'); btn.disabled = false;
+      });
+    }).catch(function(e){
+      btn.disabled = false;
+      btn.textContent = (e && e.code === 'vacio') ? 'Lo estamos preparando: te avisamos por WhatsApp' : 'No se pudo descargar. Intenta de nuevo';
+      if (e && e.code === 'vacio') btn.disabled = true;
+    });
+  }
   function pintarEbooks(){
     var lista = [];
     KITS.forEach(function(k){ if (owned[k.acceso]) k.ebooks.forEach(function(e){ if (lista.indexOf(e) < 0) lista.push(e); }); });
@@ -434,14 +492,10 @@
     lista.forEach(function(id){
       var card = document.createElement('div'); card.className = 'aula';
       var t = document.createElement('b'); t.textContent = EBOOKS[id]; card.appendChild(t);
-      var sm = document.createElement('small'); sm.textContent = 'Tuyo para siempre. Descárgalo las veces que quieras.'; card.appendChild(sm);
-      var a = document.createElement('a'); a.className = 'a-btn'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Cargando…'; card.appendChild(a);
+      var sm = document.createElement('small'); sm.textContent = 'Tuyo para siempre. Tu copia lleva tu nombre en cada página: es solo para ti.'; card.appendChild(sm);
+      var bt = document.createElement('button'); bt.type = 'button'; bt.className = 'a-btn'; bt.textContent = 'Descargar PDF'; card.appendChild(bt);
+      bt.onclick = function(){ descargarEbook(id, bt); };
       box.appendChild(card);
-      db.collection('descargas').doc(id).get().then(function(d){
-        var u = d.exists && d.data().url;
-        if (u && /^https:\/\//.test(u)){ a.href = u; a.textContent = 'Descargar PDF'; }
-        else { a.textContent = 'Lo estamos preparando: te avisamos por WhatsApp'; a.style.opacity = '.6'; a.style.pointerEvents = 'none'; }
-      }).catch(function(){ a.textContent = 'No pudimos cargar la descarga. Recarga la página.'; a.style.opacity = '.6'; a.style.pointerEvents = 'none'; });
     });
   }
   function pintarNavidad(){

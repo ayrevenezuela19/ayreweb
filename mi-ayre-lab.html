@@ -269,6 +269,14 @@
     { clave:'ebook-plus', acceso:'ebook-plus', nombre:'Ebook Emprende · Kit Plus', incluye:'El ebook Emprende y el Glosario de Química Cosmética Natural. Los descargas aquí apenas aprobamos tu pago.', precio:'$30', ebooks:['emprende','glosario'] },
     { clave:'ebook-completo', acceso:'ebook-completo', nombre:'Ebook Emprende · Kit Completo', incluye:'El ebook Emprende, el Glosario y el ebook Activos en Cosmética. Los descargas aquí apenas aprobamos tu pago.', precio:'$40', ebooks:['emprende','glosario','activos'] }
   ];
+  /* Guías básicas para formuladores naturales: un ebook cada una. */
+  [['shampoo','Shampoo','Tensioactivos y emulsionantes, con fórmulas de shampoo líquido, sólido, en polvo y en crema.'],
+   ['solar','Protección Solar','Fotoprotección natural: filtros minerales, antioxidantes y fórmulas de cuidado pre y post sol.'],
+   ['limpiador','Limpiador Facial','Tipos de limpiadores, pH y tensioactivos suaves, con 7 fórmulas.'],
+   ['labiales','Labiales','Ingredientes, texturas y técnicas, con 10 fórmulas de bálsamos, labiales y brillos.'],
+   ['jabones','Jabones de Glicerina','Fusión y vertido, aditivos, diseño y solución de problemas, con fórmulas paso a paso.'],
+   ['desodorante','Desodorante','Olor corporal, activos desodorantes y conservación, con 5 fórmulas.']
+  ].forEach(function(e){ KITS.push({ clave:'ebook-' + e[0], acceso:'ebook-' + e[0], nombre:'Ebook ' + e[1], incluye:e[2] + ' Lo descargas aquí apenas aprobamos tu pago.', precio:'$20', ebooks:[e[0]] }); });
   /* Capacitaciones (cursos técnicos). Para vender uno, agrégalo aquí: { clave:'curso-xxx', acceso:'curso-xxx', nombre:'…', incluye:'…', precio:'$15' } */
   var CURSOS = [];
   var GRUPOS = [
@@ -278,7 +286,7 @@
     { id:'curso', t:'Capacitaciones', d:'Cursos técnicos para profundizar en un tema.', vacio:'Muy pronto: aquí vas a encontrar los cursos técnicos.' }
   ];
   function grupoDe(p){ return p.club ? 'club' : p.acceso === 'herramientas' ? 'membresia' : /^ebook-/.test(p.acceso) ? 'ebook' : 'curso'; }
-  var EBOOKS = { emprende:'Ebook Emprende en Cosmética Natural', glosario:'Glosario de Química Cosmética Natural', activos:'Ebook Activos en Cosmética' };
+  var EBOOKS = { emprende:'Ebook Emprende en Cosmética Natural', glosario:'Glosario de Química Cosmética Natural', activos:'Ebook Activos en Cosmética', shampoo:'Ebook Shampoo', solar:'Ebook Protección Solar', limpiador:'Ebook Limpiador Facial', labiales:'Ebook Labiales', jabones:'Ebook Jabones de Glicerina', desodorante:'Ebook Desodorante' };
   var PAGO_MOVIL = { banco:'Banesco, Bancamiga o Banco de Venezuela', telefono:'0424-7535665', cedula:'19287022', titular:'' };   /* ← completa estos datos para que se muestren a quien se inscribe */
   var WHATSAPP = 'https://wa.link/o1hj0s';
   var WHATSAPP_NUM = '584247535665';   /* ← tu número de WhatsApp con código de país, solo dígitos. Ej: 584141234567 */

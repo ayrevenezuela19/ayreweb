@@ -690,7 +690,7 @@ a:focus-visible, button:focus-visible{
    ========================================================= */
 .tone-white{ background: #FFFFFF; }
 .tone-mint{ background: #E7EEDB; }
-.tone-sky{ background: #E4F5FA; }
+.tone-sky{ background: #EFF0ED; }
 .tone-leaf{ background: var(--leaf); }
 .tone-forest{ background: var(--forest); }
 .tone-moss{ background: var(--moss); }

@@ -305,6 +305,8 @@
     if (/invalid-email/.test(c)) return 'Ese correo no es válido.';
     if (/too-many/.test(c)) return 'Demasiados intentos. Espera un momento.';
     if (/network/.test(c)) return 'Sin conexión. Revisa tu internet e inténtalo otra vez.';
+    if (/unauthorized-domain|referer|api-key-not-valid|operation-not-allowed/.test(c)) return 'Esta dirección todavía no está autorizada. Escríbenos por WhatsApp.';
+    if (c) console.warn('Ayre Lab auth:', c);
     return 'Algo salió mal. Inténtalo de nuevo.';
   }
   /* Muestra el mensaje solo si lo escribimos nosotros; los errores internos de Firebase no se enseñan. */
@@ -760,5 +762,6 @@
   };
 })();
 </script>
+<script src="ojo.js"></script>
 </body>
 </html>

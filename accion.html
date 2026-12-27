@@ -28,6 +28,8 @@
     auth.verifyPasswordResetCode(code).then(function(em){ $('t').textContent='Nueva contraseña'; $('m').textContent='Para '+em; $('reset').hidden=false;
       $('rb').onclick=function(){ $('e').textContent=''; if($('np').value.length<10){ $('e').textContent='Usa al menos 10 caracteres. Mejor una frase larga.'; return; } auth.confirmPasswordReset(code,$('np').value).then(function(){ $('reset').hidden=true; ok('Contraseña cambiada','Ya puedes entrar con la nueva.'); }).catch(function(e){ $('e').textContent=/weak/.test(e.code)?'Usa al menos 10 caracteres.':'No se pudo cambiar. Pide otro enlace.'; }); };
     }).catch(bad);
+  } else if(mode==='recoverEmail' || mode==='verifyAndChangeEmail' || mode==='revertSecondFactorAddition'){
+    auth.applyActionCode(code).then(function(){ ok(mode==='recoverEmail'?'Correo restaurado':'¡Listo!', mode==='recoverEmail'?'Tu cuenta vuelve a usar tu correo anterior. Si no pediste el cambio, cambia tu contraseña.':'Tu cambio quedó confirmado. Ya puedes entrar a Mi Ayre Lab.'); }).catch(bad);
   } else bad();
 })();
 </script><script src="ojo.js"></script>

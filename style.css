@@ -291,8 +291,8 @@ header.site .wrap{
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-top: 1.1rem;
-  padding-bottom: 1.1rem;
+  padding-top: .45rem;
+  padding-bottom: .45rem;
 }
 .logo{
   display: flex;
@@ -303,7 +303,7 @@ header.site .wrap{
   color: var(--ink);
   text-decoration: none;
 }
-.logo img{ height: 62px; width: auto; flex-shrink: 0; }
+.logo img{ height: 50px; width: auto; flex-shrink: 0; }
 
 nav.main{
   display: flex;

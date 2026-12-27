@@ -1313,3 +1313,26 @@ a.aliado:hover,.aliado:hover{transform:translateY(-2px)}
 
 .eb-banner{ background:#FFF6DA; border-color:#D99A1E; }
 .eb-banner .cat-banner-btn{ background:#2F5C1A; }
+
+/* ===== Blog ===== */
+.post-meta{ font-size:.9rem; letter-spacing:.04em; opacity:.85; margin:0 0 .6rem; }
+.post-meta a{ text-decoration:underline; }
+.post-hero h1{ max-width:24ch; }
+.post{ max-width:68ch; margin:0 auto; font-size:1.08rem; line-height:1.75; color:#22281F; }
+.post h2{ font-size:clamp(1.3rem,2.6vw,1.6rem); color:var(--forest); margin:2.2rem 0 .6rem; }
+.post p{ margin:0 0 1.05rem; }
+.post ul{ margin:0 0 1.2rem; padding-left:1.2rem; }
+.post li{ margin:.35rem 0; }
+.post a{ color:var(--moss); }
+.post-cta{ margin:2.8rem 0 1.5rem; padding:1.8rem 1.8rem 2rem; background:var(--panel); border-left:5px solid var(--leaf); border-radius:14px; }
+.post-cta h2{ margin-top:.2rem; }
+.post-cta .eyebrow{ color:var(--moss); font-weight:700; margin:0; }
+.post-cta a.button{ color:#fff; text-decoration:none; }
+.post-back{ margin-top:1.6rem; font-size:.98rem; }
+.post-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:1.4rem; }
+.post-card{ display:flex; flex-direction:column; gap:.5rem; padding:1.6rem; border:1px solid var(--line); border-radius:16px; background:#fff; color:var(--ink); text-decoration:none; transition:transform .15s, box-shadow .15s; }
+.post-card:hover{ transform:translateY(-3px); box-shadow:0 10px 28px rgba(5,39,11,.09); }
+.post-card h2{ font-size:1.3rem; margin:0; color:var(--forest); }
+.post-card p{ margin:0; color:var(--ink-soft); font-size:.98rem; }
+.post-card .eyebrow{ color:var(--moss); font-weight:700; font-size:.8rem; letter-spacing:.08em; text-transform:uppercase; }
+.post-card .link-arrow{ margin-top:auto; color:var(--moss); font-weight:600; }

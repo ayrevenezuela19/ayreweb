@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /admin.html
+Disallow: /accion.html
+Disallow: /mi-ayre-lab.html
+Disallow: /certificado.html
+
+Sitemap: https://productosayre.com/sitemap.xml

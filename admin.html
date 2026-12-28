@@ -134,6 +134,18 @@
     </div>
   </div>
   <div class="card">
+    <h1>Stickers del Club 2027</h1>
+    <p class="used">Genera la hoja de stickers del mes: cada sticker sale con su código único (QN01-XXXX). La chica escribe el código en Mi Ayre Lab y el sticker se pega en su tarjeta virtual. Cada código sirve una sola vez.</p>
+    <label for="stkN">Sticker</label>
+    <select id="stkN"></select>
+    <label for="stkCant">Cantidad de stickers</label>
+    <input type="number" id="stkCant" min="1" max="48" value="16">
+    <button id="stkGen">Generar códigos e imprimir hoja</button>
+    <p class="err" id="stkErr"></p>
+    <h1 style="margin-top:1.4rem;font-size:1.1rem">Coleccionistas</h1>
+    <div id="stkLista"><p class="used">Cargando…</p></div>
+  </div>
+  <div class="card">
     <h1>Últimos códigos</h1>
     <table><thead><tr><th>Código</th><th>Tipo</th><th>Persona</th><th>Días</th><th>Estado</th></tr></thead><tbody id="list"></tbody></table>
   </div>
@@ -193,7 +205,7 @@
       } else { $('loginErr').textContent = 'Esta cuenta no es la administradora. Para entrar aquí usa ' + ADMIN + ' (puedes cerrar la sesión actual abajo).'; }
       $('loginOut').hidden = false;
     } else { $('loginOut').hidden = true; }
-    if (ok) u.getIdToken(true).then(function(){ loadList(); loadSol(); loadAulas(); loadEbooks(); loadClase(); loadNavidad(); });
+    if (ok) u.getIdToken(true).then(function(){ loadList(); loadSol(); loadAulas(); loadEbooks(); loadClase(); loadNavidad(); loadStickers(); });
   });;
 
   var TROZO = 900000;
@@ -257,6 +269,50 @@
   };
   $('copyMsg').onclick = function(){ $('msgOut').select(); document.execCommand('copy'); this.textContent = 'Copiado'; var b = this; setTimeout(function(){ b.textContent = 'Copiar mensaje'; }, 1500); };
 
+
+  var STK = [['Matraz','Crece','enero','Maquillaje 2'],['Sello','Miembro','febrero','Limpiadores y desmaquillante'],['Monograma','QN','marzo','Sérums sólidos'],['Gota','Gota a gota','abril','Oil to milk'],['Balón','Experimenta','mayo','Capilares intensivos'],['Gotero','Dosis exacta','junio','Skincare tecnológico'],['Ventana','Taller','julio','Mascarillas Peel off'],['Tubo','Ensaya','agosto','Rutina Teens'],['Vaso','Mide','septiembre','Productos medicinales'],['Mortero','Muele','octubre','Mantequillas corporales'],['Molécula','Año completo','noviembre','Productos con microesferas']];
+  STK.forEach(function(x, i){ var o = document.createElement('option'); o.value = i + 1; o.textContent = 'N.º ' + (i + 1) + ' · ' + x[0] + ' · ' + x[2] + ' (' + x[3] + ')'; $('stkN').appendChild(o); });
+  (function(){ var m = new Date().getMonth(); if (new Date().getFullYear() === 2027 && m < 11) $('stkN').value = m + 1; })();
+  function stkCode(n){
+    var A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', b = new Uint32Array(4), s = '';
+    crypto.getRandomValues(b); for (var i = 0; i < 4; i++) s += A[b[i] % A.length];
+    return 'QN' + ('0' + n).slice(-2) + '-' + s;
+  }
+  function stkHoja(n, codes){
+    var base = location.href.replace(/[?#].*$/, '').replace(/[^\/]*$/, '');
+    var img = base + 'images/club/stickers/sticker-' + ('0' + n).slice(-2) + '.png', x = STK[n - 1];
+    var cel = codes.map(function(c){ return '<div class="c"><img src="' + img + '" alt=""><div class="k"><small>Pega tu sticker en productosayre.com · Mi Ayre Lab</small><b>' + c + '</b></div></div>'; }).join('');
+    var h = '<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Stickers N.º ' + n + ' · ' + x[0] + '</title><style>@page{size:Letter;margin:1cm}body{margin:0;font-family:Arial,sans-serif;color:#1F3D33}'
+      + '.hd{display:flex;justify-content:space-between;font-size:9pt;margin:0 0 .3cm}.g{display:grid;grid-template-columns:repeat(4,4.4cm);gap:.3cm .35cm;justify-content:center}'
+      + '.c{border:1px dashed #b9afa8;border-radius:.4cm;padding:.15cm;display:flex;flex-direction:column;align-items:center;gap:.1cm;break-inside:avoid}.c img{width:4.1cm;height:4.1cm;display:block}'
+      + '.k{text-align:center;border-top:1px dashed #b9afa8;padding-top:.08cm;width:100%}.k small{display:block;font-size:5.5pt;color:#4F7A2E}.k b{font-family:"Courier New",monospace;font-size:12pt;letter-spacing:.06em}'
+      + '@media screen{body{padding:1cm}}</style></head><body><div class="hd"><span>Sticker oficial N.º ' + n + ' · ' + x[0] + ' · ' + x[3] + ' (' + x[2] + ' 2027)</span><span>Corta por la línea punteada. Cada código sirve una sola vez.</span></div><div class="g">' + cel + '</div>'
+      + '<script>window.onload=function(){setTimeout(function(){window.print()},400)}<\/script></body></html>';
+    var w = window.open('', '_blank'); if (!w) { $('stkErr').textContent = 'Tu navegador bloqueó la ventana para imprimir. Permite las ventanas emergentes e inténtalo de nuevo.'; return; }
+    w.document.open(); w.document.write(h); w.document.close();
+  }
+  $('stkGen').onclick = function(){
+    var b = this, n = parseInt($('stkN').value, 10), cant = Math.min(48, Math.max(1, parseInt($('stkCant').value, 10) || 16));
+    $('stkErr').textContent = ''; b.disabled = true;
+    var codes = [], seen = {}; while (codes.length < cant){ var c = stkCode(n); if (!seen[c]){ seen[c] = 1; codes.push(c); } }
+    var batch = db.batch(), ts = firebase.firestore.FieldValue.serverTimestamp();
+    codes.forEach(function(c){ batch.set(db.collection('codes').doc(c), { courseId: 'sticker', tipo: 'sticker', n: n, used: false, note: 'Sticker N.º ' + n + ' · ' + STK[n - 1][0], days: 0, createdAt: ts }); });
+    batch.commit().then(function(){ stkHoja(n, codes); loadList(); })
+    .catch(function(e){ $('stkErr').textContent = 'No se pudieron crear los códigos: ' + e.message; })
+    .then(function(){ b.disabled = false; });
+  };
+  function loadStickers(){
+    db.collection('perfiles').get().then(function(r){
+      var filas = [];
+      r.forEach(function(d){ var x = d.data(), st = x.stickers; if (!st) return; var ks = Object.keys(st); if (!ks.length) return;
+        filas.push({ nom: ((x.nombre || '') + ' ' + (x.apellido || '')).trim() || x.email, tel: x.telefono || '', n: ks.length, ks: ks.map(Number).sort(function(a, b){ return a - b; }).join(', ') }); });
+      filas.sort(function(a, b){ return b.n - a.n; });
+      var esc = function(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+      $('stkLista').innerHTML = filas.length ? '<table style="width:100%;border-collapse:collapse;font-size:.9rem"><tr><th style="text-align:left">Nombre</th><th style="text-align:left">Teléfono</th><th>Stickers</th><th style="text-align:left">Cuáles</th></tr>' +
+        filas.map(function(f){ return '<tr><td>' + esc(f.nom) + (f.n >= 10 ? ' <b style="color:#4F7A2E">· ¡regalo!</b>' : '') + '</td><td>' + esc(f.tel) + '</td><td style="text-align:center"><b>' + f.n + '</b>/11</td><td>' + esc(f.ks) + '</td></tr>'; }).join('') + '</table>'
+        : '<p class="used">Todavía nadie ha pegado stickers.</p>';
+    }).catch(function(){ $('stkLista').innerHTML = '<p class="err">No se pudo cargar la lista.</p>'; });
+  }
   function loadAulas(){
     var box = $('aulasLista'); box.innerHTML = ''; $('aulasErr').textContent = '';
     (window.AYRE_CLUBES || []).forEach(function(c){

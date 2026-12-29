@@ -120,6 +120,7 @@
       <option value="ebook-jabones">Ebook Jabones de Glicerina</option>
       <option value="ebook-desodorante">Ebook Desodorante</option>
       <option value="ebook-glosario">Glosario de Química Cosmética (gratis para estudiantes)</option>
+      <option value="ebook-precio">Ponle precio a tu cosmética (guía, Excel y video)</option>
     </select>
     <label for="days">Duración (días, 0 = sin vencimiento)</label>
     <input type="number" id="days" min="0" value="30">
@@ -213,12 +214,12 @@
   var TROZO = 900000;
   function loadEbooks(){
     var box = $('ebooksLista'); box.innerHTML = ''; $('ebooksErr').textContent = '';
-    [['emprende','Ebook Emprende en Cosmética Natural (todos los kits)','Emprende_en_Cosmetica_Natural_Ayre.pdf'],['glosario','Glosario de Química Cosmética Natural (suelto, Plus y Completo)','Glosario_Quimica_Cosmetica_Natural_Ayre.pdf'],['activos','Ebook Activos en Cosmética (solo Completo)','Activos_en_la_Cosmetica_Natural_Ayre.pdf'],['shampoo','Ebook Shampoo','Shampoo_Ayre.pdf'],['solar','Ebook Protección Solar','Proteccion_Solar_Ayre.pdf'],['limpiador','Ebook Limpiador Facial','Limpiador_Facial_Ayre.pdf'],['labiales','Ebook Labiales','Labiales_Ayre.pdf'],['jabones','Ebook Jabones de Glicerina','Jabones_de_Glicerina_Ayre.pdf'],['desodorante','Ebook Desodorante','Desodorante_Ayre.pdf']].forEach(function(e){
+    [['emprende','Ebook Emprende en Cosmética Natural (todos los kits)','Emprende_en_Cosmetica_Natural_Ayre.pdf'],['glosario','Glosario de Química Cosmética Natural (suelto, Plus y Completo)','Glosario_Quimica_Cosmetica_Natural_Ayre.pdf'],['activos','Ebook Activos en Cosmética (solo Completo)','Activos_en_la_Cosmetica_Natural_Ayre.pdf'],['shampoo','Ebook Shampoo','Shampoo_Ayre.pdf'],['solar','Ebook Protección Solar','Proteccion_Solar_Ayre.pdf'],['limpiador','Ebook Limpiador Facial','Limpiador_Facial_Ayre.pdf'],['labiales','Ebook Labiales','Labiales_Ayre.pdf'],['jabones','Ebook Jabones de Glicerina','Jabones_de_Glicerina_Ayre.pdf'],['desodorante','Ebook Desodorante','Desodorante_Ayre.pdf'],['precio','Ponle precio a tu cosmética · Guía (PDF)','Ponle_precio_a_tu_cosmetica_Ayre.pdf'],['precio-excel','Ponle precio a tu cosmética · Calculadora (Excel)','Calculadora_de_precios_Ayre.xlsx'],['precio-video','Ponle precio a tu cosmética · Video (MP4)','Como_llenar_la_calculadora_Ayre.mp4']].forEach(function(e){
       var row = document.createElement('div'); row.style.margin = '.9rem 0';
       var l = document.createElement('label'); l.textContent = e[1]; row.appendChild(l);
       var st = document.createElement('small'); st.style.display = 'block'; st.style.margin = '.2rem 0 .4rem'; st.textContent = 'Revisando…'; row.appendChild(st);
-      var inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'application/pdf'; row.appendChild(inp);
-      var bt = document.createElement('button'); bt.textContent = 'Subir PDF'; bt.style.marginTop = '.4rem'; row.appendChild(bt);
+      var inp = document.createElement('input'); inp.type = 'file'; var ext = e[2].split('.').pop(), tipo = ext === 'xlsx' ? 'Excel' : ext === 'mp4' ? 'video' : 'PDF'; inp.accept = '.' + ext; row.appendChild(inp);
+      var bt = document.createElement('button'); bt.textContent = 'Subir ' + tipo; bt.style.marginTop = '.4rem'; row.appendChild(bt);
       box.appendChild(row);
       var ref = db.collection('ebookfiles').doc(e[0]), previas = 0;
       ref.get().then(function(d){
@@ -228,8 +229,8 @@
       }).catch(function(){ st.textContent = 'No se pudo revisar: falta la regla de ebookfiles en Firebase.'; st.style.color = '#b00'; });
       bt.onclick = function(){
         var f = inp.files[0]; st.style.color = '#b00';
-        if (!f){ st.textContent = 'Elige primero el PDF.'; return; }
-        if (!/pdf$/i.test(f.type) && !/\.pdf$/i.test(f.name)){ st.textContent = 'El archivo debe ser PDF.'; return; }
+        if (!f){ st.textContent = 'Elige primero el ' + tipo + '.'; return; }
+        if (f.name.toLowerCase().slice(-ext.length - 1) !== '.' + ext){ st.textContent = 'El archivo debe terminar en .' + ext + '.'; return; }
         bt.disabled = true; st.style.color = '';
         f.arrayBuffer().then(function(ab){
           var u8 = new Uint8Array(ab), n = Math.ceil(u8.length / TROZO), i = 0;

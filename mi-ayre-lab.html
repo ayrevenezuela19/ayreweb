@@ -305,6 +305,8 @@
   ].forEach(function(e){ KITS.push({ clave:'ebook-' + e[0], acceso:'ebook-' + e[0], nombre:'Ebook ' + e[1], incluye:e[2] + ' Lo descargas aquí apenas aprobamos tu pago.', precio:'$20', ebooks:[e[0]] }); });
   /* Glosario suelto: $10 en la web; para las estudiantes es gratis (código desde admin.html). */
   KITS.push({ clave:'ebook-glosario', acceso:'ebook-glosario', nombre:'Glosario de Química Cosmética Natural', incluye:'200 términos explicados con ejemplos y 11 fórmulas para calcular. Lo descargas aquí apenas aprobamos tu pago.', precio:'$10', ebooks:['glosario'] });
+  /* Miniguía de precios: PDF + calculadora en Excel + video. Los tres archivos se suben desde admin.html. */
+  KITS.push({ clave:'ebook-precio', acceso:'ebook-precio', nombre:'Ponle precio a tu cosmética', incluye:'Miniguía en PDF, calculadora en Excel y un video corto para aprender a llenarla. Los descargas aquí apenas aprobamos tu pago.', precio:'$5', ebooks:['precio','precio-excel','precio-video'] });
   /* Capacitaciones (cursos técnicos). Para vender uno, agrégalo aquí: { clave:'curso-xxx', acceso:'curso-xxx', nombre:'…', incluye:'…', precio:'$15' } */
   /* precio: el que toca hoy. envio:true pide agencia y dirección. hasta = último día en que se muestra. */
   var CACAO_P1 = new Date() < new Date(2027,0,7);   /* preventa 1 hasta el 6 ene ($50); preventa 2 del 7 al 15 ene ($60) */
@@ -319,7 +321,9 @@
     { id:'curso', t:'Capacitaciones', d:'Cursos técnicos para profundizar en un tema.', vacio:'Muy pronto: aquí vas a encontrar los cursos técnicos.' }
   ];
   function grupoDe(p){ return p.club ? 'club' : p.acceso === 'herramientas' ? 'membresia' : /^ebook-/.test(p.acceso) ? 'ebook' : 'curso'; }
-  var EBOOKS = { emprende:'Ebook Emprende en Cosmética Natural', glosario:'Glosario de Química Cosmética Natural', activos:'Ebook Activos en Cosmética', shampoo:'Ebook Shampoo', solar:'Ebook Protección Solar', limpiador:'Ebook Limpiador Facial', labiales:'Ebook Labiales', jabones:'Ebook Jabones de Glicerina', desodorante:'Ebook Desodorante' };
+  var EBOOKS = { emprende:'Ebook Emprende en Cosmética Natural', glosario:'Glosario de Química Cosmética Natural', activos:'Ebook Activos en Cosmética', shampoo:'Ebook Shampoo', solar:'Ebook Protección Solar', limpiador:'Ebook Limpiador Facial', labiales:'Ebook Labiales', jabones:'Ebook Jabones de Glicerina', desodorante:'Ebook Desodorante', precio:'Ponle precio a tu cosmética · Guía', 'precio-excel':'Ponle precio a tu cosmética · Calculadora en Excel', 'precio-video':'Ponle precio a tu cosmética · Video: cómo llenarla' };
+  /* Archivos que no son PDF: se entregan tal cual, sin la marca con el nombre. */
+  var OTROS = { 'precio-excel':{ boton:'Descargar Excel', tipo:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }, 'precio-video':{ boton:'Descargar video', tipo:'video/mp4' } };
   var PAGO_MOVIL = { banco:'Banesco, Bancamiga o Banco de Venezuela', telefono:'0424-7535665', cedula:'19287022', titular:'' };   /* ← completa estos datos para que se muestren a quien se inscribe */
   var WHATSAPP = 'https://wa.link/o1hj0s';
   var WHATSAPP_NUM = '584247535665';   /* ← tu número de WhatsApp con código de país, solo dígitos. Ej: 584141234567 */
@@ -505,7 +509,7 @@
   function descargarEbook(id, btn){
     var txt = btn.textContent; btn.disabled = true;
     var paso = function(t){ btn.textContent = t; };
-    paso('Preparando tu PDF…');
+    paso(OTROS[id] ? 'Preparando tu archivo…' : 'Preparando tu PDF…');
     var ref = db.collection('ebookfiles').doc(id);
     ref.get().then(function(m){
       if (!m.exists || !m.data().partes) throw { code: 'vacio' };
@@ -517,12 +521,13 @@
       })).then(function(trozos){
         var tot = trozos.reduce(function(a, t){ return a + t.length; }, 0), buf = new Uint8Array(tot), o = 0;
         trozos.forEach(function(t){ buf.set(t, o); o += t.length; });
+        if (OTROS[id]) return [null, null, buf, m.data()];
         return Promise.all([cargarPdfLib(), licencia(), buf, m.data()]);
       });
     }).then(function(r){
-      paso('Personalizando tu copia…');
       var L = r[0], lic = r[1], buf = r[2], meta = r[3];
-      return L.PDFDocument.load(buf, { ignoreEncryption: true }).then(function(doc){
+      if (!OTROS[id]) paso('Personalizando tu copia…');
+      return (OTROS[id] ? Promise.resolve(buf) : L.PDFDocument.load(buf, { ignoreEncryption: true }).then(function(doc){
         return doc.embedFont(L.StandardFonts.Helvetica).then(function(f){
           doc.getPages().forEach(function(pg){
             var w = pg.getWidth(), size = Math.max(5, Math.min(7.5, w / 80));
@@ -533,8 +538,8 @@
           doc.setSubject(lic); doc.setAuthor('Productos Ayre');
           return doc.save();
         });
-      }).then(function(bytes){
-        var blob = new Blob([bytes], { type: 'application/pdf' }), url = URL.createObjectURL(blob);
+      })).then(function(bytes){
+        var blob = new Blob([bytes], { type: OTROS[id] ? OTROS[id].tipo : 'application/pdf' }), url = URL.createObjectURL(blob);
         var a = document.createElement('a'); a.href = url; a.download = meta.archivo || (id + '.pdf'); document.body.appendChild(a); a.click(); a.remove();
         setTimeout(function(){ URL.revokeObjectURL(url); }, 60000);
         paso('Listo. Descargar de nuevo'); btn.disabled = false;
@@ -552,8 +557,8 @@
     lista.forEach(function(id){
       var card = document.createElement('div'); card.className = 'aula';
       var t = document.createElement('b'); t.textContent = EBOOKS[id]; card.appendChild(t);
-      var sm = document.createElement('small'); sm.textContent = 'Tuyo para siempre. Tu copia lleva tu nombre en cada página: es solo para ti.'; card.appendChild(sm);
-      var bt = document.createElement('button'); bt.type = 'button'; bt.className = 'a-btn'; bt.textContent = 'Descargar PDF'; card.appendChild(bt);
+      var sm = document.createElement('small'); sm.textContent = OTROS[id] ? 'Tuyo para siempre. Es solo para ti.' : 'Tuyo para siempre. Tu copia lleva tu nombre en cada página: es solo para ti.'; card.appendChild(sm);
+      var bt = document.createElement('button'); bt.type = 'button'; bt.className = 'a-btn'; bt.textContent = OTROS[id] ? OTROS[id].boton : 'Descargar PDF'; card.appendChild(bt);
       bt.onclick = function(){ descargarEbook(id, bt); };
       box.appendChild(card);
     });

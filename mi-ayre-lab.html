@@ -280,7 +280,8 @@
   var CATALOG = [
     { id:'club', title:'Club de Química Natural', desc:'Las clases y materiales del Club. Incluye las herramientas.', href:null, soon:'El contenido del Club se publica aquí.' },
     { id:'herramientas', also:['club'], title:'Herramientas de Ayre Lab', desc:'Ficha de formulación, Escala tu fórmula, Procedimiento de estandarización y Laboratorio Ayre.', href:'herramientas.html', cta:'Ver mis herramientas' },
-    { id:'jabones-glicerina', title:'Curso: Jabones de Glicerina', desc:'Curso en video, a tu ritmo.', href:'cursos.html', cta:'Ir al curso' }
+    { id:'jabones-glicerina', title:'Curso: Jabones de Glicerina', desc:'Curso en video, a tu ritmo.', href:'cursos.html', cta:'Ir al curso' },
+    { id:'curso-cacao', title:'Curso: Cosmética del Cacao', desc:'Clases grabadas y una clase en vivo el domingo 31 de enero a las 10:00 am.', href:null, soon:'Tu cupo está confirmado. Las clases y el enlace de la clase en vivo se publican aquí.' }
   ];
 
 
@@ -303,11 +304,11 @@
    ['desodorante','Desodorante','Olor corporal, activos desodorantes y conservación, con 5 fórmulas.']
   ].forEach(function(e){ KITS.push({ clave:'ebook-' + e[0], acceso:'ebook-' + e[0], nombre:'Ebook ' + e[1], incluye:e[2] + ' Lo descargas aquí apenas aprobamos tu pago.', precio:'$20', ebooks:[e[0]] }); });
   /* Capacitaciones (cursos técnicos). Para vender uno, agrégalo aquí: { clave:'curso-xxx', acceso:'curso-xxx', nombre:'…', incluye:'…', precio:'$15' } */
-  /* Curso con reserva por WhatsApp (sin pago en la web): reserva = mensaje de WhatsApp, hasta = último día en que se muestra.
-     Para venderlo en la web: quita reserva y pon el precio. */
+  /* precio: el que toca hoy. envio:true pide agencia y dirección. hasta = último día en que se muestra. */
+  var CACAO_P1 = new Date() < new Date(2027,0,7);   /* preventa 1 hasta el 6 ene ($50); preventa 2 del 7 al 15 ene ($60) */
   var CURSOS = [
-    { clave:'curso-cacao', acceso:'curso-cacao', nombre:'Curso técnico: Cosmética del Cacao', incluye:'Clases grabadas más una clase en vivo el domingo 31 de enero a las 10:00 am. Son 10 cupos y te enviamos el kit. Preventa hasta el 15 de enero.', precio:'',
-      reserva:'¡Hola! Quiero reservar mi cupo en el curso Cosmética del Cacao.', hasta:new Date(2027,0,15,23,59,59) }
+    { clave:'curso-cacao', acceso:'curso-cacao', nombre:'Curso técnico: Cosmética del Cacao · Preventa ' + (CACAO_P1 ? '1' : '2'), incluye:'Clases grabadas más una clase en vivo el domingo 31 de enero a las 10:00 am. Son 10 cupos y te enviamos el kit. ' + (CACAO_P1 ? 'Este precio es hasta el 6 de enero.' : 'La preventa cierra el 15 de enero.'), precio: CACAO_P1 ? '$50' : '$60',
+      envio:true, hasta:new Date(2027,0,15,23,59,59) }
   ].filter(function(c){ return !c.hasta || new Date() <= c.hasta; });
   var GRUPOS = [
     { id:'club', t:'Club de Química Natural', d:'Clases, kit y aula cada mes. Incluye las herramientas de Ayre Lab.' },
@@ -398,7 +399,7 @@
     var o={}; try{ o=JSON.parse(raw); }catch(e){}
     if(o.r==='herramientas') plan='herramientas';
     else if(o.club && planDe(o.club)) plan=o.club;
-    else if(o.r && /^ebook-/.test(o.r) && planDe(o.r)) plan=o.r;
+    else if(o.r && /^(ebook|curso)-/.test(o.r) && planDe(o.r)) plan=o.r;
     pintarPlanes(); pintarPago();
     setTimeout(function(){ var el=$('payBox'); if(el && el.scrollIntoView) el.scrollIntoView({behavior:'smooth',block:'start'}); },400);
   }
@@ -656,14 +657,6 @@
     box.appendChild(h);
     if (!deG.length){ var e = document.createElement('div'); e.className = 'plan soon'; var et = document.createElement('span'); et.textContent = g.vacio || 'Por ahora no hay opciones aquí.'; e.appendChild(et); box.appendChild(e); return; }
     deG.forEach(function(p){
-      if (p.reserva){
-        var c = document.createElement('div'); c.className = 'plan'; c.style.cursor = 'default';
-        var ct = document.createElement('b'); ct.textContent = p.nombre; c.appendChild(ct);
-        var ci = document.createElement('span'); ci.textContent = p.incluye; c.appendChild(ci);
-        var ca = document.createElement('a'); ca.className = 'a-btn'; ca.target = '_blank'; ca.rel = 'noopener'; ca.textContent = 'Reservar por WhatsApp';
-        ca.href = 'https://wa.me/' + WHATSAPP_NUM + '?text=' + encodeURIComponent(p.reserva); c.appendChild(ca);
-        box.appendChild(c); return;
-      }
       var b = document.createElement('button'); b.type = 'button'; b.className = 'plan';
       b.setAttribute('aria-pressed', String(plan === p.clave));
       var t = document.createElement('b'); t.textContent = p.nombre; b.appendChild(t);
@@ -677,7 +670,7 @@
   function pintarPago(){
     var pm = $('pmBox'); pm.innerHTML = '';
     if (!plan){ pm.hidden = true; $('payForm').hidden = true; return; }
-    pm.hidden = false; $('payForm').hidden = false; $('datosClub').hidden = !(planDe(plan) && planDe(plan).club);
+    pm.hidden = false; $('payForm').hidden = false; $('datosClub').hidden = !(planDe(plan) && (planDe(plan).club || planDe(plan).envio));
     var h = document.createElement('h3'); h.textContent = 'Paga por pago móvil'; pm.appendChild(h);
     var p = planDe(plan);
     var filas = [['Banco', PAGO_MOVIL.banco], ['Teléfono', PAGO_MOVIL.telefono], ['Cédula o RIF', PAGO_MOVIL.cedula], ['A nombre de', PAGO_MOVIL.titular]].filter(function(f){ return f[1]; });
@@ -772,7 +765,7 @@
   $('sendPay').onclick = function(){
     var b = this, err = $('payErr'), ok = $('payOk'); err.textContent = ''; ok.textContent = '';
     var v = function(i){ return $(i).value.trim().replace(/\s+/g, ' '); };
-    var ref = v('ref'), esClub = !!(plan && planDe(plan) && planDe(plan).club);
+    var ref = v('ref'), esClub = !!(plan && planDe(plan) && (planDe(plan).club || planDe(plan).envio));
     if (!plan){ err.textContent = 'Elige primero qué quieres activar.'; return; }
     if (pendienteDe(plan)){ err.textContent = 'Ya tienes una solicitud en revisión para esto. En cuanto la verifiquemos se activa.'; return; }
     if (v('dNom').length < 2 || v('dApe').length < 2){ err.textContent = 'Escribe tu nombre y tu apellido.'; return; }

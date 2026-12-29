@@ -109,6 +109,7 @@
       <option value="club">Club de Química Natural (incluye herramientas)</option>
       <option value="herramientas">Herramientas de Ayre Lab ($5 al mes)</option>
       <option value="jabones-glicerina">Curso: Jabones de Glicerina</option>
+      <option value="curso-cacao">Curso: Cosmética del Cacao</option>
       <option value="ebook-esencial">Ebook Emprende · Kit Esencial</option>
       <option value="ebook-plus">Ebook Emprende · Kit Plus (con Glosario)</option>
       <option value="ebook-completo">Ebook Emprende · Kit Completo (con Glosario y Activos)</option>
@@ -168,7 +169,7 @@
   };
 
   var ADMIN = 'ayre.venezuela19@gmail.com';
-  var NAMES = {club:'Club', herramientas:'Herramientas', 'jabones-glicerina':'Curso Jabones'};
+  var NAMES = {club:'Club', herramientas:'Herramientas', 'jabones-glicerina':'Curso Jabones','curso-cacao':'Curso Cacao'};
   var $ = function(id){ return document.getElementById(id); };
   firebase.initializeApp(firebaseConfig);
   var auth = firebase.auth(), db = firebase.firestore();
@@ -374,7 +375,7 @@
     var email = (x.email || '').toLowerCase(), eref = db.collection('enrollments').doc(email + '__' + x.planId), ts = firebase.firestore.FieldValue.serverTimestamp();
     return eref.get().then(function(es){
       var now = new Date(), cur = es.exists && es.data().expiresAt && es.data().expiresAt.toDate ? es.data().expiresAt.toDate() : null, exp;
-      if (/^ebook-/.test(x.planId) || (es.exists && !es.data().expiresAt)) exp = null;
+      if (/^(ebook|curso)-/.test(x.planId) || (es.exists && !es.data().expiresAt)) exp = null;
       else if (x.clubId){ var c = window.AYRE_CLUB_POR_ID(x.clubId); exp = c ? c.fin : new Date(now.getTime() + 30 * 86400000); if (cur && cur > exp) exp = cur; }
       else { exp = proximo15(cur && cur > now ? cur : now, !(cur && cur > now)); }
       var b = db.batch();

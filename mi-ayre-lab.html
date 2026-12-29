@@ -303,6 +303,8 @@
    ['jabones','Jabones de Glicerina','Fusión y vertido, aditivos, diseño y solución de problemas, con fórmulas paso a paso.'],
    ['desodorante','Desodorante','Olor corporal, activos desodorantes y conservación, con 5 fórmulas.']
   ].forEach(function(e){ KITS.push({ clave:'ebook-' + e[0], acceso:'ebook-' + e[0], nombre:'Ebook ' + e[1], incluye:e[2] + ' Lo descargas aquí apenas aprobamos tu pago.', precio:'$20', ebooks:[e[0]] }); });
+  /* Glosario suelto: $10 en la web; para las estudiantes es gratis (código desde admin.html). */
+  KITS.push({ clave:'ebook-glosario', acceso:'ebook-glosario', nombre:'Glosario de Química Cosmética Natural', incluye:'200 términos explicados con ejemplos y 11 fórmulas para calcular. Lo descargas aquí apenas aprobamos tu pago.', precio:'$10', ebooks:['glosario'] });
   /* Capacitaciones (cursos técnicos). Para vender uno, agrégalo aquí: { clave:'curso-xxx', acceso:'curso-xxx', nombre:'…', incluye:'…', precio:'$15' } */
   /* precio: el que toca hoy. envio:true pide agencia y dirección. hasta = último día en que se muestra. */
   var CACAO_P1 = new Date() < new Date(2027,0,7);   /* preventa 1 hasta el 6 ene ($50); preventa 2 del 7 al 15 ene ($60) */

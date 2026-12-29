@@ -119,6 +119,7 @@
       <option value="ebook-labiales">Ebook Labiales</option>
       <option value="ebook-jabones">Ebook Jabones de Glicerina</option>
       <option value="ebook-desodorante">Ebook Desodorante</option>
+      <option value="ebook-glosario">Glosario de Química Cosmética (gratis para estudiantes)</option>
     </select>
     <label for="days">Duración (días, 0 = sin vencimiento)</label>
     <input type="number" id="days" min="0" value="30">
@@ -212,7 +213,7 @@
   var TROZO = 900000;
   function loadEbooks(){
     var box = $('ebooksLista'); box.innerHTML = ''; $('ebooksErr').textContent = '';
-    [['emprende','Ebook Emprende en Cosmética Natural (todos los kits)','Emprende_en_Cosmetica_Natural_Ayre.pdf'],['glosario','Glosario de Química Cosmética Natural (Plus y Completo)','Glosario_Quimica_Cosmetica_Natural_Ayre.pdf'],['activos','Ebook Activos en Cosmética (solo Completo)','Activos_en_la_Cosmetica_Natural_Ayre.pdf'],['shampoo','Ebook Shampoo','Shampoo_Ayre.pdf'],['solar','Ebook Protección Solar','Proteccion_Solar_Ayre.pdf'],['limpiador','Ebook Limpiador Facial','Limpiador_Facial_Ayre.pdf'],['labiales','Ebook Labiales','Labiales_Ayre.pdf'],['jabones','Ebook Jabones de Glicerina','Jabones_de_Glicerina_Ayre.pdf'],['desodorante','Ebook Desodorante','Desodorante_Ayre.pdf']].forEach(function(e){
+    [['emprende','Ebook Emprende en Cosmética Natural (todos los kits)','Emprende_en_Cosmetica_Natural_Ayre.pdf'],['glosario','Glosario de Química Cosmética Natural (suelto, Plus y Completo)','Glosario_Quimica_Cosmetica_Natural_Ayre.pdf'],['activos','Ebook Activos en Cosmética (solo Completo)','Activos_en_la_Cosmetica_Natural_Ayre.pdf'],['shampoo','Ebook Shampoo','Shampoo_Ayre.pdf'],['solar','Ebook Protección Solar','Proteccion_Solar_Ayre.pdf'],['limpiador','Ebook Limpiador Facial','Limpiador_Facial_Ayre.pdf'],['labiales','Ebook Labiales','Labiales_Ayre.pdf'],['jabones','Ebook Jabones de Glicerina','Jabones_de_Glicerina_Ayre.pdf'],['desodorante','Ebook Desodorante','Desodorante_Ayre.pdf']].forEach(function(e){
       var row = document.createElement('div'); row.style.margin = '.9rem 0';
       var l = document.createElement('label'); l.textContent = e[1]; row.appendChild(l);
       var st = document.createElement('small'); st.style.display = 'block'; st.style.margin = '.2rem 0 .4rem'; st.textContent = 'Revisando…'; row.appendChild(st);

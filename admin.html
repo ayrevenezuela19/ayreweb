@@ -52,7 +52,8 @@
     <h1>Dinámica de Navidad · La fórmula del Club</h1>
     <p class="used">Quién registró su ingrediente en <a href="formula-navidad.html" target="_blank" rel="noopener">formula-navidad.html</a>. Al abrir este panel se publica el avance en la página. Cada una que aparece aquí recibe de regalo el Glosario. En la página, cada ingrediente registrado se va colgando como una esfera en el árbol. Cuando quieras cerrar la dinámica, usa «Completar el árbol con Ayre»: los ingredientes que nadie registró se cuelgan a nombre de Productos Ayre y se enciende la estrella.</p>
     <div id="navLista">Cargando…</div>
-    <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin:.6rem 0"><button id="navPub" class="ghost" style="margin:0">Actualizar avance</button><button id="navFill" class="ghost" style="margin:0">Completar el árbol con Ayre</button><button id="navUnfill" class="ghost" style="margin:0" hidden>Deshacer el completado</button></div>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin:.6rem 0"><button id="navPub" class="ghost" style="margin:0">Actualizar avance</button><button id="navFill" class="ghost" style="margin:0">Completar el árbol con Ayre</button><button id="navUnfill" class="ghost" style="margin:0" hidden>Deshacer el completado</button><button id="navGift" style="margin:0">Dar el Glosario a las que registraron</button></div>
+    <p class="used" id="navGiftEst"></p>
     <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin:.6rem 0"><button id="navImgH" style="margin:0">Descargar árbol para historia</button><button id="navImgP" class="ghost" style="margin:0">Descargar árbol para post</button></div>
     <p class="err" id="navErr"></p>
   </div>
@@ -701,6 +702,19 @@
   $('navImgH').onclick = function(){ navDescargar(1920); };
   $('navImgP').onclick = function(){ navDescargar(1350); };
   $('navPub').onclick = loadNavidad;
+  /* Regalo de Navidad: el Glosario queda en Mis ebooks de cada chica que registró su ingrediente (las demás lo compran). */
+  $('navGift').onclick = function(){
+    var btn = this; $('navErr').textContent = ''; $('navGiftEst').textContent = 'Buscando…'; btn.disabled = true;
+    db.collection('perfiles').get().then(function(r){
+      var emails = [];
+      r.forEach(function(d){ var x = d.data(); if (x.formulaNavidad && x.formulaNavidad.ingrediente && x.email){ var e = String(x.email).toLowerCase(); if (emails.indexOf(e) < 0) emails.push(e); } });
+      if (!emails.length){ $('navGiftEst').textContent = 'Todavía nadie registró su ingrediente.'; return; }
+      if (!confirm('Se dará el Glosario de regalo a ' + emails.length + ' chicas que registraron su ingrediente. ¿Continuar?')) { $('navGiftEst').textContent = ''; return; }
+      var ts = firebase.firestore.FieldValue.serverTimestamp(), b = db.batch();
+      emails.forEach(function(e){ b.set(db.collection('enrollments').doc(e + '__ebook-glosario'), { email: e, courseId: 'ebook-glosario', code: 'regalo-navidad', createdAt: ts, expiresAt: null }, { merge: true }); });
+      return b.commit().then(function(){ $('navGiftEst').textContent = 'Listo: el Glosario quedó en Mis ebooks de ' + emails.length + ' chicas.'; });
+    }).catch(function(e){ $('navGiftEst').textContent = ''; $('navErr').textContent = 'No se pudo: ' + e.message; }).then(function(){ btn.disabled = false; });
+  };
   $('navFill').onclick = function(){ if (!confirm('¿Completar los ingredientes que faltan a nombre de Productos Ayre?')) return; navCompletar = true; loadNavidad(); };
   $('navUnfill').onclick = function(){ navCompletar = false; loadNavidad(); };
   /* ---- Clase de la membresía ---- */

@@ -1336,3 +1336,16 @@ a.aliado:hover,.aliado:hover{transform:translateY(-2px)}
 .post-card p{ margin:0; color:var(--ink-soft); font-size:.98rem; }
 .post-card .eyebrow{ color:var(--moss); font-weight:700; font-size:.8rem; letter-spacing:.08em; text-transform:uppercase; }
 .post-card .link-arrow{ margin-top:auto; color:var(--moss); font-weight:600; }
+
+/* Blog: portadas y próximos artículos */
+.post-card .cover{ display:block; height:auto; width:calc(100% + 3.2rem); max-width:none; margin:-1.6rem -1.6rem .4rem; aspect-ratio:4/3; object-fit:cover; border-radius:16px 16px 0 0; transition:transform .3s; }
+.post-card{ overflow:hidden; }
+.post-card:hover .cover{ transform:scale(1.02); }
+.post-cover{ margin:0 auto 2rem; max-width:560px; }
+.post-cover img{ display:block; width:100%; height:auto; aspect-ratio:4/3; object-fit:cover; border-radius:14px; }
+.post-soon{ margin-top:3rem; }
+.post-soon h2{ font-size:1.5rem; color:var(--forest); margin:0 0 .4rem; }
+.post-soon > p{ color:var(--ink-soft); margin:0 0 1.2rem; }
+.post-card.soon{ background:var(--panel); border-style:dashed; cursor:default; }
+.post-card.soon:hover{ transform:none; box-shadow:none; }
+.post-card.soon .eyebrow{ color:var(--moss); }

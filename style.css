@@ -1338,9 +1338,8 @@ a.aliado:hover,.aliado:hover{transform:translateY(-2px)}
 .post-card .link-arrow{ margin-top:auto; color:var(--moss); font-weight:600; }
 
 /* Blog: portadas y próximos artículos */
-.post-card .cover{ display:block; height:auto; width:calc(100% + 3.2rem); max-width:none; margin:-1.6rem -1.6rem .4rem; aspect-ratio:4/3; object-fit:cover; border-radius:16px 16px 0 0; transition:transform .3s; }
+.post-card .cover{ display:block; height:auto; width:calc(100% + 3.2rem); max-width:none; margin:-1.6rem -1.6rem .4rem; aspect-ratio:4/3; object-fit:cover; border-radius:16px 16px 0 0; }
 .post-card{ overflow:hidden; }
-.post-card:hover .cover{ transform:scale(1.02); }
 .post-cover{ margin:0 auto 2rem; max-width:560px; }
 .post-cover img{ display:block; width:100%; height:auto; aspect-ratio:4/3; object-fit:cover; border-radius:14px; }
 .post-soon{ margin-top:3rem; }

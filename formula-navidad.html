@@ -137,7 +137,8 @@
         <div class="ey">🎁 Este es tu regalo</div>
         <h3>Glosario de Química Cosmética Natural</h3>
         <p>Gracias por ser parte del Club. Este ebook es tu regalo de Navidad: 200 términos explicados con ejemplos y 11 fórmulas para calcular, para que lo tengas siempre a mano en tu mesa de trabajo.</p>
-        <a class="btn" href="ebooks/Glosario_Quimica_Cosmetica_Natural_Ayre.pdf" download>Descargar mi regalo</a>
+        <button type="button" class="btn" id="dlRegalo">Descargar mi regalo</button>
+        <p id="dlRegaloEst" style="font-size:.85rem;margin:.6rem 0 0"></p>
       </div>
     </div>
   </div>
@@ -273,6 +274,36 @@
     }).catch(function(){ mostrar('cForm'); pintarOpciones(); cargarTablero(); });
   });
   $('cambiar').onclick = function(e){ e.preventDefault(); if (cerrado) return; elegido = miActual ? miActual.ingrediente : null; $('save').disabled = !elegido; pintarOpciones(); mostrar('cForm'); };
+  /* Regalo: el Glosario se baja desde Firebase, solo con cuenta confirmada y el regalo activado. Cada página lleva el nombre de la persona. */
+  $('dlRegalo').onclick = function(){
+    var btn = this, est = $('dlRegaloEst'), u = auth.currentUser, txt = 'Descargar mi regalo';
+    if (!u){ est.textContent = 'Entra con tu cuenta para descargar tu regalo.'; return; }
+    btn.disabled = true; est.textContent = 'Preparando tu regalo…';
+    var ref = db.collection('ebookfiles').doc('glosario');
+    Promise.all([ref.get(), db.collection('perfiles').doc(u.uid).get()]).then(function(r){
+      var m = r[0], per = r[1].exists ? r[1].data() : {};
+      if (!m.exists || !m.data().partes) throw { code: 'vacio' };
+      var n = m.data().partes, idx = [], hechas = 0; for (var i = 0; i < n; i++) idx.push(i);
+      return Promise.all(idx.map(function(i){ return ref.collection('partes').doc(String(i)).get().then(function(d){ hechas++; est.textContent = 'Descargando… ' + Math.round(100 * hechas / n) + ' %'; return d.data().d.toUint8Array(); }); })).then(function(tr){
+        var tot = tr.reduce(function(a, t){ return a + t.length; }, 0), buf = new Uint8Array(tot), o = 0;
+        tr.forEach(function(t){ buf.set(t, o); o += t.length; });
+        var nom = ((per.nombre || '') + ' ' + (per.apellido || '')).trim() || u.email, ced = (per.cedula || '').replace(/\D/g, '');
+        var lic = 'Licencia de uso personal de ' + nom + (ced ? ' · C.I. ' + ced : '') + ' · ' + u.email + ' · Prohibida su reventa o distribución · Productos Ayre';
+        return new Promise(function(ok, no){ if (window.PDFLib) return ok(window.PDFLib); var sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js'; sc.onload = function(){ ok(window.PDFLib); }; sc.onerror = no; document.head.appendChild(sc); })
+          .then(function(L){ est.textContent = 'Personalizando tu copia…'; return L.PDFDocument.load(buf, { ignoreEncryption: true }).then(function(doc){ return doc.embedFont(L.StandardFonts.Helvetica).then(function(f){
+            doc.getPages().forEach(function(pg){ var w = pg.getWidth(), size = Math.max(5, Math.min(7.5, w / 80)), lw = f.widthOfTextAtSize(lic, size), x = Math.max(6, (w - lw) / 2);
+              pg.drawRectangle({ x: x - 4, y: 3, width: Math.min(lw, w - 12) + 8, height: size + 5, color: L.rgb(1, 1, 1), opacity: 0.75 }); pg.drawText(lic, { x: x, y: 6, size: size, font: f, color: L.rgb(0.35, 0.35, 0.35), maxWidth: w - 12 }); });
+            doc.setSubject(lic); doc.setAuthor('Productos Ayre'); return doc.save(); }); }); });
+      });
+    }).then(function(bytes){
+      var url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' })), a = document.createElement('a');
+      a.href = url; a.download = 'Glosario_Quimica_Cosmetica_Natural_Ayre.pdf'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(url); }, 60000);
+      est.textContent = '¡Listo! Tu regalo se descargó.'; btn.disabled = false;
+    }).catch(function(e){
+      btn.disabled = false;
+      est.textContent = (e && e.code === 'vacio') ? 'Lo estamos preparando. Vuelve en un rato.' : /permission/i.test((e && (e.code || e.message)) || '') ? 'Tu regalo todavía no está activado. Escríbenos por WhatsApp y lo activamos.' : 'No se pudo descargar. Intenta de nuevo.';
+    });
+  };
   pintarTablero({});
 })();
 </script>

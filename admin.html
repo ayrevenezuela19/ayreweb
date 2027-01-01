@@ -2,9 +2,10 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests; object-src 'none'; base-uri 'self'; form-action 'self' https://formsubmit.co">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>if(location.protocol==='http:'&&!/^(localhost|127\.|\[::1\])/.test(location.hostname))location.replace('https:'+location.href.substring(5));</script>
+<script>if(top!==self){try{top.location=self.location}catch(e){document.documentElement.style.display='none'}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Códigos de activación — Productos Ayre</title>
@@ -97,6 +98,30 @@
     <button id="clSave">Guardar clase</button> <small class="used" id="clEst"></small>
   </div>
   <div class="card" style="max-width:760px">
+    <h1>Ingresos (contabilidad)</h1>
+    <p class="used">Cada pago que apruebas queda registrado aquí con su monto. Elige el mes y baja el archivo para Excel.</p>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin:.6rem 0">
+      <input id="ingMes" type="month" style="max-width:190px;margin:0">
+      <button id="ingVer" style="margin:0">Ver el mes</button>
+      <button id="ingDl" class="ghost" style="margin:0">Descargar el mes (Excel)</button>
+      <button id="ingTodo" class="ghost" style="margin:0">Descargar todo</button>
+    </div>
+    <p class="used" id="ingEst"></p>
+    <div id="ingTabla" style="overflow:auto;max-height:360px"></div>
+    <p class="err" id="ingErr"></p>
+  </div>
+  <div class="card" style="max-width:760px">
+    <h1>Capturas de pago guardadas</h1>
+    <p class="used">Las capturas ocupan espacio en Firebase. Cuando un mes ya esté cuadrado en tu contabilidad, puedes borrar sus capturas. Solo se borran las de pagos ya aprobados o rechazados, nunca las pendientes. El registro de ingresos y los datos de la clienta se quedan.</p>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin:.6rem 0">
+      <input id="capMes" type="month" style="max-width:190px;margin:0">
+      <button id="capContar" class="ghost" style="margin:0">Contar capturas del mes</button>
+      <button id="capBorrar" style="margin:0" disabled>Borrar capturas del mes</button>
+    </div>
+    <p class="used" id="capEst"></p>
+    <p class="err" id="capErr"></p>
+  </div>
+  <div class="card" style="max-width:760px">
     <h1>Solicitudes de pago</h1>
     <p id="solVacio" class="used">No hay solicitudes pendientes.</p>
     <div id="solLista"></div>
@@ -170,7 +195,9 @@
     appId: "1:229008216300:web:8aeaa5abdca64450bb15c9"
   };
 
-  var ADMIN = 'ayre.venezuela19@gmail.com';
+  /* Cuentas administradoras (deben coincidir con las de las reglas de Firebase). */
+  var ADMINS = ['ayre.venezuela19@gmail.com', 'PON-AQUI-EL-SEGUNDO-CORREO'];
+  function esAdm(e){ return ADMINS.indexOf((e || '').toLowerCase()) > -1; }
   var NAMES = {club:'Club', herramientas:'Herramientas', 'jabones-glicerina':'Curso Jabones','curso-cacao':'Curso Cacao'};
   var $ = function(id){ return document.getElementById(id); };
   firebase.initializeApp(firebaseConfig);
@@ -199,13 +226,13 @@
 
   /* El panel NO cierra la sesión por su cuenta: la sesión se comparte con Mi Ayre Lab y cerrarla aquí sacaba a la persona de allá. */
   auth.onAuthStateChanged(function(u){
-    var ok = u && u.emailVerified && (u.email || '').toLowerCase() === ADMIN;
+    var ok = u && u.emailVerified && esAdm(u.email);
     $('loginCard').hidden = !!ok; $('panel').hidden = !ok;
     if (u && !ok){
-      var esAdmin = (u.email || '').toLowerCase() === ADMIN;
+      var esAdmin = esAdm(u.email);
       if (esAdmin && !u.emailVerified){
         u.sendEmailVerification().then(function(){ $('loginErr').textContent = 'Tu correo todavía no está confirmado. Te enviamos un correo de confirmación: ábrelo y vuelve a entrar.'; }).catch(function(){ $('loginErr').textContent = 'Tu correo todavía no está confirmado. Pide el correo de confirmación desde Mi Ayre Lab.'; });
-      } else { $('loginErr').textContent = 'Esta cuenta no es la administradora. Para entrar aquí usa ' + ADMIN + ' (puedes cerrar la sesión actual abajo).'; }
+      } else { $('loginErr').textContent = 'Esta cuenta no es administradora. Entra con una de las cuentas de administración (puedes cerrar la sesión actual abajo).'; }
       $('loginOut').hidden = false;
     } else { $('loginOut').hidden = true; }
     if (ok) u.getIdToken(true).then(function(){ loadList(); loadSol(); loadAulas(); loadEbooks(); loadClase(); loadNavidad(); loadStickers(); });
@@ -336,8 +363,9 @@
       };
     });
   }
+  var pendAviso = '';
   function loadSol(){
-    var box = $('solLista'); box.innerHTML = ''; $('solErr').textContent = '';
+    var box = $('solLista'); box.innerHTML = ''; $('solErr').textContent = pendAviso; pendAviso = '';
     db.collection('solicitudes').where('status', '==', 'pendiente').get().then(function(snap){
       $('solVacio').hidden = !snap.empty;
       snap.docs.sort(function(a, b){ return (a.data().createdAt ? a.data().createdAt.seconds : 0) - (b.data().createdAt ? b.data().createdAt.seconds : 0); }).forEach(function(d){
@@ -356,12 +384,14 @@
         if (dt.direccion) extra.push('Dirección: ' + dt.direccion);
         extra.forEach(function(l){ var sm = document.createElement('small'); sm.textContent = l; r.appendChild(sm); });
         var acc = document.createElement('div'); acc.className = 'acc';
+        var mt = document.createElement('input'); mt.type = 'number'; mt.min = '0'; mt.step = '0.01'; mt.title = 'Monto en dólares'; mt.placeholder = 'Monto $'; mt.value = precioDe(x) || ''; mt.style.maxWidth = '100px';
+        var bsI = document.createElement('input'); bsI.type = 'number'; bsI.min = '0'; bsI.step = '0.01'; bsI.title = 'Bolívares recibidos (opcional)'; bsI.placeholder = 'Bs recibidos'; bsI.style.maxWidth = '130px';
         var ap = document.createElement('button'); ap.textContent = 'Aprobar';
         var mo = document.createElement('input'); mo.placeholder = 'Motivo si rechazas';
         var re = document.createElement('button'); re.className = 'ghost'; re.textContent = 'Rechazar';
-        ap.onclick = function(){ ap.disabled = re.disabled = true; aprobar(d.id, x).then(loadSol).catch(function(e){ $('solErr').textContent = 'No se pudo aprobar: ' + e.message; ap.disabled = re.disabled = false; }); };
+        ap.onclick = function(){ var m = parseFloat(mt.value); if (!(m >= 0)){ $('solErr').textContent = 'Escribe el monto en dólares de este pago antes de aprobar.'; return; } $('solErr').textContent = ''; ap.disabled = re.disabled = true; aprobar(d.id, x, m, parseFloat(bsI.value) || null).then(loadSol).catch(function(e){ $('solErr').textContent = 'No se pudo aprobar: ' + e.message; ap.disabled = re.disabled = false; }); };
         re.onclick = function(){ ap.disabled = re.disabled = true; db.collection('solicitudes').doc(d.id).update({ status: 'rechazada', nota: mo.value.trim(), revisadaAt: firebase.firestore.FieldValue.serverTimestamp() }).then(loadSol).catch(function(e){ $('solErr').textContent = e.message; ap.disabled = re.disabled = false; }); };
-        acc.appendChild(ap); acc.appendChild(mo); acc.appendChild(re); r.appendChild(acc); el.appendChild(r); box.appendChild(el);
+        acc.appendChild(mt); acc.appendChild(bsI); acc.appendChild(ap); acc.appendChild(mo); acc.appendChild(re); r.appendChild(acc); el.appendChild(r); box.appendChild(el);
       });
     }).catch(function(e){ $('solErr').textContent = 'No se pudieron cargar: ' + e.message; });
   }
@@ -372,8 +402,16 @@
     if (nueva && (d - base) < 10 * 86400000) d = new Date(d.getFullYear(), d.getMonth() + 1, 15);
     return d;
   }
+  /* Monto sugerido en dólares (lo puedes corregir al aprobar). */
+  var PRECIOS = { herramientas:5, 'ebook-esencial':25, 'ebook-plus':30, 'ebook-completo':40, 'ebook-glosario':10, 'ebook-precio':5 };
+  function precioDe(x){
+    if (x.clubId){ var c = window.AYRE_CLUB_POR_ID(x.clubId); return c ? c.precio : 0; }
+    if (x.planId === 'curso-cacao') return new Date() < new Date(2027, 0, 7) ? 50 : 60;
+    if (PRECIOS[x.planId] != null) return PRECIOS[x.planId];
+    return /^ebook-/.test(x.planId) ? 20 : 0;
+  }
   /* Aprueba: crea o extiende el acceso y marca la solicitud. Club: hasta el fin de ese club. Herramientas: hasta el día 15 (renovación: el 15 siguiente). */
-  function aprobar(id, x){
+  function aprobar(id, x, monto, bs){
     var email = (x.email || '').toLowerCase(), eref = db.collection('enrollments').doc(email + '__' + x.planId), ts = firebase.firestore.FieldValue.serverTimestamp();
     return eref.get().then(function(es){
       var now = new Date(), cur = es.exists && es.data().expiresAt && es.data().expiresAt.toDate ? es.data().expiresAt.toDate() : null, exp;
@@ -385,7 +423,13 @@
       else b.set(eref, { email: email, courseId: x.planId, code: 'pago-movil', createdAt: ts, expiresAt: exp });
       if (x.clubId){ var cc = window.AYRE_CLUB_POR_ID(x.clubId); b.set(db.collection('enrollments').doc(email + '__' + x.clubId), { email: email, courseId: x.clubId, code: 'pago-movil', createdAt: ts, expiresAt: cc ? cc.fin : exp }, { merge: true }); }
       b.update(db.collection('solicitudes').doc(id), { status: 'aprobada', revisadaAt: ts });
-      return b.commit();
+      /* Libro de ingresos: una línea por pago aprobado (mismo id que la solicitud, así no se duplica). */
+      var cl = x.clubId ? window.AYRE_CLUB_POR_ID(x.clubId) : null, dt = x.datos || {};
+      return b.commit().then(function(){
+        /* Se anota aparte: si las reglas de Firebase aún no incluyen 'ingresos', el pago queda aprobado igual y te avisa. */
+        return db.collection('ingresos').doc(id).set({ fecha: ts, mes: hoy().slice(0, 7), email: email, nombre: x.nombre || '', concepto: x.planName || x.planId, planId: x.planId, clubId: x.clubId || '', referencia: x.referencia || '', montoUsd: monto, montoBs: bs || null, cedula: dt.cedula || '' })
+          .catch(function(){ pendAviso = 'El pago quedó aprobado, pero no se pudo anotar el ingreso. Publica las reglas nuevas de Firebase y avísame para anotarlo.'; });
+      });
     });
   }
 
@@ -393,7 +437,7 @@
   /* ---- Inscritas y descargas ---- */
   function fx(t){ if (!t) return ''; var d = t.toDate ? t.toDate() : new Date(t); if (isNaN(d)) return ''; return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear(); }
   function csv(cols, rows){
-    function q(v){ v = v == null ? '' : String(v); if (/^="[^"]*"$/.test(v)) return v; return /[";\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+    function q(v){ v = v == null ? '' : String(v); if (/^="[^"]*"$/.test(v)) return v; if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return /[";\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
     return '\ufeff' + [cols.map(function(c){ return q(c.t); }).join(';')].concat(rows.map(function(r){ return cols.map(function(c){ return q(r[c.k]); }).join(';'); })).join('\r\n');
   }
   function bajar(nombre, texto){
@@ -449,10 +493,75 @@
   });
 
 
+  /* ---- Ingresos (libro para la contabilidad) ---- */
+  var COLS_ING = [{k:'fecha',t:'Fecha'},{k:'nombre',t:'Clienta'},{k:'email',t:'Correo'},{k:'cedula',t:'Cédula'},{k:'concepto',t:'Concepto'},{k:'referencia',t:'Referencia'},{k:'usd',t:'Monto USD'},{k:'bs',t:'Bs recibidos'}];
+  function num(v){ return v == null || v === '' ? '' : String(Number(v).toFixed(2)).replace('.', ','); }
+  function traerIng(mes){
+    return db.collection('ingresos').get().then(function(sn){
+      var rows = sn.docs.map(function(d){ return d.data(); }).filter(function(x){ return !mes || x.mes === mes; })
+        .sort(function(a, b){ return (a.fecha ? a.fecha.seconds : 0) - (b.fecha ? b.fecha.seconds : 0); });
+      var tot = 0, totBs = 0;
+      var out = rows.map(function(x){ tot += Number(x.montoUsd) || 0; totBs += Number(x.montoBs) || 0; return { fecha: fx(x.fecha), nombre: x.nombre, email: x.email, cedula: x.cedula, concepto: x.concepto, referencia: txt(x.referencia), usd: num(x.montoUsd), bs: num(x.montoBs) }; });
+      return { rows: out, tot: tot, totBs: totBs };
+    });
+  }
+  function ingAccion(btn, todo, fn){
+    btn.onclick = function(){
+      var mes = todo ? '' : $('ingMes').value;
+      $('ingErr').textContent = ''; if (!todo && !mes){ $('ingErr').textContent = 'Elige primero el mes.'; return; }
+      $('ingEst').textContent = 'Preparando…'; btn.disabled = true;
+      traerIng(mes).then(function(r){ fn(r, mes); }).catch(function(e){ $('ingEst').textContent = ''; $('ingErr').textContent = 'No se pudo: ' + e.message; }).then(function(){ btn.disabled = false; });
+    };
+  }
+  ingAccion($('ingVer'), false, function(r, mes){
+    var t = document.createElement('table'), h = '<thead><tr>' + ['Fecha','Clienta','Concepto','USD','Bs'].map(function(x){ return '<th>' + x + '</th>'; }).join('') + '</tr></thead><tbody>';
+    var esc = function(v){ return String(v == null ? '' : v).replace(/[&<>"]/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]; }); };
+    r.rows.forEach(function(x){ h += '<tr><td>' + esc(x.fecha) + '</td><td>' + esc(x.nombre) + '</td><td>' + esc(x.concepto) + '</td><td>' + esc(x.usd) + '</td><td>' + esc(x.bs) + '</td></tr>'; });
+    t.innerHTML = h + '</tbody>'; var box = $('ingTabla'); box.innerHTML = ''; box.appendChild(t);
+    $('ingEst').textContent = r.rows.length ? mes + ': ' + r.rows.length + ' pagos · Total $' + r.tot.toFixed(2) + (r.totBs ? ' · Bs ' + r.totBs.toFixed(2) : '') : 'No hay ingresos registrados en ' + mes + '.';
+  });
+  function bajaIng(r, nombre){
+    var rows = r.rows.concat([{ fecha:'', nombre:'TOTAL', email:'', cedula:'', concepto:'', referencia:'', usd: num(r.tot), bs: num(r.totBs) }]);
+    bajar(nombre, csv(COLS_ING, rows)); $('ingEst').textContent = r.rows.length + ' pagos descargados · Total $' + r.tot.toFixed(2);
+  }
+  ingAccion($('ingDl'), false, function(r, mes){ bajaIng(r, 'ingresos-ayre-' + mes + '.csv'); });
+  ingAccion($('ingTodo'), true, function(r){ bajaIng(r, 'ingresos-ayre-todo-' + hoy() + '.csv'); });
+  $('ingMes').value = hoy().slice(0, 7); $('capMes').value = hoy().slice(0, 7);
+
+  /* ---- Borrar capturas de un mes (solo de pagos ya revisados) ---- */
+  var capIds = [];
+  function limitesMes(m){ var a = m.split('-'); return [new Date(+a[0], +a[1] - 1, 1), new Date(+a[0], +a[1], 1)]; }
+  $('capContar').onclick = function(){
+    var m = $('capMes').value; $('capErr').textContent = ''; $('capBorrar').disabled = true; capIds = [];
+    if (!m){ $('capErr').textContent = 'Elige primero el mes.'; return; }
+    var lim = limitesMes(m); $('capEst').textContent = 'Contando…';
+    db.collection('solicitudes').where('createdAt', '>=', lim[0]).where('createdAt', '<', lim[1]).get().then(function(sn){
+      var ids = sn.docs.filter(function(d){ return d.data().status !== 'pendiente'; }).map(function(d){ return d.id; });
+      return Promise.all(ids.map(function(id){ return db.collection('comprobantes').doc(id).get(); })).then(function(cs){
+        var bytes = 0; capIds = [];
+        cs.forEach(function(c){ if (c.exists){ capIds.push(c.id); bytes += (c.data().img || '').length; } });
+        $('capEst').textContent = capIds.length ? capIds.length + ' capturas de ' + m + ' (unos ' + (bytes / 1048576).toFixed(1) + ' MB). ¿Ya descargaste los ingresos de ese mes?' : 'No hay capturas por borrar en ' + m + '.';
+        $('capBorrar').disabled = !capIds.length;
+      });
+    }).catch(function(e){ $('capEst').textContent = ''; $('capErr').textContent = 'No se pudo contar: ' + e.message; });
+  };
+  $('capBorrar').onclick = function(){
+    var m = $('capMes').value;
+    if (!capIds.length) return;
+    if (!confirm('Vas a borrar ' + capIds.length + ' capturas de ' + m + '. Esto no se puede deshacer. ¿Ya descargaste los ingresos de ese mes?')) return;
+    $('capBorrar').disabled = true; $('capErr').textContent = ''; $('capEst').textContent = 'Borrando…';
+    var ids = capIds.slice(), total = ids.length, trozos = [];
+    while (ids.length) trozos.push(ids.splice(0, 200));
+    trozos.reduce(function(p, grupo){
+      return p.then(function(){ var b = db.batch(); grupo.forEach(function(id){ b.delete(db.collection('comprobantes').doc(id)); b.update(db.collection('solicitudes').doc(id), { capturaBorrada: true }); }); return b.commit(); });
+    }, Promise.resolve()).then(function(){ capIds = []; $('capEst').textContent = 'Listo: ' + total + ' capturas de ' + m + ' borradas.'; })
+      .catch(function(e){ $('capEst').textContent = ''; $('capErr').textContent = 'No se pudo borrar: ' + e.message; });
+  };
+
   /* Respaldo fuera de Firebase: baja todo (sin las capturas, que pesan mucho) a un archivo que guardas en tu Drive o tu computadora. */
   $('dlResp').onclick = function(){
     var btn = this; btn.disabled = true; $('dlErr').textContent = ''; $('dlEst').textContent = 'Preparando el respaldo…';
-    var cols = ['perfiles', 'solicitudes', 'enrollments', 'codes', 'aulas', 'clase'], out = { generado: new Date().toISOString(), colecciones: {} };
+    var cols = ['perfiles', 'solicitudes', 'enrollments', 'codes', 'aulas', 'clase', 'ingresos'], out = { generado: new Date().toISOString(), colecciones: {} };
     Promise.all(cols.map(function(n){ return db.collection(n).get().then(function(s){
       out.colecciones[n] = s.docs.map(function(d){ return { id: d.id, datos: JSON.parse(JSON.stringify(d.data(), function(k, v){ return v && typeof v === 'object' && typeof v.seconds === 'number' && 'nanoseconds' in v ? { _fecha: new Date(v.seconds * 1000).toISOString() } : v; })) }; });
     }); })).then(function(){

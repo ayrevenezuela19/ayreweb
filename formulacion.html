@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests; object-src 'none'; base-uri 'self'; form-action 'self' https://formsubmit.co">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>if(location.protocol==='http:'&&!/^(localhost|127\.|\[::1\])/.test(location.hostname))location.replace('https:'+location.href.substring(5));</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -481,7 +481,7 @@
   }
 
   function campoNum(v, aria){
-    return '<input type="number" step="any" inputmode="decimal" value="' + (v == null ? '' : v) + '" aria-label="' + aria + '">';
+    return '<input type="number" step="any" inputmode="decimal" value="' + (v == null ? '' : esc(v)) + '" aria-label="' + aria + '">';
   }
   function campoTxt(v, aria, ph){
     return '<input type="text" value="' + esc(v) + '" aria-label="' + aria + '"' + (ph ? ' placeholder="' + ph + '"' : '') + '>';

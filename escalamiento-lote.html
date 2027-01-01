@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests; object-src 'none'; base-uri 'self'; form-action 'self' https://formsubmit.co">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>if(location.protocol==='http:'&&!/^(localhost|127\.|\[::1\])/.test(location.hostname))location.replace('https:'+location.href.substring(5));</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -462,8 +462,8 @@
       fila.innerHTML =
         '<input type="text" value="' + esc(ing.name) + '" aria-label="Nombre del ingrediente" placeholder="Nombre del ingrediente">' +
         (enG
-          ? '<input type="number" value="' + (ing.masa || 0) + '" min="0" step="0.01" inputmode="decimal" aria-label="Masa en gramos"><span class="ing-pct-calc"></span>'
-          : '<input type="number" value="' + ing.percent + '" min="0" max="100" step="0.01" inputmode="decimal" aria-label="Porcentaje">') +
+          ? '<input type="number" value="' + (Number(ing.masa) || 0) + '" min="0" step="0.01" inputmode="decimal" aria-label="Masa en gramos"><span class="ing-pct-calc"></span>'
+          : '<input type="number" value="' + (Number(ing.percent) || 0) + '" min="0" max="100" step="0.01" inputmode="decimal" aria-label="Porcentaje">') +
         '<button type="button" class="quitar" aria-label="Quitar ingrediente"' + (state.ingredients.length <= 1 ? ' disabled' : '') + '>&times;</button>';
       var campos = fila.querySelectorAll('input');
       ing.pctEl = fila.querySelector('.ing-pct-calc');

@@ -1,0 +1,19 @@
+# Nunca subir claves, copias ni registros
+.env
+.env.*
+*.pem
+*.key
+serviceAccount*.json
+*-adminsdk-*.json
+*.log
+*.bak
+*.old
+*.sql
+node_modules/
+.DS_Store
+Thumbs.db
+# Respaldos y descargas con datos de clientas
+respaldo-ayre-*.json
+inscritas-ayre-*.csv
+registradas-ayre-*.csv
+ingresos-ayre-*.csv
